@@ -1,0 +1,7 @@
+﻿services:
+  alphaapi:
+    image: alphaapi
+    build:
+      context: .
+      dockerfile: src/AlphaApi/Dockerfile
+
