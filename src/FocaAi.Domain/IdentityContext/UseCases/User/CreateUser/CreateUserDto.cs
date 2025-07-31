@@ -13,14 +13,14 @@ public class CreateUserDto
    [RegularExpression(@"^[a-zA-ZÀ-ÿ\s]+$", ErrorMessage = "O nome completo deve conter apenas letras e espaços.")]
    public required string FullName { get; set; }
    
-   [Required(ErrorMessage = "O nome de usuário é obrigatório.")]
+   [Required(ErrorMessage = "O e-mail é obrigatório.")]
    [EmailAddress]
-   public required Email Email {get; set;}
+   public required string Email {get; set;}
    
    [Required(ErrorMessage = "A senha é obrigatória.")]
    [MinLength(6, ErrorMessage = "A senha deve ter pelo menos 6 caracteres.")]
    [MaxLength(16, ErrorMessage = "A senha deve ter no máximo 16 caracteres.")]
 
-   public required Password Password {get; set;}
+   public required string Password {get; set;}
    
 }

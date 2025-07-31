@@ -8,9 +8,6 @@ public static class OpenApiExtensions
     {
         services.AddOpenApi();
         services.AddEndpointsApiExplorer();
-        
-
-
         return services;
     }
     

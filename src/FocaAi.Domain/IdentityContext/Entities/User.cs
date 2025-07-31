@@ -41,10 +41,8 @@ public class User : Entity
     /// </summary>
     public Email Email { get; private set; } = null!;
 
-    /// <summary>
-    /// A senha do usuário. O acesso é privado para garantir o encapsulamento.
-    /// </summary>
-    private Password Password { get; set; } = null!;
+
+    public Password Password { get; private set; } = null!;
     
     /// <summary>
     /// Indica se o usuário está ativo no sistema. Usuários inativos não podem fazer login.

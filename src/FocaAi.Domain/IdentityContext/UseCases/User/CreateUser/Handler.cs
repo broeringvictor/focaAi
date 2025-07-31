@@ -1,4 +1,6 @@
 using FocaAi.Domain.IdentityContext.UseCases.User.CreateUser.Contracts;
+using FocaAi.Domain.IdentityContext.ValueObjects;
+using MediatR;
 
 namespace FocaAi.Domain.IdentityContext.UseCases.User.CreateUser;
 
@@ -10,27 +12,27 @@ public class Handler : IRequestHandler<Request, Response>
 
     public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
     {
-        #region 01. Valida a requisição
-
-        try
-        {
-            var res = Specification.Ensure(request);
-            if (!res.IsValid)
-                return new Response("Requisição inválida", 400, res.Notifications);
-        }
-        catch
-        {
-            return new Response("Não foi possível validar sua requisição", 500);
-        }
-
-        #endregion
 
         #region 02. Recupera o perfil
 
-        Entities.User? user;
+        Entities.User user;
+        Email email;
+        Password password;
+        
         try
         {
-            user = await _repository.GetUserByEmailAsync(request.Email, cancellationToken);
+            email = new Email(request.Data.Email);
+            password = new Password(request.Data.Password);
+            user = new Entities.User(request.Data.FullName, email, password);
+        }
+        catch (Exception ex)
+        {
+            return new Response(ex.Message, 400);
+        }
+
+        try
+        {
+            user = await _repository.AnyAsync(request.Email, cancellationToken);
             if (user is null)
                 return new Response("Perfil não encontrado", 404);
         }

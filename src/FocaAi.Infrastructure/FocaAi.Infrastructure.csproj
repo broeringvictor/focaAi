@@ -6,4 +6,17 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <Folder Include="IdentityContext\UseCases\User\CreateUser\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\FocaAi.Domain\FocaAi.Domain.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.0-rtm.24514.19" />
+      <PackageReference Include="SendGrid" Version="9.29.3" />
+    </ItemGroup>
+
 </Project>
