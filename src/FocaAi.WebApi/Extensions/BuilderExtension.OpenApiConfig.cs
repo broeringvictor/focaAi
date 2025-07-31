@@ -1,6 +1,6 @@
 using Scalar.AspNetCore;
 
-namespace AlphaApi.Extensions;
+namespace FocaAi.WebApi.Extensions;
 
 public static class OpenApiExtensions
 {
@@ -14,7 +14,8 @@ public static class OpenApiExtensions
     public static IApplicationBuilder AppOpenApiConfig(this IEndpointRouteBuilder app)
     {
         
-        app.MapOpenApi();
+        app.MapOpenApi().CacheOutput();
+
         app.MapScalarApiReference();
         app.MapGet("/", () => Results.Redirect("/scalar"));
         

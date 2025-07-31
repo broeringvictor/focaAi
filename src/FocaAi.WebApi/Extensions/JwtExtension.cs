@@ -5,7 +5,7 @@ using FocaAi.Domain;
 using FocaAi.Domain.IdentityContext.UseCases.Authenticate;
 using Microsoft.IdentityModel.Tokens;
 
-namespace AlphaApi.Extensions;
+namespace FocaAi.WebApi.Extensions;
 
 public static class JwtExtension
 {

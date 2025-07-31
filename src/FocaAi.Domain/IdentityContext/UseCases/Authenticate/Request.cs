@@ -1,8 +1,7 @@
+using System.Text.Json.Serialization;
 using MediatR;
 
 namespace FocaAi.Domain.IdentityContext.UseCases.Authenticate;
 
-public record Request(
-    string Email,
-    string Password
-) : IRequest<Response>;
+
+public record Request(AuthenticateDto Data) : IRequest<Response>;

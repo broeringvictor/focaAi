@@ -1,62 +1,85 @@
 using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using FocaAi.Domain.IdentityContext.UseCases.User.CreateUser;
+using FocaAi.Domain.IdentityContext.UseCases.Authenticate;
+using Microsoft.AspNetCore.Http.HttpResults;
+using FocaAi.WebApi.Extensions;
 
-namespace AlphaApi.Extensions;
-
-public static class IdentityContextExtension
+namespace FocaAi.WebApi.Endpoints
 {
-    
-    private static void AddAccountContext(this WebApplicationBuilder builder)
+    public static class IdentityEndpoints
     {
-        #region Create
-
-
-
-        #endregion
-
-        #region Authenticate
-
-
-
-        #endregion
-    }
-
-    private static void MapAccountEndpoints(this WebApplication app)
-    {
-        #region Create
-
-        app.MapPost("api/v1/users", async (
-            JwtStore.Core.Contexts.AccountContext.UseCases.Create.Request request,
-            IRequestHandler<
-                JwtStore.Core.Contexts.AccountContext.UseCases.Create.Request,
-                JwtStore.Core.Contexts.AccountContext.UseCases.Create.Response> handler) =>
+        public static void AddIdentityContext(this IServiceCollection services)
         {
-            var result = await handler.Handle(request, new CancellationToken());
-            return result.IsSuccess
-                ? Results.Created($"api/v1/users/{result.Data?.Id}", result)
-                : Results.Json(result, statusCode: result.Status);
-        });
+            services.AddTransient<
+                FocaAi.Domain.IdentityContext.UseCases.User.CreateUser.Contracts.IRepository,
+                FocaAi.Infrastructure.IdentityContext.UseCases.User.Repository>();
+            services.AddTransient<
+                FocaAi.Domain.IdentityContext.UseCases.User.CreateUser.Contracts.IService,
+                FocaAi.Infrastructure.IdentityContext.UseCases.User.Service>();
 
-        #endregion
+            services.AddTransient<
+                FocaAi.Domain.IdentityContext.UseCases.Authenticate.Contracts.IRepository,
+                FocaAi.Infrastructure.IdentityContext.UseCases.Authenticate.Repository>();
 
-        #region Authenticate
+            services.AddSingleton<SendGrid.ISendGridClient>(new SendGrid.SendGridClient(FocaAi.Domain.StringConfiguration.SendGrid.ApiKey));
+        }
 
-        app.MapPost("api/v1/authenticate", async (
-            JwtStore.Core.Contexts.AccountContext.UseCases.Authenticate.Request request,
-            IRequestHandler<
-                JwtStore.Core.Contexts.AccountContext.UseCases.Authenticate.Request,
-                JwtStore.Core.Contexts.AccountContext.UseCases.Authenticate.Response> handler) =>
+        public static IEndpointRouteBuilder MapIdentityApiV1(this IEndpointRouteBuilder routes)
         {
-            var result = await handler.Handle(request, new CancellationToken());
+            var api = routes.MapGroup("api/v1/identity")
+                            .WithTags("Identity")
+                            .WithOpenApi();
+
+            api.MapPost("/users", CreateUser)
+               .WithName("CreateUser")
+               .WithSummary("Cria um novo usuário")
+               .WithDescription("Cria um novo usuário no sistema e envia um e-mail com o código de ativação.")
+               .Produces<Domain.IdentityContext.UseCases.User.CreateUser.Response>(StatusCodes.Status201Created)
+               .ProducesProblem(StatusCodes.Status400BadRequest)
+               .ProducesProblem(StatusCodes.Status500InternalServerError);
+
+            api.MapPost("/authenticate", Authenticate)
+               .WithName("Authenticate")
+               .WithSummary("Autentica um usuário")
+               .WithDescription("Autentica um usuário e retorna um token JWT.")
+               .Produces<Domain.IdentityContext.UseCases.Authenticate.Response>(StatusCodes.Status200OK)
+               .ProducesProblem(StatusCodes.Status400BadRequest)
+               .ProducesProblem(StatusCodes.Status404NotFound)
+               .ProducesProblem(StatusCodes.Status500InternalServerError);
+
+            return routes;
+        }
+
+        private static async Task<Results<Created<Domain.IdentityContext.UseCases.User.CreateUser.Response>, ProblemHttpResult>>
+            CreateUser(
+                [FromBody] CreateUserDto createUserDto,
+                [FromServices] IMediator mediator)
+        {
+            var request = new Domain.IdentityContext.UseCases.User.CreateUser.Request(createUserDto);
+            var result = await mediator.Send(request);
+
+            return result.IsSuccess && result.Data != null
+                ? TypedResults.Created($"/api/v1/identity/users/{result.Data.Id}", result)
+                : TypedResults.Problem(statusCode: result.StatusCode, detail: result.Message);
+        }
+
+        private static async Task<Results<Ok<Domain.IdentityContext.UseCases.Authenticate.Response>, ProblemHttpResult>>
+            Authenticate(
+                [FromBody] AuthenticateDto authenticateDto,
+                [FromServices] IMediator mediator)
+        {
+            var request = new Domain.IdentityContext.UseCases.Authenticate.Request(authenticateDto);
+            var result = await mediator.Send(request);
+
             if (!result.IsSuccess)
-                return Results.Json(result, statusCode: result.Status);
+                return TypedResults.Problem(statusCode: result.StatusCode, detail: result.Message);
 
             if (result.Data is null)
-                return Results.Json(result, statusCode: 500);
+                return TypedResults.Problem(statusCode: 500, detail: "Authentication data is null.");
 
-            result.Data.Token = JwtExtension.Generate(result.Data);
-            return Results.Ok(result);
-        });
-
-        #endregion
+            result.Data = result.Data with { Token = JwtExtension.Generate(result.Data) };
+            return TypedResults.Ok(result);
+        }
     }
 }

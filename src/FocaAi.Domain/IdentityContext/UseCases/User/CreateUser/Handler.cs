@@ -7,8 +7,13 @@ namespace FocaAi.Domain.IdentityContext.UseCases.User.CreateUser;
 public class Handler : IRequestHandler<Request, Response>
 {
     private readonly IRepository _repository;
+    private readonly IService _service;
 
-    public Handler(IRepository repository) => _repository = repository;
+    public Handler(IRepository repository, IService service)
+    {
+        _repository = repository;
+        _service = service;
+    }
 
     public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
     {
@@ -29,60 +34,59 @@ public class Handler : IRequestHandler<Request, Response>
         {
             return new Response(ex.Message, 400);
         }
+        #endregion
+
+        #region 03. Verifica se o usuário existe no banco
 
         try
         {
-            user = await _repository.AnyAsync(request.Email, cancellationToken);
-            if (user is null)
-                return new Response("Perfil não encontrado", 404);
+            var exists = await _repository.AnyAsync(request.Data.Email, cancellationToken);
+            if (exists)
+                return new Response("Este E-mail já está em uso", 400);
         }
-        catch (Exception e)
+        catch
         {
-            return new Response("Não foi possível recuperar seu perfil", 500);
+            return new Response("Falha ao verificar E-mail cadastrado", 500);
         }
 
         #endregion
-
+        
         #region 03. Checa se a senha é válida
 
-        if (!user.Password.Challenge(request.Password))
+        if (!user.Password.Challenge(request.Data.Password))
             return new Response("Usuário ou senha inválidos", 400);
 
         #endregion
-
-        #region 04. Checa se a conta está verificada
+        
+        #region 04. Persiste os dados
 
         try
         {
-            if (!user.Email.Verification.IsActive)
-                return new Response("Conta inativa", 400);
+            await _repository.SaveAsync(user, cancellationToken);
         }
         catch
         {
-            return new Response("Não foi possível verificar seu perfil", 500);
+            return new Response("Falha ao persistir dados", 500);
+        }
+
+        #endregion
+        #region 05. Envia E-mail de ativação
+        
+        try
+        {
+            await _service.SendVerificationEmailAsync(user, cancellationToken);
+        }
+        catch
+        {
+            // Do nothing
         }
 
         #endregion
 
-        #region 05. Retorna os dados
-
-        try
-        {
-            var data = new ResponseData
-            {
-                Id = user.Id.ToString(),
-                Name = user.Name,
-                Email = user.Email,
-                Roles = user.Roles.Select(x => x.Name).ToArray()
-            };
-
-            return new Response(string.Empty, data);
-        }
-        catch
-        {
-            return new Response("Não foi possível obter os dados do perfil", 500);
-        }
-
-        #endregion
+        return new Response(
+            "Conta criada",
+            new ResponseData(user.Id.ToString(), user.FullName, user.Email));
     }
+
+        
 }

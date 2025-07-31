@@ -10,13 +10,10 @@ public class AuthenticateDto
 {
    
    [Required(ErrorMessage = "A senha é obrigatória.")]
-   [MinLength(6, ErrorMessage = "A senha deve ter pelo menos 6 caracteres.")]
-   [MaxLength(16, ErrorMessage = "A senha deve ter no máximo 16 caracteres.")]
-
-   public required Password Password {get; set;}
+   public required string Password {get; set;}
    
    [Required(ErrorMessage = "O e-mail é obrigatório.")]
    [EmailAddress]
-   public required Email Email {get; set;}
+   public required string Email {get; set;}
    
 }

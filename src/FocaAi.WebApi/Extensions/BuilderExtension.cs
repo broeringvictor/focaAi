@@ -5,13 +5,15 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
-namespace AlphaApi.Extensions;
+namespace FocaAi.WebApi.Extensions;
 
 public static class BuilderExtension
 {
     public static void AddBuilderHandler(this WebApplicationBuilder builder)
     {
         builder.AddConfiguration();
+        // Data Annotations
+        builder.Services.AddValidation();
         builder.AddDatabase();
         builder.AddJwtAuthentication();
         builder.AddMediator();
@@ -68,7 +70,11 @@ public static class BuilderExtension
 
     private static void AddMediator(this WebApplicationBuilder builder)
     {
-        builder.Services.AddMediatR(x
-            => x.RegisterServicesFromAssembly(typeof(StringConfiguration).Assembly));
+        builder.Services.AddMediatR(x =>
+        {
+            x.RegisterServicesFromAssembly(typeof(StringConfiguration).Assembly);
+            x.RegisterServicesFromAssembly(typeof(Program).Assembly); 
+        });
+                
     }
 }

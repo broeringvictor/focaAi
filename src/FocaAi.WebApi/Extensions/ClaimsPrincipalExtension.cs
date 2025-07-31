@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace AlphaApi.Extensions;
+namespace FocaAi.WebApi.Extensions;
 
 public static class ClaimsPrincipalExtension
 {

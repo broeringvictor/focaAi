@@ -5,4 +5,5 @@
   <Project Path="src\FocaAi.Domain\FocaAi.Domain.csproj" Type="Classic C#" />
   <Project Path="src\FocaAi.Infrastructure\FocaAi.Infrastructure.csproj" Type="Classic C#" />
   <Project Path="src\FocaAi.WebApi\FocaAi.WebApi.csproj" Type="Classic C#" />
+  <Project Path="src\TestxUnit\TestxUnit.csproj" Type="Classic C#" />
 </Solution>

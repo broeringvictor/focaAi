@@ -24,6 +24,8 @@ public partial class Email : ValueObject
 
         if (!EmailRegex().IsMatch(Address))
             throw new Exception("E-mail inválido");
+
+        Verification = new Verification();
     }
 
     public string Address { get; }

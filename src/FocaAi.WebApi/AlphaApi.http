@@ -1,8 +1,18 @@
 @AlphaApi_HostAddress = http://localhost:5227
 
-GET {{AlphaApi_HostAddress}}/todos/
-Accept: application/json
 
+
+POST {{AlphaApi_HostAddress}}/api/v1/identity/users
+Content-Type: application/json
+
+{  
+    "fullName": "Victor Broering",
+    "email": "victorbroerings@gmail.com",
+    "password": "I8sgbf8f"
+}
+
+
+###
 ###
 
 GET {{AlphaApi_HostAddress}}/todos/1

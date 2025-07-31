@@ -25,4 +25,4 @@ public class Response : SharedContext.UseCases.Response
     public ResponseData? Data { get; set; }
 }
 
-public record ResponseData(string Id, string FullName, string Token, string[] Roles, string Email);
+public record ResponseData(string Id, string FullName, string Token , string[] Roles, string Email);

@@ -1,10 +1,8 @@
-using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.UseCases.Authenticate.Contracts;
 using FocaAi.Infrastructure.Data;
-
 using Microsoft.EntityFrameworkCore;
 
-
+namespace FocaAi.Infrastructure.IdentityContext.UseCases.Authenticate;
 
 public class Repository : IRepository
 {
@@ -12,7 +10,7 @@ public class Repository : IRepository
 
     public Repository(AppDbContext context) => _context = context;
 
-    public async Task<User?> GetUserByEmailAsync(string email, CancellationToken cancellationToken) =>
+    public async Task<Domain.IdentityContext.Entities.User?> GetUserByEmailAsync(string email, CancellationToken cancellationToken) =>
         await _context
             .Users
             .AsNoTracking()
