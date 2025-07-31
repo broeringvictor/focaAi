@@ -24,15 +24,11 @@ public class User : Entity
     /// <exception cref="ArgumentNullException">Lançada se os parâmetros forem nulos.</exception>
     public User(string fullName, Email email, Password password)
     {
-        // Garante que a entidade sempre nasça em um estado válido.
-        ArgumentException.ThrowIfNullOrWhiteSpace(fullName);
-        ArgumentNullException.ThrowIfNull(email);
-        ArgumentNullException.ThrowIfNull(password);
 
         FullName = fullName;
         Email = email;
         Password = password;
-        IsActive = true; // Por padrão, um novo usuário é ativo.
+        
     }
 
     /// <summary>

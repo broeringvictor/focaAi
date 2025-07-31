@@ -4,8 +4,16 @@ namespace FocaAi.Domain.SharedContext.UseCases;
 
 public abstract class Response
 {
-    public string Message { get; set; } = string.Empty;
-    public int Status { get; set; }
-    public bool IsSuccess => Status is >= 200 and <= 299;
-    // public IEnumerable<Notification>? Notifications { get; set; }
+    public string Message { get; protected set; } = string.Empty;
+    public int StatusCode { get; protected set; }
+    public bool IsSuccess => StatusCode >= 200 && StatusCode <= 299;
+
+    public Response(string message, int statusCode)
+    {
+        Message = message;
+        StatusCode = statusCode;
+    }
+    
+
+    protected Response() { }
 }
