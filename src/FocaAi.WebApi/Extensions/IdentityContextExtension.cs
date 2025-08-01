@@ -1,11 +1,10 @@
-using MediatR;
-using Microsoft.AspNetCore.Mvc;
-using FocaAi.Domain.IdentityContext.UseCases.User.CreateUser;
 using FocaAi.Domain.IdentityContext.UseCases.Authenticate;
+using FocaAi.Domain.IdentityContext.UseCases.User.CreateUser;
+using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
-using FocaAi.WebApi.Extensions;
+using Microsoft.AspNetCore.Mvc;
 
-namespace FocaAi.WebApi.Endpoints
+namespace FocaAi.WebApi.Extensions
 {
     public static class IdentityEndpoints
     {
@@ -23,6 +22,11 @@ namespace FocaAi.WebApi.Endpoints
                 FocaAi.Infrastructure.IdentityContext.UseCases.Authenticate.Repository>();
 
             services.AddSingleton<SendGrid.ISendGridClient>(new SendGrid.SendGridClient(FocaAi.Domain.StringConfiguration.SendGrid.ApiKey));
+
+            // Registrar as configurações que faltavam
+            services.AddSingleton(FocaAi.Domain.StringConfiguration.Email);
+            services.AddSingleton(FocaAi.Domain.StringConfiguration.SendGrid);
+            services.AddSingleton(FocaAi.Domain.StringConfiguration.Secrets);
         }
 
         public static IEndpointRouteBuilder MapIdentityApiV1(this IEndpointRouteBuilder routes)

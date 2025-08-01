@@ -77,4 +77,8 @@ public static class BuilderExtension
         });
                 
     }
+    private static void AddValidation(this IServiceCollection services)
+    {
+        services.AddProblemDetails();
+    }
 }
