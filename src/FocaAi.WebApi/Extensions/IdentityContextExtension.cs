@@ -1,6 +1,6 @@
 using FocaAi.Domain.IdentityContext.UseCases.Authenticate;
 using FocaAi.Domain.IdentityContext.UseCases.User.CreateUser;
-using FocaAi.Infrastructure.IdentityContext.UseCases.User.CreateUser;
+using FocaAi.Domain.IdentityContext.UseCases.User.EmailVerification;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -13,20 +13,23 @@ namespace FocaAi.WebApi.Extensions
         {
             services.AddTransient<
                 FocaAi.Domain.IdentityContext.UseCases.User.CreateUser.Contracts.IRepository,
-                Repository>();
+                FocaAi.Infrastructure.IdentityContext.UseCases.User.CreateUser.Repository>();
             services.AddTransient<
                 FocaAi.Domain.IdentityContext.UseCases.User.CreateUser.Contracts.IService,
-                Service>();
+                FocaAi.Infrastructure.IdentityContext.UseCases.User.CreateUser.Service>();
 
             services.AddTransient<
                 FocaAi.Domain.IdentityContext.UseCases.Authenticate.Contracts.IRepository,
                 FocaAi.Infrastructure.IdentityContext.UseCases.Authenticate.Repository>();
 
-            services.AddSingleton<SendGrid.ISendGridClient>(new SendGrid.SendGridClient(FocaAi.Domain.StringConfiguration.SendGrid.ApiKey));
+            services.AddTransient<
+                FocaAi.Domain.IdentityContext.UseCases.User.EmailVerification.Contracts.IRepository,
+                FocaAi.Infrastructure.IdentityContext.UseCases.User.EmailVerification.Repository>();
+            
 
-            // Registrar as configurações que faltavam
+
             services.AddSingleton(FocaAi.Domain.StringConfiguration.Email);
-            services.AddSingleton(FocaAi.Domain.StringConfiguration.SendGrid);
+
             services.AddSingleton(FocaAi.Domain.StringConfiguration.Secrets);
         }
 
@@ -52,7 +55,15 @@ namespace FocaAi.WebApi.Extensions
                .ProducesProblem(StatusCodes.Status400BadRequest)
                .ProducesProblem(StatusCodes.Status404NotFound)
                .ProducesProblem(StatusCodes.Status500InternalServerError);
-
+            
+            api.MapPost("/email-verification", EmailVerification)
+                .WithName("EmailVerification")
+                .WithSummary("Verifica o email do usuário")
+                .WithDescription("Verifica o código de ativação enviado por email.")
+                .Produces<Domain.IdentityContext.UseCases.User.EmailVerification.Response>(StatusCodes.Status200OK)
+                .ProducesProblem(StatusCodes.Status400BadRequest)
+                .ProducesProblem(StatusCodes.Status404NotFound)
+                .ProducesProblem(StatusCodes.Status500InternalServerError);
             return routes;
         }
 
@@ -86,5 +97,20 @@ namespace FocaAi.WebApi.Extensions
             result.Data = result.Data with { Token = JwtExtension.Generate(result.Data) };
             return TypedResults.Ok(result);
         }
+        
+        
+        private static async Task<Results<Ok<Domain.IdentityContext.UseCases.User.EmailVerification.Response>, ProblemHttpResult>>
+            EmailVerification(
+                [FromBody] EmailVerificationDto emailVerificationDto,
+                [FromServices] IMediator mediator)
+        {
+            var request = new Domain.IdentityContext.UseCases.User.EmailVerification.Request(emailVerificationDto);
+            var result = await mediator.Send(request);
+
+            if (!result.IsSuccess)
+                return TypedResults.Problem(statusCode: result.StatusCode, detail: result.Message);
+            return TypedResults.Ok(result);
+        }
+        
     }
 }
