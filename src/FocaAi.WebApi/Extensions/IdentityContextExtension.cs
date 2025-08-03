@@ -1,5 +1,6 @@
 using FocaAi.Domain.IdentityContext.UseCases.Authenticate;
 using FocaAi.Domain.IdentityContext.UseCases.User.CreateUser;
+using FocaAi.Infrastructure.IdentityContext.UseCases.User.CreateUser;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -12,10 +13,10 @@ namespace FocaAi.WebApi.Extensions
         {
             services.AddTransient<
                 FocaAi.Domain.IdentityContext.UseCases.User.CreateUser.Contracts.IRepository,
-                FocaAi.Infrastructure.IdentityContext.UseCases.User.Repository>();
+                Repository>();
             services.AddTransient<
                 FocaAi.Domain.IdentityContext.UseCases.User.CreateUser.Contracts.IService,
-                FocaAi.Infrastructure.IdentityContext.UseCases.User.Service>();
+                Service>();
 
             services.AddTransient<
                 FocaAi.Domain.IdentityContext.UseCases.Authenticate.Contracts.IRepository,

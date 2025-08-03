@@ -16,7 +16,7 @@ public static class StringConfiguration
 
     public class EmailConfiguration
     {
-        public string DefaultFromEmail { get; set; } = "victor@victorbroering.adv.br";
+        public string DefaultFromEmail { get; set; } = "victorbroerings@gmail.com";
         public string DefaultFromName { get; set; } = "FocaAi";
     }
 

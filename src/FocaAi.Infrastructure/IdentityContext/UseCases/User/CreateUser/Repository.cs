@@ -2,7 +2,7 @@ using FocaAi.Domain.IdentityContext.UseCases.User.CreateUser.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace FocaAi.Infrastructure.IdentityContext.UseCases.User;
+namespace FocaAi.Infrastructure.IdentityContext.UseCases.User.CreateUser;
 
 public class Repository : IRepository
 {
