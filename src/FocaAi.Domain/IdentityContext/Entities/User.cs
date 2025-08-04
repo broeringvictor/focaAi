@@ -21,7 +21,7 @@ public class User : Entity
     /// <param name="fullName">O nome completo do usuário.</param>
     /// <param name="email">O e-mail do usuário, que será usado para login.</param>
     /// <param name="password">A senha do usuário (já encapsulada no Value Object).</param>
-    /// <exception cref="ArgumentNullException">Lançada se os parâmetros forem nulos.</exception>
+
     public User(string fullName, Email email, Password password)
     {
 
@@ -97,11 +97,13 @@ public class User : Entity
 
     /// <summary>
     /// Ativa a conta do usuário.
+    /// Não implementado. TODO: Implementar lógica de ativação, como enviar e-mail de verificação.
     /// </summary>
     public void Activate() => IsActive = true;
 
     /// <summary>
     /// Desativa a conta do usuário, impedindo o login.
+    /// Não implementado. TODO: Implementar lógica de ativação, como enviar e-mail de verificação.
     /// </summary>
     public void Deactivate() => IsActive = false;
 }
