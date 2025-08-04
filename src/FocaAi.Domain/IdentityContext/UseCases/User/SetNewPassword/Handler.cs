@@ -30,6 +30,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         #region 02. Faz a verificação do Reset Password Code
         try
         {
+            //TODO: Criar mecanismo para evitar que o usuário tente spamar o código de verificação.
 
             if(request.Data.VerificationCode != user.Password.ResetCode)
                 return new Response("Código de verificação inválido", 400);
