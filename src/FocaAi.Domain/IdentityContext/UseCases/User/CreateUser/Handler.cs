@@ -4,16 +4,9 @@ using MediatR;
 
 namespace FocaAi.Domain.IdentityContext.UseCases.User.CreateUser;
 
-public class Handler : IRequestHandler<Request, Response>
+public class Handler(IRepository repository, IService service) : IRequestHandler<Request, Response>
 {
-    private readonly IRepository _repository;
-    private readonly IService _service;
-
-    public Handler(IRepository repository, IService service)
-    {
-        _repository = repository;
-        _service = service;
-    }
+    private readonly IService _service = service;
 
     public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
     {
@@ -40,7 +33,7 @@ public class Handler : IRequestHandler<Request, Response>
 
         try
         {
-            var exists = await _repository.AnyAsync(request.Data.Email, cancellationToken);
+            var exists = await repository.AnyAsync(request.Data.Email, cancellationToken);
             if (exists)
                 return new Response("Este E-mail já está em uso", 400);
         }
@@ -62,7 +55,7 @@ public class Handler : IRequestHandler<Request, Response>
 
         try
         {
-            await _repository.SaveAsync(user, cancellationToken);
+            await repository.SaveAsync(user, cancellationToken);
         }
         catch
         {

@@ -1,7 +1,8 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
 using FocaAi.Domain.SharedContext.ValueObjects;
-/*
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+
 namespace FocaAi.Domain.IdentityContext.ValueObjects
 {
    public class EncryptedPassword : ValueObject
@@ -24,8 +25,8 @@ namespace FocaAi.Domain.IdentityContext.ValueObjects
        }
 
        //TODO: COLOCAR PARA GERAR MAIS TARDE AUTOMATICAMENTE E ARMAZENAR NO BANCO PARA CADA PASS, SERIA OVER ME PREUCUPAR
-       // COM ISSO AGORA.
-       //private static readonly byte[] Key = HexToBytes(Configuration.Secrets.PasswordSaltKey);
+       // COM ISSO AGORA -> nao lembro pq fiz este comentário, relembrar depois.
+       private static readonly byte[] Key = HexToBytes(StringConfiguration.Secrets.PasswordSaltKey);
        private static readonly byte[] Iv  = HexToBytes("0102030405060708090A0B0C0D0E0F10"); // 16 bytes em hex
 
        private static string Encrypt(string plainText)
@@ -89,4 +90,3 @@ namespace FocaAi.Domain.IdentityContext.ValueObjects
        }
    }
 }
-*/
