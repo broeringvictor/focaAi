@@ -30,7 +30,7 @@ namespace FocaAi.Infrastructure.IdentityContext.UseCases.User.CreateUser;
                     Subject = new Content("FocaAi - Verificação de conta"),
                     Body = new Body
                     {
-                        Text = new Content($"Código de verificação: {user.Email.Verification.Code}")
+                        Html = new Content($"<p>Para verificar sua conta, clique no link abaixo:</p><p><a href=\"{StringConfiguration.WebApp.DefaultUrl}/verificar-email/{user.Email.Address}/{user.Email.Verification.Code}\">Verificar Email</a></p>")
                     }
                 }
             };

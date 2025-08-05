@@ -37,6 +37,9 @@ public static class BuilderExtension
             builder.Configuration.GetSection("Email").GetValue<string>("DefaultFromName") ?? string.Empty;
         StringConfiguration.Email.DefaultFromEmail =
             builder.Configuration.GetSection("Email").GetValue<string>("DefaultFromEmail") ?? string.Empty;
+        
+        StringConfiguration.WebApp.DefaultUrl =
+            builder.Configuration.GetSection("WebApp").GetValue<string>("DefaultUrl") ?? string.Empty;
     }
 
     private static void AddDatabase(this WebApplicationBuilder builder)

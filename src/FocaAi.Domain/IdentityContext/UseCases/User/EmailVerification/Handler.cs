@@ -8,7 +8,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
     public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
     {
 
-        #region 02. Recupera o perfil
+        #region 01. Recupera o perfil
 
         Entities.User? user;
         try
@@ -24,23 +24,34 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
 
         #endregion
 
-        #region 02. Faz a verificação do e-mail
+        #region 02. Verifica se o e-mail já foi verificado
+        if (user.Email.Verification.IsActive)
+        {
+            return new Response("Seu e-mail já foi verificado. Você pode fazer login normalmente.", 200);
+        }
+        #endregion
+
+        #region 03. Verifica se o código não expirou
+        if (user.Email.Verification.ExpiresAt < DateTime.UtcNow)
+        {
+            return new Response("Código de verificação expirado. Solicite um novo código.", 400);
+        }
+        #endregion
+
+        #region 04. Verifica o código e ativa o e-mail
+
         try
         {
-            // Código de verificação é chegado no ValueObject EmailVerification, se ele não lançar nenhuma exceção
-            // é porque o código é válido.
             user.Email.Verification.Verify(request.Data.VerificationCode);
             repository.Update(user); 
-            
-
-            return new Response("E-mail verificado com sucesso!", 200);
+    
+            return new Response("E-mail verificado com sucesso! Agora você pode fazer login.", 200);
         }
         catch (Exception e)
         {
-            // Captura as exceções de negócio lançadas pelo ValueObject
-            // e as retorna como um Bad Request (400), pois o erro foi do cliente.
             return new Response(e.Message, 400);
         }
+
         #endregion
     }
 }

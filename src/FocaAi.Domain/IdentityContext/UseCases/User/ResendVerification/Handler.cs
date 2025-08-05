@@ -26,15 +26,28 @@ public class Handler(IRepository repository, IService service) : IRequestHandler
 
         #region 02. Limita o número de requisições
 
-        if (user.Email.Verification.ExpiresAt.HasValue)
+        try
         {
-            DateTime now = DateTime.UtcNow;
-            DateTime? minimumTimeForNextRequest = user.Email.Verification.ExpiresAt.Value.AddMinutes(-4);
-            if (now < minimumTimeForNextRequest)
+            if (user.Email.Verification.IsActive)
             {
-                return new Response("Você já solicitou um código de verificação recentemente. Tente novamente mais tarde.",
-                    429);
+                return new Response("Você já verificou seu e-mail, pode ficar tranquilo e entrar no sistema.",
+                    200);
             }
+
+            if (user.Email.Verification.ExpiresAt.HasValue)
+            {
+                DateTime now = DateTime.UtcNow;
+                DateTime? minimumTimeForNextRequest = user.Email.Verification.ExpiresAt.Value.AddMinutes(-4);
+                if (now < minimumTimeForNextRequest)
+                {
+                    return new Response("Você já solicitou um código de verificação recentemente. Tente novamente mais tarde.",
+                        429);
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            return new Response("Não foi possível seu antigo código", 500);
         }
 
 

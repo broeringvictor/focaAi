@@ -57,7 +57,7 @@ namespace FocaAi.WebApi.Extensions
                             .WithTags("Identity")
                             .WithOpenApi();
 
-            api.MapPost("/users", CreateUser)
+            api.MapPost("/create", CreateUser)
                .WithName("CreateUser")
                .WithSummary("Cria um novo usuário")
                .WithDescription("Cria um novo usuário no sistema e envia um e-mail com o código de ativação.")

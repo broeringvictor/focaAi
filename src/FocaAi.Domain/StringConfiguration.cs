@@ -6,11 +6,20 @@ public static class StringConfiguration
     public static EmailConfiguration Email { get; set; } = new();
     public static SendGridConfiguration SendGrid { get; set; } = new();
     public static DatabaseConfiguration Database { get; set; } = new();
+    
+    public static WebAppConfiguration WebApp { get; set; } = new();
 
     public class DatabaseConfiguration
     {
 
         public string ConnectionString { get; set; } = string.Empty;
+
+    }
+    
+    public class WebAppConfiguration
+    {
+
+        public string DefaultUrl { get; set; } = string.Empty;
 
     }
 

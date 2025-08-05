@@ -16,6 +16,17 @@ builder.Services.OpenApiServices();
 builder.AddBuilderHandler();
 builder.Services.AddIdentityContext();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("dev",
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:3000")
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+});
+
 
 var app = builder.Build();
 
@@ -23,11 +34,9 @@ var app = builder.Build();
 app.AppOpenApiConfig();
 app.UseHttpsRedirection();
 
+app.UseCors("dev");
+
 app.MapIdentityApiV1();
 
 
 app.Run();
-
-
-
-

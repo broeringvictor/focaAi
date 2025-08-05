@@ -25,7 +25,7 @@ namespace FocaAi.Infrastructure.IdentityContext.UseCases.User.SendResetPasswordC
                     Subject = new Content("FocaAi - Código de recuperação de conta"),
                     Body = new Body
                     {
-                        Text = new Content($"Código de verificação: {user.Password.ResetCode}")
+                        Html = new Content($"<p>Para verificar sua conta, clique no link abaixo:</p><p><a href=\"{StringConfiguration.WebApp.DefaultUrl}/verificar-email/{user.Email.Address}/{user.Email.Verification.Code}\">Verificar Email</a></p>")
                     }
                 }
             };

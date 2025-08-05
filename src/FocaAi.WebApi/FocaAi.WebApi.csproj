@@ -27,6 +27,10 @@
         <Link>.dockerignore</Link>
       </Content>
     </ItemGroup>
+    <PropertyGroup>
+        <!-- suas outras propriedades existentes -->
+        <InterceptorsNamespaces>$(InterceptorsNamespaces);Microsoft.AspNetCore.OpenApi.Generated</InterceptorsNamespaces>
+    </PropertyGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\FocaAi.Domain\FocaAi.Domain.csproj" />
