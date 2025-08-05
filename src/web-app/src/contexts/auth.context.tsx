@@ -1,7 +1,7 @@
 'use client';
 
 import {createContext, ReactNode, useEffect, useState} from "react";
-import {setCookie, parseCookies} from 'nookies'
+import {setCookie, parseCookies, destroyCookie} from 'nookies'
 import { useRouter } from 'next/navigation'
 import {User, SignInData, AuthContextType} from "@/app/models/user.models";
 
@@ -29,10 +29,11 @@ export function AuthProvider({children}: { children: ReactNode }) {
                     const recoveredUser = recoverUserInformation();
                     if (recoveredUser) {
                         setUser(recoveredUser.user);
+                        api.defaults.headers['Authorization'] = `Bearer ${token}`;
                     }
                 } catch {
                     setUser(null);
-                    setCookie(undefined, 'nextauth.token', '', { maxAge: -1 });
+                    destroyCookie(undefined, 'nextauth.token');
                 }
             }
             setLoading(false);
@@ -49,6 +50,7 @@ export function AuthProvider({children}: { children: ReactNode }) {
 
         setCookie(undefined, 'nextauth.token', token, {
             maxAge: 60 * 60, // 1 hour
+            path: '/',
         })
 
         api.defaults.headers['Authorization'] = `Bearer ${token}`;
@@ -58,12 +60,19 @@ export function AuthProvider({children}: { children: ReactNode }) {
         router.push('/dashboard');
     }
 
+    function signOut() {
+        destroyCookie(undefined, 'nextauth.token');
+        delete api.defaults.headers['Authorization'];
+        setUser(null);
+        router.push('/entrar');
+    }
+
     if (loading) {
         return <div>Carregando...</div>;
     }
 
     return (
-        <AuthContext.Provider value={{user, isAuthenticated, signIn}}>
+        <AuthContext.Provider value={{user, isAuthenticated, signIn, signOut}}>
             {children}
         </AuthContext.Provider>
     )

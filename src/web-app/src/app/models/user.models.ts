@@ -35,5 +35,6 @@ export type EmailVerificationData = {
 export type AuthContextType = {
     isAuthenticated: boolean;
     user: User | null;
-    signIn: (data: SignInData) => Promise<void>
+    signIn: (data: SignInData) => Promise<void>;
+    signOut: () => void;
 }
