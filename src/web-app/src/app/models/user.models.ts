@@ -20,7 +20,7 @@ export type SendResetPasswordCodeData = {
 export type ResetPasswordData = {
     email: string;
     password: string;
-    token: string;
+    verificationCode: string;
 }
 
 export type ResentVerificationEmailData = {

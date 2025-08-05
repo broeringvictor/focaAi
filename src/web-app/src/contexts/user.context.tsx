@@ -10,6 +10,7 @@ import {
 } from '@/services/user.service';
 import { 
   SignUpData, 
+  ResetPasswordData,
   EmailVerificationData, 
   ResentVerificationEmailData, 
   SendResetPasswordCodeData 
@@ -26,7 +27,7 @@ interface UserContextType {
   verifyEmail: (data: EmailVerificationData) => Promise<Response<null>>;
   resendVerificationEmail: (data: ResentVerificationEmailData) => Promise<Response<null>>;
   sendResetPasswordCode: (data: SendResetPasswordCodeData) => Promise<Response<null>>;
-  resetPassword: (data: { email: string; password: string; token: string }) => Promise<Response<null>>;
+  resetPassword: (data: ResetPasswordData) => Promise<Response<null>>;
   clearError: () => void;
 }
 
@@ -138,7 +139,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const resetPassword = async (data: { email: string; password: string; token: string }): Promise<Response<null>> => {
+    const resetPassword = async (data: ResetPasswordData): Promise<Response<null>> => {
     setLoading(true);
     setError(null);
     

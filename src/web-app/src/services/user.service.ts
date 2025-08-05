@@ -1,5 +1,5 @@
 import { api } from "./api";
-import { EmailVerificationData, ResentVerificationEmailData, SendResetPasswordCodeData, SignUpData } from "@/app/models/user.models";
+import { EmailVerificationData, ResetPasswordData, ResentVerificationEmailData, SendResetPasswordCodeData, SignUpData } from "@/app/models/user.models";
 import { Response } from "@/app/models/response.model";
 
 // Função utilitária para extrair mensagens de erro do backend
@@ -67,9 +67,9 @@ export async function sendResetPasswordCodeRequest({ email }: SendResetPasswordC
     }
 }
 
-export async function resetPasswordRequest({ email, password, token }: { email: string; password: string; token: string }): Promise<Response<null>> {
+export async function resetPasswordRequest({ email, password, verificationCode }: ResetPasswordData): Promise<Response<null>> {
     try {
-        const response = await api.post('/api/v1/identity/reset-password', { email, password, token });
+        const response = await api.post('/api/v1/identity/set-new-password', { email, password, verificationCode });
         return handleSuccessResponse(response, 'Senha redefinida com sucesso');
     } catch (error: any) {
         return handleErrorResponse(error, 'Erro ao redefinir senha');
