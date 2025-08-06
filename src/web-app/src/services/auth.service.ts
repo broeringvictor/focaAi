@@ -16,10 +16,10 @@ export async function signInRequest({ email, password }: SignInData) {
     });
 
     const { token } = response.data.data;
-    const decodedToken: { name: string, email: string } = jwtDecode(token);
+    const decodedToken: { fullName: string, email: string } = jwtDecode(token);
 
     const user: User = {
-        fullName: decodedToken.name,
+        fullName: decodedToken.fullName,
         email: decodedToken.email,
     };
 
@@ -36,10 +36,10 @@ export function recoverUserInformation() {
         return null;
     }
 
-    const decodedToken: { name: string, email: string } = jwtDecode(token);
+    const decodedToken: { fullName: string, email: string } = jwtDecode(token);
 
     const user: User = {
-        fullName: decodedToken.name,
+        fullName: decodedToken.fullName,
         email: decodedToken.email,
     };
 

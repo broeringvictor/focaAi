@@ -21,7 +21,8 @@ public class Handler(IRepository repository, IService service) : IRequestHandler
         {
             email = new Email(request.Data.Email);
             password = new Password(request.Data.Password);
-            user = new Entities.User(request.Data.FullName, email, password);
+            var formattedName = Entities.User.FormatName(request.Data.FullName);
+            user = new Entities.User(formattedName, email, password);
         }
         catch (Exception ex)
         {
@@ -48,6 +49,8 @@ public class Handler(IRepository repository, IService service) : IRequestHandler
 
         if (!user.Password.Challenge(request.Data.Password))
             return new Response("Usuário ou senha inválidos", 400);
+        
+        user.Password.RegenerateResetCode();
 
         #endregion
         

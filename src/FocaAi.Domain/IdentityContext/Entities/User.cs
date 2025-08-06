@@ -106,4 +106,13 @@ public class User : Entity
     /// Não implementado. TODO: Implementar lógica de ativação, como enviar e-mail de verificação.
     /// </summary>
     public void Deactivate() => IsActive = false;
+
+    public static string FormatName(string fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName))
+            return fullName;
+
+        return string.Join(" ", fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(name => char.ToUpper(name[0]) + name[1..].ToLower()));
+    }
 }

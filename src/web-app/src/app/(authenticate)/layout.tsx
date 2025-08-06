@@ -13,7 +13,9 @@ export default function AuthenticateLayout({
 }) {
   return (
     <>
-      <UserProvider>{children}</UserProvider>
+      <UserProvider>
+        {children}
+      </UserProvider>
     </>
   );
 }

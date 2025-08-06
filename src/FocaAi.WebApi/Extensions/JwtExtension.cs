@@ -27,14 +27,15 @@ public static class JwtExtension
         return handler.WriteToken(token);
     }
     
+// No JwtExtension.cs - Gerando com nomes personalizados
     private static ClaimsIdentity GenerateClaims(ResponseData user)
     {
         var ci = new ClaimsIdentity();
-        ci.AddClaim(new Claim("Id", user.Id));
-        ci.AddClaim(new Claim(ClaimTypes.GivenName, user.FullName));
-        ci.AddClaim(new Claim(ClaimTypes.Name, user.Email));
+        ci.AddClaim(new Claim("id", user.Id));           // minúsculo
+        ci.AddClaim(new Claim("fullName", user.FullName)); // camelCase
+        ci.AddClaim(new Claim("email", user.Email));       // minúsculo
         foreach (var role in user.Roles)
-            ci.AddClaim(new Claim(ClaimTypes.Role, role));
+            ci.AddClaim(new Claim("role", role));          // minúsculo
 
         return ci;
     }

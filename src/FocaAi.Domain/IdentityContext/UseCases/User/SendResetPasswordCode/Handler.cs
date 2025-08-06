@@ -29,6 +29,7 @@ public class Handler(IRepository repository, IService service) : IRequestHandler
 
         try
         {
+            
             await service.SendVerificationEmailAsync(user, cancellationToken);
         }
         catch (Exception e)

@@ -24,7 +24,12 @@ public class Password : ValueObject
         => Verify(Hash, plainTextPassword);
 
     public string Hash { get; } = string.Empty;
-    public string ResetCode { get; } = Guid.NewGuid().ToString("N")[..8].ToUpper();
+    public string ResetCode { get; private set; } = Guid.NewGuid().ToString("N")[..8].ToUpper();
+
+    public void RegenerateResetCode()
+    {
+        ResetCode = Guid.NewGuid().ToString("N")[..8].ToUpper();
+    }
 
     private static string Generate(
         short length = 16,

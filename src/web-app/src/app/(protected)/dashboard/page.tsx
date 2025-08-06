@@ -2,16 +2,9 @@
 
 import { useContext } from 'react';
 import { AuthContext } from '@/contexts/auth.context';
-import { setCookie } from 'nookies';
-import Router from 'next/router';
 
 export default function DashboardPage() {
-  const { user, isAuthenticated } = useContext(AuthContext);
-
-  async function handleLogout() {
-    setCookie(undefined, 'nextauth.token', '', { maxAge: -1 });
-    await Router.push('/entrar');
-  }
+  const { user, isAuthenticated, signOut } = useContext(AuthContext);
 
   if (!isAuthenticated || !user) {
     return (
@@ -23,19 +16,18 @@ export default function DashboardPage() {
 
   return (
     <div style={{ padding: 32, maxWidth: 800, margin: '0 auto' }}>
-      <header style={{ marginBottom: 32 }}>
+      <header style={{ marginBottom: 32, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1>Dashboard</h1>
         <button
-          onClick={handleLogout}
+          onClick={signOut}
           className="btn btn-error"
-          style={{ float: 'right' }}
         >
           Sair
         </button>
       </header>
 
       <div style={{ background: '#f5f5f5', padding: 24, borderRadius: 8 }}>
-        <h2>Bem-vindo, {user.name}!</h2>
+        <h2>Bem-vindo, {user.fullName}!</h2>
         <p><strong>Email:</strong> {user.email}</p>
         <p><strong>Status:</strong> Autenticado</p>
       </div>

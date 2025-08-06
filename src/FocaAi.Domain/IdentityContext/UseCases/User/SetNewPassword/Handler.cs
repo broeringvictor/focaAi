@@ -37,6 +37,10 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
             
             user.ChangePassword(request.Data.Password);
             
+            // Regenera o código de reset para invalidar o código atual
+            user.Password.RegenerateResetCode();
+            
+            repository.Update(user);
             
 
             return new Response("Senha alterada com sucesso!", 200);
