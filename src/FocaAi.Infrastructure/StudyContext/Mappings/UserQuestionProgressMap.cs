@@ -1,0 +1,45 @@
+using FocaAi.Domain.StudyContext.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace FocaAi.Infrastructure.StudyContext.Mappings;
+
+public class UserQuestionProgressMap : IEntityTypeConfiguration<UserQuestionProgress>
+{
+    public void Configure(EntityTypeBuilder<UserQuestionProgress> builder)
+    {
+        builder.ToTable("UserQuestionProgress");
+
+        // --- Chave Primária Composta ---
+        // Define que a combinação de UserId e QuestionId é única.
+        builder.HasKey(x => new { x.UserId, x.QuestionId });
+
+        // --- Mapeamento das Propriedades da Entidade ---
+        builder.Property(x => x.EaseFactor)
+            .IsRequired();
+
+        builder.Property(x => x.IntervalDays)
+            .IsRequired();
+            
+        builder.Property(x => x.NextReviewDate)
+            .IsRequired();
+
+        builder.Property(x => x.CardStatus)
+            .IsRequired();
+
+        builder.Property(x => x.LapsedCount)
+            .IsRequired();
+            
+        // --- Relacionamento com User ---
+        builder.HasOne(x => x.User)
+            .WithMany(u => u.UserQuestionProgresses) 
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // --- Relacionamento com Question ---
+        builder.HasOne(x => x.Question)
+            .WithMany(q => q.UserQuestionProgresses) 
+            .HasForeignKey(x => x.QuestionId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}

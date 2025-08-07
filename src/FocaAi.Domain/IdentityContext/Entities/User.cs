@@ -1,6 +1,7 @@
 using FocaAi.Domain.IdentityContext.ValueObjects;
 using FocaAi.Domain.SharedContext.Entities;
 using System.Data;
+using FocaAi.Domain.StudyContext.Entities;
 
 namespace FocaAi.Domain.IdentityContext.Entities;
 
@@ -53,6 +54,9 @@ public class User : Entity
     /// As permissões (Roles) associadas a este usuário.
     /// </summary>
     public List<Role> Roles { get; private set; } = new();
+    
+    // Dentro da sua classe User.cs
+    public ICollection<UserQuestionProgress> UserQuestionProgresses { get; private set; } = new List<UserQuestionProgress>();
 
     /// <summary>
     /// Informações pessoais adicionais do usuário.

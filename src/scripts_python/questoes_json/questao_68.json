@@ -1,0 +1,11 @@
+{
+    "Statement": "Em uma audiência, o Ministério Público indicou como testemunha  a psiquiatra do réu. Após a qualificação da testemunha, você, na  condição de advogado(a) do réu, deve",
+    "AlternativeA": "solicitar exceção de suspeição da testemunha, em razão de sua  profissão.",
+    "AlternativeB": "oferecer contradita, alegando ser a testemunha proibida de  depor por ter conhecimento dos fatos em razão de sua  profissão.",
+    "AlternativeC": "oferecer exceção de litispendência, já que a testemunha tem  conhecimento dos fatos em razão de sua profissão.",
+    "AlternativeD": "aguardar para alegar a nulidade apenas em eventual recurso  extraordinário, momento previsto na legislação como o único  adequado para esse tipo de arguição.",
+    "CorrectAnswer": "B",
+    "ExamId": "d2a032c7-d8a8-4c17-a9a3-024853518a28",
+    "SubjectClassification": "PROCESSO_PENAL",
+    "AreaDoDireito": 17
+}

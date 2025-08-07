@@ -5,11 +5,18 @@ namespace FocaAi.Domain.StudyContext.Entities;
 
 public class Subjects : Entity
 {
-    protected Subjects(){}
-   
-    
+    protected Subjects() { }
+
+    // Construtor principal
+    public Subjects(LawSubject areaDoDireito)
+    {
+        AreaDoDireito = areaDoDireito;
+    }
+
     public LawSubject AreaDoDireito { get; private set; }
-    public string Tags { get; private set; } = string.Empty;
-    public ICollection<Question> Questions { get; private set; } = new List<Question>();
     
+    public ICollection<Tag> Tags { get; private set; } = new List<Tag>();
+
+    // Propriedade de navegação para EF Core
+    public ICollection<Question> Questions { get; private set; } = new List<Question>();
 }

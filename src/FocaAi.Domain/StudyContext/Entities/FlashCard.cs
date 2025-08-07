@@ -23,11 +23,14 @@ public class FlashCard : Entity
     /// Obtém o usuário proprietário deste FlashCard.
     /// </summary>
     public User User { get; private set; }
+    public Guid UserId { get; private set; }
 
     /// <summary>
     /// Obtém o enunciado ou a pergunta do FlashCard, geralmente em formato Markdown.
     /// </summary>
     public string Statement { get; private set; }
+    
+    public ICollection<Question> Questions { get; private set; } = new List<Question>();
 
     /// <summary>
     /// Construtor protegido para uso do Entity Framework.
@@ -48,6 +51,7 @@ public class FlashCard : Entity
     public FlashCard(User user, string statement)
     {
         User = user;
+        UserId = user.Id;
         Statement = statement;
         _images = new List<Image>();
     }

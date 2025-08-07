@@ -1,0 +1,11 @@
+{
+    "Statement": "O Presidente da República emitiu decreto autônomo,  disciplinando a organização e o funcionamento da Administração  Federal. O Senador da República Joelson Cruz, Presidente do  Partido Político Beta, entende que esse decreto viola a  Constituição da República, além de contrariar o interesse público.  Por essa razão, pretende que o seu Partido ajuíze uma ação, pela  via do controle concentrado de constitucionalidade, contra o ato  presidencial. Todavia, por não ter formação jurídica, procura os  advogados do Partido Político Beta, a fim de que lhe instruam  sobre a melhor maneira de concretizar o seu intento.  Diante disso, considerando o que estabelece o sistema jurídico- constitucional brasileiro, os advogados informaram,  corretamente, que o decreto autônomo",
+    "AlternativeA": "deve ser atacado com o ajuizamento de ação popular, por se  tratar de ato do Poder Executivo e em razão dos objetivos  desejados pelo Senador Joelson Cruz.",
+    "AlternativeB": "não se submete ao controle concentrado de  constitucionalidade, pois esse tipo de diploma não possui  natureza normativa, apresentando natureza mandamental.",
+    "AlternativeC": "pode ser objeto de ação direta de inconstitucionalidade, por  ser um diploma normativo que busca seu fundamento de  validade diretamente na Constituição da República.",
+    "AlternativeD": "só pode ser objeto de apreciação por meio de arguição de  descumprimento de preceito fundamental, pois esse é o  instrumento adequado para impugnar atos administrativos do  Poder Executivo.",
+    "CorrectAnswer": "C",
+    "ExamId": "d2a032c7-d8a8-4c17-a9a3-024853518a28",
+    "SubjectClassification": "CONSTITUCIONAL",
+    "AreaDoDireito": 4
+}

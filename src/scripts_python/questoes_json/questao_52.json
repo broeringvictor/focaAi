@@ -1,0 +1,11 @@
+{
+    "Statement": "Você, como advogado(a), foi procurado(a) por Joana e por Regina,  cada uma pretendendo propor ação reparatória perante os  Juizados Especiais Cíveis. Joana deseja ajuizar ação para cobrar o  equivalente a 100 salários mínimos, ao passo que Regina pretende  cobrar o correspondente a 30 salários mínimos.  Sobre as ações pretendidas por Joana e Regina, assinale a  afirmativa correta.",
+    "AlternativeA": "Regina poderá propor ação sem advogado, pois nas causas de  até 30 salários mínimos não é obrigatória a assistência de  advogado.",
+    "AlternativeB": "Em nenhuma hipótese Joana poderá ingressar no Juizado  Especial Cível, pois este não tem competência para processar  causas  cujo  valor  exceda  a",
+    "AlternativeC": "",
+    "AlternativeD": "",
+    "CorrectAnswer": "D",
+    "ExamId": "d2a032c7-d8a8-4c17-a9a3-024853518a28",
+    "SubjectClassification": "PROCESSO_CIVIL",
+    "AreaDoDireito": 15
+}

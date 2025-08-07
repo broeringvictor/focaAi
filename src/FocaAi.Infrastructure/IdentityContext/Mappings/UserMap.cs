@@ -18,44 +18,45 @@ public class UserMap : IEntityTypeConfiguration<User>
             .HasMaxLength(100)
             .IsRequired(true);
 
+        // --- Bloco ÚNICO para o Value Object 'Email' ---
+        builder.OwnsOne(x => x.Email, emailBuilder =>
+        {
+            emailBuilder.Property(e => e.Address)
+                .HasColumnName("Email")
+                .IsRequired(true);
 
-        builder.OwnsOne(x => x.Email)
-            .Property(x => x.Address)
-            .HasColumnName("Email")
-            .IsRequired(true);
+            // --- Bloco para o 'Verification', que é aninhado dentro de 'Email' ---
+            emailBuilder.OwnsOne(e => e.Verification, verificationBuilder =>
+            {
+                verificationBuilder.Property(v => v.Code)
+                    .HasColumnName("EmailVerificationCode")
+                    .IsRequired(true);
 
-        builder.OwnsOne(x => x.Email)
-            .OwnsOne(x => x.Verification)
-            .Property(x => x.Code)
-            .HasColumnName("EmailVerificationCode")
-            .IsRequired(true);
+                verificationBuilder.Property(v => v.ExpiresAt)
+                    .HasColumnName("EmailVerificationExpiresAt")
+                    .IsRequired(false);
 
-        builder.OwnsOne(x => x.Email)
-            .OwnsOne(x => x.Verification)
-            .Property(x => x.ExpiresAt)
-            .HasColumnName("EmailVerificationExpiresAt")
-            .IsRequired(false);
+                verificationBuilder.Property(v => v.VerifiedAt)
+                    .HasColumnName("EmailVerificationVerifiedAt")
+                    .IsRequired(false);
 
-        builder.OwnsOne(x => x.Email)
-            .OwnsOne(x => x.Verification)
-            .Property(x => x.VerifiedAt)
-            .HasColumnName("EmailVerificationVerifiedAt")
-            .IsRequired(false);
+                verificationBuilder.Ignore(v => v.IsActive);
+            });
+        });
 
-        builder.OwnsOne(x => x.Email)
-            .OwnsOne(x => x.Verification)
-            .Ignore(x => x.IsActive);
+        // --- Bloco ÚNICO para o Value Object 'Password' ---
+        builder.OwnsOne(x => x.Password, passwordBuilder =>
+        {
+            passwordBuilder.Property(p => p.Hash)
+                .HasColumnName("PasswordHash")
+                .IsRequired();
 
-        builder.OwnsOne(x => x.Password)
-            .Property(x => x.Hash)
-            .HasColumnName("PasswordHash")
-            .IsRequired();
+            passwordBuilder.Property(p => p.ResetCode)
+                .HasColumnName("PasswordResetCode")
+                .IsRequired();
+        });
 
-        builder.OwnsOne(x => x.Password)
-            .Property(x => x.ResetCode)
-            .HasColumnName("PasswordResetCode")
-            .IsRequired();
-
+        // --- Mapeamento Muitos-para-Muitos com Role (já estava bom) ---
         builder
             .HasMany(x => x.Roles)
             .WithMany(x => x.Users)

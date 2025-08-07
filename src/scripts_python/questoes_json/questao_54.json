@@ -1,0 +1,11 @@
+{
+    "Statement": "Henrique propôs ação condenatória de alimentos em face de  Juliano, seu pai. A sentença julgou procedente o pedido,  condenando o réu ao pagamento de R$ 5.000 (cinco mil reais) por  mês. Inconformado, Juliano interpôs recurso de apelação,  buscando a reforma da sentença.   Após a intimação para apresentação de contrarrazões, você, como  advogado(a) contratado por Henrique, deseja requerer o  cumprimento provisório da sentença, com o intuito de, desde  logo, receber os alimentos vincendos.  Tomando o caso acima como premissa, assinale a afirmativa  correta.",
+    "AlternativeA": "Você poderá requerer o cumprimento provisório de sentença,  com dispensa de caução para a execução da decisão.",
+    "AlternativeB": "Eventual reforma parcial da sentença, em razão do recurso de  apelação, levará à perda de eficácia total do cumprimento, em  razão de sua provisoriedade.",
+    "AlternativeC": "Não incidirão multa e honorários no cumprimento provisório  de sentença, pois o executado, em razão da pendência do  recurso, não é obrigado a cumprir a decisão até o seu trânsito  em julgado.",
+    "AlternativeD": "Iniciado o cumprimento provisório de sentença, caso Juliano  deposite o valor exequendo para se exonerar da multa, seu  recurso de apelação não será conhecido ante a preclusão  lógica do direito de recorrer.",
+    "CorrectAnswer": "A",
+    "ExamId": "d2a032c7-d8a8-4c17-a9a3-024853518a28",
+    "SubjectClassification": "PROCESSO_CIVIL",
+    "AreaDoDireito": 15
+}

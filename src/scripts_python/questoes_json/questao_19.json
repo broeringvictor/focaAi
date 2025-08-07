@@ -1,0 +1,11 @@
+{
+    "Statement": "Maria estava concorrendo ao cargo de Governadora do Estado  Alfa. No decorrer da campanha, obteve prova documental e  testemunhal de que Joana, sua adversária direta na disputa,  praticara abuso do poder econômico.  Por essa razão, solicitou a você, como advogado(a), que a  representasse à Justiça Eleitoral para a abertura de investigação  judicial eleitoral.  Assinale a opção que indica, corretamente, a quem deve ser  encaminhada a petição.",
+    "AlternativeA": "A um dos Juízes Eleitorais em atuação no Estado Alfa.",
+    "AlternativeB": "Ao Presidente do Tribunal Regional Eleitoral, que deve apreciar  os fatos.",
+    "AlternativeC": "À livre distribuição do Tribunal Regional Eleitoral, que deve  apreciar os fatos.",
+    "AlternativeD": "Ao Corregedor Regional do Tribunal Regional Eleitoral, que  deve apreciar os fatos.",
+    "CorrectAnswer": "D",
+    "ExamId": "d2a032c7-d8a8-4c17-a9a3-024853518a28",
+    "SubjectClassification": "ELEITORAL",
+    "AreaDoDireito": 19
+}
