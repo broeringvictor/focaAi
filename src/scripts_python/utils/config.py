@@ -17,7 +17,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 # Configurações de clustering
 CLUSTERING_CONFIG = {
-    "model": "text-embedding-3-small",
+    "model": "text-embedding-3-large",
     "n_clusters": 50,
     "random_state": 42,
     "n_init": 10
@@ -25,9 +25,9 @@ CLUSTERING_CONFIG = {
 
 # Configurações de LLM
 LLM_CONFIG = {
-    "model": "gpt-4",
-    "temperature": 0.3,
-    "classification_model": "gpt-3.5-turbo"
+    "model": "gpt-4o-mini",
+    "temperature": 0,
+    "classification_model": "gpt-4o-mini"
 }
 
 # Mapeamento de áreas do direito

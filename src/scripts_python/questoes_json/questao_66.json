@@ -1,11 +1,11 @@
 {
-    "Statement": "Leda se candidatou a uma vaga de emprego na sociedade  empresária X. Ao se apresentar, a sócia-administradora Vera  afirmou que “pessoas de cor de pele escura não são compatíveis  com o perfil da vaga”, impedindo, assim, que Leda prosseguisse no  processo seletivo. Indignada, Leda procura você, como  advogado(a), a fim de defender seus interesses.  Atuando na seara criminal em defesa dos interesses de Leda, você  pode",
-    "AlternativeA": "propor acordo de não persecução penal à sociedade  empresária X.",
-    "AlternativeB": "ajuizar queixa-crime em face de Vera pelo delito de ação penal  privada em tese ocorrido.",
-    "AlternativeC": "promover, diretamente, a ação penal privada subsidiária da  pública, de competência da Justiça Federal.",
-    "AlternativeD": "comunicar o fato à autoridade policial e/ou ao Ministério  Público, por se tratar de fato sujeito à ação penal pública  incondicionada.",
+    "Statement": "Leda se candidatou a uma vaga de emprego na sociedade empresária X. Ao se apresentar, a sócia-administradora Vera afirmou que “pessoas de cor de pele escura não são compatíveis com o perfil da vaga”, impedindo, assim, que Leda prosseguisse no processo seletivo. Indignada, Leda procura você, como advogado(a), a fim de defender seus interesses. Atuando na seara criminal em defesa dos interesses de Leda, você pode",
+    "AlternativeA": "propor acordo de não persecução penal à sociedade empresária X.",
+    "AlternativeB": "ajuizar queixa-crime em face de Vera pelo delito de ação penal privada em tese ocorrido.",
+    "AlternativeC": "promover, diretamente, a ação penal privada subsidiária da pública, de competência da Justiça Federal.",
+    "AlternativeD": "comunicar o fato à autoridade policial e/ou ao Ministério Público, por se tratar de fato sujeito à ação penal pública incondicionada.",
     "CorrectAnswer": "D",
-    "ExamId": "d2a032c7-d8a8-4c17-a9a3-024853518a28",
-    "SubjectClassification": "PENAL",
-    "AreaDoDireito": 11
+    "ExamId": "0072b864-31dc-4200-9d61-f71322ea559f",
+    "SubjectClassification": "DIREITOS_HUMANOS",
+    "AreaDoDireito": 12
 }

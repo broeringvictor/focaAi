@@ -1,11 +1,11 @@
 {
-    "Statement": "O Estado Beta, no último ano, ultrassou o limite de despesa total  de pessoal, que, segundo a Lei de Responsabilidade Fiscal (LRF), é  de, no máximo, 60% da Receita Corrente Líquida (RCL).  Por falta de gestão responsável, apesar de os demais Poderes e  órgãos autônomos terem se enquadrado dentro dos respectivos  percentuais fixados como limites individuais, o Poder Executivo  Estadual ainda não conseguiu alcançar a redução determinada  pela própria LRF, dentro do prazo por ela estipulado, para atender  ao percentual máximo de 49% da RCL, fixado como limite  individual de despesas com pessoal para o Poder Executivo  Estadual.  Diante desse cenário, à luz da Lei de Responsabilidade Fiscal, o  Poder Executivo estadual não poderá",
+    "Statement": "O Estado Beta, no último ano, ultrassou o limite de despesa total de pessoal, que, segundo a Lei de Responsabilidade Fiscal (LRF), é de, no máximo, 60% da Receita Corrente Líquida (RCL). Por falta de gestão responsável, apesar de os demais Poderes e órgãos autônomos terem se enquadrado dentro dos respectivos percentuais fixados como limites individuais, o Poder Executivo Estadual ainda não conseguiu alcançar a redução determinada pela própria LRF, dentro do prazo por ela estipulado, para atender ao percentual máximo de 49% da RCL, fixado como limite individual de despesas com pessoal para o Poder Executivo Estadual. Diante desse cenário, à luz da Lei de Responsabilidade Fiscal, o Poder Executivo estadual não poderá",
     "AlternativeA": "realizar qualquer operação de crédito, apenas.",
-    "AlternativeB": "receber transferências voluntárias (exceto nas áreas de  educação, saúde e assistência social), mas poderá obter  garantia de outro ente, bem como poderá contratar operações  de crédito.",
-    "AlternativeC": "obter garantia de outro ente, nem contratar operações de  crédito, ressalvadas as que visem à redução das despesas com  pessoal, mas poderá receber transferências voluntárias em  quaisquer áreas.",
-    "AlternativeD": "receber transferências voluntárias (exceto nas áreas de  educação, saúde e assistência social), nem obter garantia de  outro ente, nem contratar operações de crédito, ressalvadas  as destinadas ao pagamento da dívida mobiliária e as que  visem à redução das despesas com pessoal.",
+    "AlternativeB": "receber transferências voluntárias (exceto nas áreas de educação, saúde e assistência social), mas poderá obter garantia de outro ente, bem como poderá contratar operações de crédito.",
+    "AlternativeC": "obter garantia de outro ente, nem contratar operações de crédito, ressalvadas as que visem à redução das despesas com pessoal, mas poderá receber transferências voluntárias em quaisquer áreas.",
+    "AlternativeD": "receber transferências voluntárias (exceto nas áreas de educação, saúde e assistência social), nem obter garantia de outro ente, nem contratar operações de crédito, ressalvadas as destinadas ao pagamento da dívida mobiliária e as que visem à redução das despesas com pessoal.",
     "CorrectAnswer": "D",
-    "ExamId": "d2a032c7-d8a8-4c17-a9a3-024853518a28",
+    "ExamId": "0072b864-31dc-4200-9d61-f71322ea559f",
     "SubjectClassification": "FINANCEIRO",
     "AreaDoDireito": 18
 }

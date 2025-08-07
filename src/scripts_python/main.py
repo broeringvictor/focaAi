@@ -30,54 +30,102 @@ def parse_exam_questions(file_path, exam_id=None, include_exam_id=True):
     if exam_id is None and include_exam_id:
         exam_id = generate_exam_id()
     
-    with open(file_path, 'r', encoding='utf-8') as f:
-        content = f.read()
+    # Tentar diferentes encodings para ler o arquivo
+    content = None
+    encodings = ['utf-8', 'latin-1', 'cp1252', 'iso-8859-1']
+    
+    for encoding in encodings:
+        try:
+            with open(file_path, 'r', encoding=encoding) as f:
+                content = f.read()
+            print(f"Arquivo lido com encoding: {encoding}")
+            break
+        except UnicodeDecodeError:
+            continue
+        except Exception as e:
+            print(f"Erro ao ler arquivo com {encoding}: {e}")
+            continue
+    
+    if content is None:
+        raise ValueError(f"Não foi possível ler o arquivo {file_path} com nenhum encoding suportado")
 
-    # Regex mais robusta que captura a primeira questão e todas as subsequentes
-    question_blocks = re.split(r'(?:(?<=\n)|^)\s*(\d+)\s*\n', content, flags=re.MULTILINE)
+    # Regex para capturar questões no formato "### Questão X" ou apenas números
+    question_blocks = re.split(r'(?:### Questão\s+(\d+)|(?:(?<=\n)|^)\s*(\d+)\s*\n)', content, flags=re.MULTILINE)
+    
+    # Remove elementos vazios e reorganiza
+    clean_blocks = []
+    i = 0
+    while i < len(question_blocks):
+        if question_blocks[i] and question_blocks[i].strip():
+            # Se não é um número de questão, adiciona o texto
+            if not question_blocks[i].strip().isdigit():
+                clean_blocks.append(question_blocks[i])
+            else:
+                # É um número de questão
+                clean_blocks.append(question_blocks[i])
+        i += 1
+    
+    # Separar questões pelo padrão ### Questão ou números isolados
+    question_sections = re.split(r'### Questão\s+(\d+)', content)
+    if len(question_sections) <= 1:
+        # Fallback para padrão simples de números
+        question_sections = re.split(r'(?:(?<=\n)|^)\s*(\d+)\s*\n', content, flags=re.MULTILINE)
     
     # Remove o primeiro elemento vazio se existir
-    if question_blocks and not question_blocks[0].strip():
-        question_blocks = question_blocks[1:]
+    if question_sections and not question_sections[0].strip():
+        question_sections = question_sections[1:]
     
     questions = []
     # Processar em pares (número, conteúdo)
-    for i in range(0, len(question_blocks)-1, 2):
+    for i in range(0, len(question_sections)-1, 2):
         try:
-            question_number = int(question_blocks[i])
-            question_text = question_blocks[i+1].strip()
+            question_number = int(question_sections[i])
+            question_text = question_sections[i+1].strip()
 
-            # Regex para separar o enunciado das alternativas
-            match = re.search(r'\([A-Z]\)', question_text)
-            if not match:
+            # Buscar alternativas no formato (A), (B), (C), (D)
+            alternatives_pattern = r'\([A-E]\)'
+            alternatives_matches = list(re.finditer(alternatives_pattern, question_text))
+            
+            if len(alternatives_matches) < 4:
+                print(f"Aviso: Questão {question_number} não possui 4 alternativas completas. Encontradas: {len(alternatives_matches)}")
                 continue
 
-            statement_end_index = match.start()
-            statement = question_text[:statement_end_index].strip()
-            alternatives_text = question_text[statement_end_index:]
+            # Separar enunciado das alternativas
+            first_alternative_pos = alternatives_matches[0].start()
+            statement = question_text[:first_alternative_pos].strip()
+            alternatives_text = question_text[first_alternative_pos:]
 
-            # Regex para extrair cada alternativa
-            alternatives = re.split(r'\((B|C|D)\)', alternatives_text)
-            
-            # Limpa e organiza as alternativas extraídas
-            alt_a = clean_line(alternatives[0].replace('(A)', ''))
-            alt_b = clean_line(alternatives[2]) if len(alternatives) > 2 else ""
-            alt_c = clean_line(alternatives[4]) if len(alternatives) > 4 else ""
-            alt_d = clean_line(alternatives[6]) if len(alternatives) > 6 else ""
+            # Extrair cada alternativa
+            alternatives = {}
+            for j, match in enumerate(alternatives_matches):
+                letter = match.group().replace('(', '').replace(')', '')
+                
+                # Determinar o início e fim do texto da alternativa
+                start_pos = match.end()
+                
+                if j < len(alternatives_matches) - 1:
+                    end_pos = alternatives_matches[j + 1].start() - first_alternative_pos
+                    alt_text = alternatives_text[start_pos - first_alternative_pos:end_pos].strip()
+                else:
+                    alt_text = alternatives_text[start_pos - first_alternative_pos:].strip()
+                
+                # Limpar o texto da alternativa
+                alt_text = clean_line(alt_text)
+                alt_text = ' '.join(alt_text.split('\n')).strip()
+                
+                alternatives[letter] = alt_text
 
-            # Junta linhas que possam ter sido quebradas no meio do texto
+            # Limpar o enunciado
+            statement = clean_line(statement)
             statement = ' '.join(statement.split('\n')).strip()
-            alt_a = ' '.join(alt_a.split('\n')).strip()
-            alt_b = ' '.join(alt_b.split('\n')).strip()
-            alt_c = ' '.join(alt_c.split('\n')).strip()
-            alt_d = ' '.join(alt_d.split('\n')).strip()
             
+            # Garantir que temos pelo menos as alternativas A, B, C, D
             question_data = {
                 "Statement": statement,
-                "AlternativeA": alt_a,
-                "AlternativeB": alt_b,
-                "AlternativeC": alt_c,
-                "AlternativeD": alt_d,
+                "AlternativeA": alternatives.get('A', ''),
+                "AlternativeB": alternatives.get('B', ''),
+                "AlternativeC": alternatives.get('C', ''),
+                "AlternativeD": alternatives.get('D', ''),
                 "CorrectAnswer": None  # O gabarito não está no arquivo de prova
             }
             
@@ -87,7 +135,7 @@ def parse_exam_questions(file_path, exam_id=None, include_exam_id=True):
             questions.append((question_number, question_data))
             
         except (ValueError, IndexError) as e:
-            print(f"Aviso: Ignorando bloco mal formatado perto do número {question_blocks[i]}. Erro: {e}")
+            print(f"Aviso: Ignorando bloco mal formatado perto do número {question_sections[i] if i < len(question_sections) else 'desconhecido'}. Erro: {e}")
 
     return questions, exam_id
 
@@ -206,6 +254,15 @@ Exemplos de uso:
   python main.py --no-exam-id              # Processa sem ExamId (compatibilidade)
   python main.py --update-existing         # Adiciona ExamId a questões existentes
   python main.py -o questoes_output        # Define diretório de saída customizado
+  python main.py --aplicar-gabarito        # Aplica gabarito às questões existentes
+  python main.py --atualizar-gabarito      # Atualiza questões com gabarito específico
+  python main.py --relatorio-gabarito      # Gera relatório de questões com/sem gabarito
+  python main.py --classificar-questoes    # Classifica questões por área do direito
+  python main.py --relatorio-classificacao # Gera relatório de classificação
+
+NOTA: Para arquivos PDF, use primeiro:
+  python extract_pdf_to_text.py arquivo.pdf
+  python main.py arquivo_extracted.txt
         '''
     )
     
@@ -240,7 +297,125 @@ Exemplos de uso:
         help='Especificar ExamId customizado'
     )
     
+    parser.add_argument(
+        '--aplicar-gabarito',
+        action='store_true',
+        help='Aplicar gabarito às questões existentes usando gabarito.txt'
+    )
+    
+    parser.add_argument(
+        '--atualizar-gabarito',
+        action='store_true',
+        help='Atualizar questões existentes com novo gabarito'
+    )
+    
+    parser.add_argument(
+        '--relatorio-gabarito',
+        action='store_true',
+        help='Gerar relatório de questões com e sem gabarito'
+    )
+    
+    parser.add_argument(
+        '--classificar-questoes',
+        action='store_true',
+        help='Classificar questões por área do direito usando IA'
+    )
+    
+    parser.add_argument(
+        '--relatorio-classificacao',
+        action='store_true',
+        help='Gerar relatório de classificação das questões'
+    )
+    
+    parser.add_argument(
+        '--gabarito-file',
+        default='gabarito.txt',
+        help='Arquivo de gabarito a ser usado (padrão: gabarito.txt)'
+    )
+    
     args = parser.parse_args()
+    
+    # Modo de aplicação de gabarito
+    if args.aplicar_gabarito:
+        print("Modo: Aplicar gabarito às questões existentes")
+        try:
+            from aplicar_gabarito import aplicar_gabarito_questoes
+            aplicar_gabarito_questoes(args.output_dir, args.gabarito_file)
+        except ImportError:
+            print("Erro: Módulo 'aplicar_gabarito' não encontrado.")
+        except Exception as e:
+            print(f"Erro ao aplicar gabarito: {e}")
+        return
+    
+    # Modo de atualização de gabarito
+    if args.atualizar_gabarito:
+        print("Modo: Atualizar questões com novo gabarito")
+        try:
+            from atualizar_gabarito import load_answer_key, update_json_files_with_answers
+            answer_key = load_answer_key(args.gabarito_file)
+            if answer_key:
+                update_json_files_with_answers(answer_key, args.output_dir)
+            else:
+                print("Falha ao carregar gabarito.")
+        except ImportError:
+            print("Erro: Módulo 'atualizar_gabarito' não encontrado.")
+        except Exception as e:
+            print(f"Erro ao atualizar gabarito: {e}")
+        return
+    
+    # Modo de relatório de gabarito
+    if args.relatorio_gabarito:
+        print("Modo: Gerar relatório de gabarito")
+        try:
+            from aplicar_gabarito import gerar_relatorio_gabarito
+            gerar_relatorio_gabarito(args.output_dir)
+        except ImportError:
+            print("Erro: Módulo 'aplicar_gabarito' não encontrado.")
+        except Exception as e:
+            print(f"Erro ao gerar relatório: {e}")
+        return
+    
+    # Modo de classificação de questões
+    if args.classificar_questoes:
+        print("Modo: Classificar questões por área do direito")
+        try:
+            from pathlib import Path
+            from classificar_questoes import classify_and_update_questions
+            
+            questoes_dir = Path(args.output_dir)
+            success = classify_and_update_questions(questoes_dir)
+            
+            if success:
+                print("✓ Classificação concluída com sucesso!")
+            else:
+                print("✗ Houve erros durante a classificação")
+                
+        except ImportError:
+            print("Erro: Módulo 'classificar_questoes' não encontrado.")
+        except Exception as e:
+            print(f"Erro ao classificar questões: {e}")
+        return
+    
+    # Modo de relatório de classificação
+    if args.relatorio_classificacao:
+        print("Modo: Gerar relatório de classificação")
+        try:
+            from pathlib import Path
+            from classificar_questoes import generate_classification_report
+            
+            questoes_dir = Path(args.output_dir)
+            success = generate_classification_report(questoes_dir)
+            
+            if success:
+                print("✓ Relatório gerado com sucesso!")
+            else:
+                print("✗ Erro ao gerar relatório")
+                
+        except ImportError:
+            print("Erro: Módulo 'classificar_questoes' não encontrado.")
+        except Exception as e:
+            print(f"Erro ao gerar relatório: {e}")
+        return
     
     # Modo de atualização de questões existentes
     if args.update_existing:
@@ -254,6 +429,14 @@ Exemplos de uso:
         if args.arquivo == 'raw_text.txt':
             print("Dica: Certifique-se de que o arquivo 'raw_text.txt' está no diretório atual")
             print("      ou especifique o caminho completo do arquivo")
+        return
+    
+    # Verificar se é um arquivo PDF
+    if args.arquivo.lower().endswith('.pdf'):
+        print(f"ERRO: '{args.arquivo}' é um arquivo PDF.")
+        print("Para processar PDFs, use primeiro:")
+        print(f"  python extract_pdf_to_text.py {args.arquivo}")
+        print(f"  python main.py {args.arquivo.replace('.pdf', '_extracted.txt')}")
         return
     
     # Processar questões

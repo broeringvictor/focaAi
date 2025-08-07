@@ -34,7 +34,12 @@ def load_all_questions(questoes_dir: Path) -> Dict[str, Dict[str, Any]]:
     if not questoes_dir.exists():
         raise FileNotFoundError(f"Diretório '{questoes_dir}' não encontrado.")
     
-    json_files = list(questoes_dir.glob("*.json"))
+    # Filtrar apenas arquivos JSON, excluindo metadados e relatórios
+    json_files = [
+        arquivo for arquivo in questoes_dir.glob("*.json")
+        if not arquivo.name.startswith(('exam_metadata', 'relatorio_'))
+    ]
+    
     logger.info(f"Encontrados {len(json_files)} arquivos JSON")
     
     for arquivo in sorted(json_files):

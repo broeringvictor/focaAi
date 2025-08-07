@@ -1,227 +1,274 @@
-import os
-import json
+"""Módulo para classificação de questões usando IA."""
+
+import logging
+from pathlib import Path
+from typing import Dict, Any, Optional
 from time import sleep
-from dotenv import load_dotenv
 
-# Carrega as variáveis de ambiente do arquivo .env
-load_dotenv()
-
-# LangChain Imports
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
 from pydantic import BaseModel, Field
 from langchain_openai import ChatOpenAI
 
-# --- 1. Definição da Estrutura de Saída ---
+from utils.config import OPENAI_API_KEY, LLM_CONFIG, AREAS_DIREITO, RATE_LIMIT_CONFIG
+from utils.file_utils import load_all_questions, save_json
+from utils.text_processing import format_question_for_llm
+
+logger = logging.getLogger(__name__)
+
 class Classification(BaseModel):
-    classification: str = Field(description="O nome da matéria do enum em maiúsculo, sem o prefixo 'DIREITO_'. Ex: 'ADMINISTRATIVO', 'ETICA'.")
-    areaDoDireito: int = Field(description="O número ID da matéria, conforme a lista fornecida.")
+    """Modelo para estrutura de saída da classificação."""
+    classification: str = Field(
+        description="O nome da matéria do enum em maiúsculo, sem o prefixo 'DIREITO_'. Ex: 'ADMINISTRATIVO', 'ETICA'."
+    )
+    areaDoDireito: int = Field(
+        description="O número ID da matéria, conforme a lista fornecida."
+    )
 
-def create_langchain_chain():
-    """Cria e retorna a cadeia LangChain para classificação."""
+class QuestionClassifier:
+    """Classe para classificação de questões usando LangChain."""
     
-    # --- 2. Criação do Parser de Saída ---
-    parser = JsonOutputParser(pydantic_object=Classification)
-
-    # --- 3. Criação do Prompt ---
-    system_prompt = """Você é um assistente especialista em Direito e no Exame da Ordem dos Advogados do Brasil (OAB).
+    def __init__(self):
+        if not OPENAI_API_KEY:
+            raise ValueError("OPENAI_API_KEY não encontrada no arquivo .env")
+        self.chain = self._create_langchain_chain()
+    
+    def _create_langchain_chain(self):
+        """Cria e retorna a cadeia LangChain para classificação."""
+        parser = JsonOutputParser(pydantic_object=Classification)
+        
+        # Criar lista de matérias formatada
+        materias_texto = "\n".join([f"{id}: {nome}" for id, nome in AREAS_DIREITO.items()])
+        
+        system_prompt = f"""Você é um assistente especialista em Direito e no Exame da Ordem dos Advogados do Brasil (OAB).
 Sua tarefa é classificar questões da prova da OAB em uma das 20 matérias de direito pré-definidas.
 
 **Matérias Válidas para Classificação:**
-1: DIREITO_ADMINISTRATIVO
-2: DIREITO_AMBIENTAL
-3: DIREITO_CIVIL
-4: DIREITO_CONSTITUCIONAL
-5: DIREITO_DA_CRIANCA_E_DO_ADOLESCENTE
-6: DIREITO_DO_CONSUMIDOR
-7: DIREITO_DO_TRABALHO
-8: DIREITO_EMPRESARIAL
-9: DIREITO_INTERNACIONAL
-10: DIREITO_TRIBUTARIO
-11: DIREITO_PENAL
-12: DIREITOS_HUMANOS
-13: ETICA
-14: FILOSOFIA_DO_DIREITO
-15: PROCESSO_CIVIL
-16: PROCESSO_DO_TRABALHO
-17: PROCESSO_PENAL
-18: DIREITO_FINANCEIRO
-19: DIREITO_ELEITORAL
-20: DIREITO_PREVIDENCIARIO
+{materias_texto}
 
 Para cada questão enviada, analise o conteúdo e responda APENAS com um objeto JSON.
 
-{format_instructions}
+{{format_instructions}}
 """
-    
-    prompt = ChatPromptTemplate.from_messages([
-        ("system", system_prompt),
-        ("human", "{question_text}")
-    ])
-    
-    prompt = prompt.partial(format_instructions=parser.get_format_instructions())
-
-    # --- 4. Inicialização do Modelo de IA ---
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        raise ValueError("OPENAI_API_KEY não encontrada no arquivo .env")
-    
-    model = ChatOpenAI(
-        model="gpt-3.5-turbo",
-        temperature=0,
-        openai_api_key=api_key
-    )
-
-    # --- 5. Criação da Cadeia (Chain) ---
-    chain = prompt | model | parser
-    return chain
-
-def classify_and_update_questions(json_dir='questoes_json'):
-    """
-    Processa os arquivos JSON, classifica as questões usando a cadeia LangChain
-    e atualiza os arquivos com a classificação.
-    """
-    if not os.path.exists(json_dir):
-        print(f"Erro: O diretório '{json_dir}' não foi encontrado.")
-        return
-
-    print("Iniciando o processo de classificação com LangChain...")
-    chain = create_langchain_chain()
-    
-    json_files = sorted([f for f in os.listdir(json_dir) if f.endswith('.json')], key=lambda x: int(x.split('_')[1].split('.')[0]))
-
-    for file_name in json_files:
-        file_path = os.path.join(json_dir, file_name)
         
-        with open(file_path, 'r+', encoding='utf-8') as f:
-            question_data = json.load(f)
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", system_prompt),
+            ("human", "{question_text}")
+        ])
+        
+        prompt = prompt.partial(format_instructions=parser.get_format_instructions())
+        
+        model = ChatOpenAI(
+            model=LLM_CONFIG["classification_model"],
+            temperature=0,
+            openai_api_key=OPENAI_API_KEY
+        )
+        
+        return prompt | model | parser
+    
+    def classify_question(self, question_data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """
+        Classifica uma única questão.
+        
+        Args:
+            question_data: Dados da questão
             
+        Returns:
+            Dicionário com classificação ou None em caso de erro
+        """
+        try:
+            formatted_text = format_question_for_llm(question_data)
+            result = self.chain.invoke({"question_text": formatted_text})
+            
+            return {
+                "SubjectClassification": result['classification'],
+                "AreaDoDireito": result['areaDoDireito']
+            }
+        except Exception as e:
+            logger.error(f"Erro ao classificar questão: {e}")
+            return None
+
+def classify_and_update_questions(questoes_dir: Path) -> bool:
+    """
+    Processa os arquivos JSON, classifica as questões e atualiza os arquivos.
+    
+    Args:
+        questoes_dir: Diretório com as questões
+        
+    Returns:
+        True se o processo foi bem-sucedido
+    """
+    try:
+        logger.info("Iniciando o processo de classificação com LangChain...")
+        
+        # Carregar questões (filtrar apenas questões válidas)
+        questoes_dados = load_all_questions(questoes_dir)
+        if not questoes_dados:
+            logger.error("Nenhuma questão encontrada para classificar")
+            return False
+        
+        # Filtrar apenas arquivos de questões (questao_X.json)
+        questoes_filtradas = {
+            nome: dados for nome, dados in questoes_dados.items()
+            if nome.startswith('questao_') and nome.endswith('.json')
+        }
+        
+        if not questoes_filtradas:
+            logger.error("Nenhuma questão válida encontrada para classificar")
+            return False
+        
+        classifier = QuestionClassifier()
+        
+        # Processar questões em ordem numérica
+        sorted_files = sorted(
+            questoes_filtradas.keys(),
+            key=lambda x: int(x.replace('questao_', '').replace('.json', ''))
+        )
+        
+        processed_count = 0
+        skipped_count = 0
+        error_count = 0
+        
+        for file_name in sorted_files:
+            question_data = questoes_filtradas[file_name]
+            
+            # Verificar se já foi classificada
             if question_data.get("AreaDoDireito") is not None:
-                print(f"[{file_name}] já classificado. Pulando.")
+                logger.debug(f"[{file_name}] já classificado. Pulando.")
+                skipped_count += 1
                 continue
-
-            formatted_text = (
-                f"Statement: {question_data['Statement']}\n"
-                f"AlternativeA: {question_data['AlternativeA']}\n"
-                f"AlternativeB: {question_data['AlternativeB']}\n"
-                f"AlternativeC: {question_data['AlternativeC']}\n"
-                f"AlternativeD: {question_data['AlternativeD']}"
-            )
-
-            try:
-                print(f"[{file_name}] Enviando para classificação...")
-                result = chain.invoke({"question_text": formatted_text})
+            
+            logger.info(f"[{file_name}] Enviando para classificação...")
+            
+            # Classificar questão
+            classification = classifier.classify_question(question_data)
+            
+            if classification:
+                # Atualizar dados da questão
+                question_data.update(classification)
                 
-                question_data["SubjectClassification"] = result['classification']
-                question_data["AreaDoDireito"] = result['areaDoDireito']
+                # Salvar arquivo atualizado
+                file_path = questoes_dir / file_name
+                if save_json(question_data, file_path, indent=4):
+                    area_nome = AREAS_DIREITO.get(classification['AreaDoDireito'], 'DESCONHECIDO')
+                    logger.info(f"[{file_name}] Classificado como: {area_nome} ({classification['AreaDoDireito']})")
+                    processed_count += 1
+                else:
+                    logger.error(f"[{file_name}] Erro ao salvar arquivo")
+                    error_count += 1
+            else:
+                logger.error(f"[{file_name}] Falha na classificação")
+                error_count += 1
+                # Pausar um pouco mais em caso de erro
+                sleep(RATE_LIMIT_CONFIG["error_sleep"])
+                continue
+            
+            # Rate limiting
+            sleep(RATE_LIMIT_CONFIG["default_sleep"])
+        
+        # Relatório final
+        total = len(sorted_files)
+        logger.info("\n" + "="*60)
+        logger.info("RELATÓRIO DE CLASSIFICAÇÃO")
+        logger.info("="*60)
+        logger.info(f"Total de questões: {total}")
+        logger.info(f"Processadas: {processed_count}")
+        logger.info(f"Já classificadas: {skipped_count}")
+        logger.info(f"Erros: {error_count}")
+        logger.info("="*60)
+        
+        return error_count == 0
+        
+    except Exception as e:
+        logger.error(f"Erro no processo de classificação: {e}")
+        return False
 
-                f.seek(0)
-                json.dump(question_data, f, indent=4, ensure_ascii=False)
-                f.truncate()
-                
-                print(f"[{file_name}] Classificado como: {result['classification']} ({result['areaDoDireito']})")
-                
-                sleep(1) 
-
-            except Exception as e:
-                print(f"ERRO ao classificar '{file_name}': {e}")
-                sleep(5)
-
-    print("\nProcesso de classificação concluído!")
-
-def generate_classification_report(json_dir='questoes_json'):
+def generate_classification_report(questoes_dir: Path) -> bool:
     """
     Gera um relatório com a contagem de questões por área do direito.
-    """
-    if not os.path.exists(json_dir):
-        print(f"Erro: O diretório '{json_dir}' não foi encontrado.")
-        return
-
-    print("\n" + "="*60)
-    print("RELATÓRIO DE CLASSIFICAÇÃO DAS QUESTÕES")
-    print("="*60)
     
-    # Dicionário para mapear IDs para nomes das matérias
-    materias_map = {
-        1: "DIREITO_ADMINISTRATIVO",
-        2: "DIREITO_AMBIENTAL", 
-        3: "DIREITO_CIVIL",
-        4: "DIREITO_CONSTITUCIONAL",
-        5: "DIREITO_DA_CRIANCA_E_DO_ADOLESCENTE",
-        6: "DIREITO_DO_CONSUMIDOR",
-        7: "DIREITO_DO_TRABALHO",
-        8: "DIREITO_EMPRESARIAL",
-        9: "DIREITO_INTERNACIONAL",
-        10: "DIREITO_TRIBUTARIO",
-        11: "DIREITO_PENAL",
-        12: "DIREITOS_HUMANOS",
-        13: "ETICA",
-        14: "FILOSOFIA_DO_DIREITO",
-        15: "PROCESSO_CIVIL",
-        16: "PROCESSO_DO_TRABALHO",
-        17: "PROCESSO_PENAL",
-        18: "DIREITO_FINANCEIRO",
-        19: "DIREITO_ELEITORAL",
-        20: "DIREITO_PREVIDENCIARIO"
-    }
-    
-    # Contadores
-    contagem_materias = {}
-    total_questoes = 0
-    questoes_nao_classificadas = 0
-    
-    json_files = [f for f in os.listdir(json_dir) if f.endswith('.json')]
-    
-    for file_name in json_files:
-        file_path = os.path.join(json_dir, file_name)
+    Args:
+        questoes_dir: Diretório com as questões
         
-        with open(file_path, 'r', encoding='utf-8') as f:
-            question_data = json.load(f)
-            total_questoes += 1
-            
+    Returns:
+        True se o relatório foi gerado com sucesso
+    """
+    try:
+        questoes_dados = load_all_questions(questoes_dir)
+        if not questoes_dados:
+            logger.error("Nenhuma questão encontrada para o relatório")
+            return False
+        
+        # Filtrar apenas arquivos de questões válidas
+        questoes_filtradas = {
+            nome: dados for nome, dados in questoes_dados.items()
+            if nome.startswith('questao_') and nome.endswith('.json')
+        }
+        
+        # Contadores
+        contagem_materias = {}
+        total_questoes = len(questoes_filtradas)
+        questoes_nao_classificadas = 0
+        
+        for file_name, question_data in questoes_filtradas.items():
             area_direito = question_data.get("AreaDoDireito")
             
             if area_direito is not None:
-                materia_nome = materias_map.get(area_direito, f"MATERIA_ID_{area_direito}")
+                materia_nome = AREAS_DIREITO.get(area_direito, f"MATERIA_ID_{area_direito}")
                 contagem_materias[materia_nome] = contagem_materias.get(materia_nome, 0) + 1
             else:
                 questoes_nao_classificadas += 1
-    
-    # Exibir relatório
-    print(f"Total de questões processadas: {total_questoes}")
-    print(f"Questões não classificadas: {questoes_nao_classificadas}")
-    print(f"Questões classificadas: {total_questoes - questoes_nao_classificadas}")
-    print("\n" + "-"*60)
-    print("DISTRIBUIÇÃO POR ÁREA DO DIREITO:")
-    print("-"*60)
-    
-    # Ordenar por nome da matéria
-    for materia in sorted(contagem_materias.keys()):
-        count = contagem_materias[materia]
-        percentual = (count / total_questoes) * 100 if total_questoes > 0 else 0
-        print(f"{materia:<35}: {count:>3} questões ({percentual:>5.1f}%)")
-    
-    print("\n" + "="*60)
-    
-    # Salvar relatório em arquivo
-    report_file = os.path.join(json_dir, "relatorio_classificacao.txt")
-    with open(report_file, 'w', encoding='utf-8') as f:
-        f.write("RELATÓRIO DE CLASSIFICAÇÃO DAS QUESTÕES\n")
-        f.write("="*60 + "\n\n")
-        f.write(f"Total de questões processadas: {total_questoes}\n")
-        f.write(f"Questões não classificadas: {questoes_nao_classificadas}\n")
-        f.write(f"Questões classificadas: {total_questoes - questoes_nao_classificadas}\n\n")
-        f.write("DISTRIBUIÇÃO POR ÁREA DO DIREITO:\n")
-        f.write("-"*60 + "\n")
         
+        # Exibir relatório
+        logger.info("\n" + "="*60)
+        logger.info("RELATÓRIO DE CLASSIFICAÇÃO DAS QUESTÕES")
+        logger.info("="*60)
+        logger.info(f"Total de questões processadas: {total_questoes}")
+        logger.info(f"Questões não classificadas: {questoes_nao_classificadas}")
+        logger.info(f"Questões classificadas: {total_questoes - questoes_nao_classificadas}")
+        logger.info("\n" + "-"*60)
+        logger.info("DISTRIBUIÇÃO POR ÁREA DO DIREITO:")
+        logger.info("-"*60)
+        
+        # Ordenar por nome da matéria
         for materia in sorted(contagem_materias.keys()):
             count = contagem_materias[materia]
             percentual = (count / total_questoes) * 100 if total_questoes > 0 else 0
-            f.write(f"{materia:<35}: {count:>3} questões ({percentual:>5.1f}%)\n")
-    
-    print(f"Relatório salvo em: {report_file}")
+            logger.info(f"{materia:<35}: {count:>3} questões ({percentual:>5.1f}%)")
+        
+        # Salvar relatório em arquivo
+        report_data = {
+            "total_questoes": total_questoes,
+            "questoes_nao_classificadas": questoes_nao_classificadas,
+            "questoes_classificadas": total_questoes - questoes_nao_classificadas,
+            "distribuicao_por_area": contagem_materias
+        }
+        
+        report_file = questoes_dir / "relatorio_classificacao.json"
+        if save_json(report_data, report_file):
+            logger.info(f"\nRelatório salvo em: {report_file}")
+        
+        logger.info("="*60)
+        return True
+        
+    except Exception as e:
+        logger.error(f"Erro ao gerar relatório: {e}")
+        return False
 
-# --- Execução Principal ---
 if __name__ == "__main__":
-    classify_and_update_questions()
-    generate_classification_report()
+    import sys
+    from utils.config import QUESTOES_DIR
+    
+    # Configurar logging
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    )
+    
+    questoes_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else QUESTOES_DIR
+    
+    if "--relatorio" in sys.argv:
+        generate_classification_report(questoes_dir)
+    else:
+        classify_and_update_questions(questoes_dir)
+        generate_classification_report(questoes_dir)
