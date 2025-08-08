@@ -1,0 +1,13 @@
+[
+  {
+    "ExamId": 43,
+    "QuestionNumber": 1,
+    "Statement": "Enunciado",
+    "AlternativeA": "A",
+    "AlternativeB": "B",
+    "AlternativeC": "C",
+    "AlternativeD": "D",
+    "CorrectAnswer": "A",
+    "AreaId": 4
+  }
+]

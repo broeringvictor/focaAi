@@ -1,5 +1,5 @@
 """Cliente OpenAI unificado para embeddings e chat."""
-
+from .config import LLM_CONFIG
 import logging
 import time
 from typing import List, Optional
@@ -7,7 +7,7 @@ import numpy as np
 from openai import OpenAI
 from tqdm import tqdm
 
-from .config import OPENAI_API_KEY, CLUSTERING_CONFIG, RATE_LIMIT_CONFIG
+from .config import LLM_CONFIG, OPENAI_API_KEY, CLUSTERING_CONFIG, RATE_LIMIT_CONFIG
 
 logger = logging.getLogger(__name__)
 
@@ -82,4 +82,21 @@ class OpenAIClient:
             return response.data[0].embedding
         except Exception as e:
             logger.error(f"Erro ao gerar embedding: {e}")
+            return None
+        
+    
+    def generate_cluster_name(self, prompt: str, model: str = None) -> Optional[str]:
+        """Gera um nome de cluster usando o modelo de chat."""
+        model = model or LLM_CONFIG.get("model", "gpt-4o-mini")
+        
+        try:
+            response = self.client.chat.completions.create(
+                model=model,
+                messages=[{"role": "user", "content": prompt}],
+                temperature=LLM_CONFIG.get("temperature", 0.2),
+            )
+            content = response.choices[0].message.content
+            return content.strip().replace('"', '') if content else None
+        except Exception as e:
+            logger.error(f"Erro ao gerar nome do cluster: {e}")
             return None

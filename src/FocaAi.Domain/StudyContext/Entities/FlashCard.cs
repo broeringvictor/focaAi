@@ -30,6 +30,9 @@ public class FlashCard : Entity
     /// </summary>
     public string Statement { get; private set; }
     
+    public Question? Question { get; private set; } 
+    public Guid? QuestionId { get; private set; } 
+    
     public ICollection<Question> Questions { get; private set; } = new List<Question>();
 
     /// <summary>

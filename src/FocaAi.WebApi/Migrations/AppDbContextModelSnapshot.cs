@@ -22,6 +22,21 @@ namespace FocaAi.WebApi.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("FlashCardQuestion", b =>
+                {
+                    b.Property<Guid>("FlashCardsId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("QuestionsId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("FlashCardsId", "QuestionsId");
+
+                    b.HasIndex("QuestionsId");
+
+                    b.ToTable("FlashCardQuestion");
+                });
+
             modelBuilder.Entity("FocaAi.Domain.IdentityContext.Entities.Role", b =>
                 {
                     b.Property<Guid>("Id")
@@ -83,6 +98,9 @@ namespace FocaAi.WebApi.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("QuestionId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Statement")
                         .IsRequired()
                         .HasColumnType("NVARCHAR(MAX)");
@@ -91,6 +109,8 @@ namespace FocaAi.WebApi.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
 
                     b.HasIndex("UserId");
 
@@ -105,27 +125,24 @@ namespace FocaAi.WebApi.Migrations
 
                     b.Property<string>("AlternativeA")
                         .IsRequired()
-                        .HasColumnType("NVARCHAR(500)");
+                        .HasColumnType("NVARCHAR(1000)");
 
                     b.Property<string>("AlternativeB")
                         .IsRequired()
-                        .HasColumnType("NVARCHAR(500)");
+                        .HasColumnType("NVARCHAR(1000)");
 
                     b.Property<string>("AlternativeC")
                         .IsRequired()
-                        .HasColumnType("NVARCHAR(500)");
+                        .HasColumnType("NVARCHAR(1000)");
 
                     b.Property<string>("AlternativeD")
                         .IsRequired()
-                        .HasColumnType("NVARCHAR(500)");
+                        .HasColumnType("NVARCHAR(1000)");
 
                     b.Property<byte>("CorrectAnswer")
                         .HasColumnType("tinyint");
 
-                    b.Property<Guid?>("ExamId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("FlashCardId")
+                    b.Property<Guid>("ExamId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Statement")
@@ -135,17 +152,19 @@ namespace FocaAi.WebApi.Migrations
                     b.Property<Guid?>("SubjectsId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int?>("TopicClusterId")
+                        .HasColumnType("int");
+
                     b.Property<byte[]>("VectorEmbedding")
-                        .IsRequired()
                         .HasColumnType("varbinary(max)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ExamId");
 
-                    b.HasIndex("FlashCardId");
-
                     b.HasIndex("SubjectsId");
+
+                    b.HasIndex("TopicClusterId");
 
                     b.ToTable("Question", (string)null);
                 });
@@ -180,6 +199,27 @@ namespace FocaAi.WebApi.Migrations
                         .IsUnique();
 
                     b.ToTable("Tag", (string)null);
+                });
+
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.TopicCluster", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AreaDoDireitoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TopicCluster", (string)null);
                 });
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.UserQuestionProgress", b =>
@@ -240,6 +280,21 @@ namespace FocaAi.WebApi.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("UserRole");
+                });
+
+            modelBuilder.Entity("FlashCardQuestion", b =>
+                {
+                    b.HasOne("FocaAi.Domain.StudyContext.Entities.FlashCard", null)
+                        .WithMany()
+                        .HasForeignKey("FlashCardsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Question", null)
+                        .WithMany()
+                        .HasForeignKey("QuestionsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("FocaAi.Domain.IdentityContext.Entities.User", b =>
@@ -323,6 +378,11 @@ namespace FocaAi.WebApi.Migrations
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.FlashCard", b =>
                 {
+                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("FocaAi.Domain.IdentityContext.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -360,6 +420,8 @@ namespace FocaAi.WebApi.Migrations
                                 .HasForeignKey("FlashCardId");
                         });
 
+                    b.Navigation("Question");
+
                     b.Navigation("User");
 
                     b.Navigation("_images");
@@ -370,12 +432,7 @@ namespace FocaAi.WebApi.Migrations
                     b.HasOne("FocaAi.Domain.StudyContext.Entities.Exam", "Exam")
                         .WithMany("Questions")
                         .HasForeignKey("ExamId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("FocaAi.Domain.StudyContext.Entities.FlashCard", "FlashCard")
-                        .WithMany("Questions")
-                        .HasForeignKey("FlashCardId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.HasOne("FocaAi.Domain.StudyContext.Entities.Subjects", "Subjects")
@@ -383,11 +440,15 @@ namespace FocaAi.WebApi.Migrations
                         .HasForeignKey("SubjectsId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("FocaAi.Domain.StudyContext.Entities.TopicCluster", "TopicCluster")
+                        .WithMany()
+                        .HasForeignKey("TopicClusterId");
+
                     b.Navigation("Exam");
 
-                    b.Navigation("FlashCard");
-
                     b.Navigation("Subjects");
+
+                    b.Navigation("TopicCluster");
                 });
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.UserQuestionProgress", b =>
@@ -445,11 +506,6 @@ namespace FocaAi.WebApi.Migrations
                 });
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Exam", b =>
-                {
-                    b.Navigation("Questions");
-                });
-
-            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.FlashCard", b =>
                 {
                     b.Navigation("Questions");
                 });

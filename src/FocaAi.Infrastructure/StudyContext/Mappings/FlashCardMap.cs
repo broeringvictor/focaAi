@@ -28,10 +28,12 @@ public class FlashCardMap : IEntityTypeConfiguration<FlashCard>
             .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
 
-        builder.HasMany(x => x.Questions)
-            .WithOne(x => x.FlashCard)
-            .HasForeignKey(x => x.FlashCardId)
-            .OnDelete(DeleteBehavior.Cascade);
+        builder
+            .HasOne(flashCard => flashCard.Question) // Um FlashCard tem uma (ou nenhuma) Questão
+            .WithMany() // Uma Questão pode estar associada a muitos FlashCards
+            .HasForeignKey(flashCard => flashCard.QuestionId) 
+            .IsRequired(false) // Informa que a relação é opcional
+            .OnDelete(DeleteBehavior.SetNull);
 
         // Este mapeamento para o campo privado já está correto.
         builder.OwnsMany<Image>("_images", imageBuilder =>

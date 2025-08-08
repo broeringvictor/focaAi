@@ -21,6 +21,7 @@ public class AppDbContext : DbContext
     public DbSet<Subjects> Subjects { get; set; } = null!;
     public DbSet<UserQuestionProgress> UserQuestionProgresses { get; set; } = null!;
     public DbSet<Tag> Tags { get; set; } = null!;
+    public DbSet<TopicCluster> TopicClusters { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -32,5 +33,6 @@ public class AppDbContext : DbContext
         modelBuilder.ApplyConfiguration(new ExamMap());
         modelBuilder.ApplyConfiguration(new SubjectsMap());
         modelBuilder.ApplyConfiguration(new UserQuestionProgressMap());
+        modelBuilder.ApplyConfiguration(new TopicClusterMap());
     }
 }

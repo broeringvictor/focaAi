@@ -70,16 +70,19 @@ public class Question : Entity
     public string AlternativeC { get; private set; }
     public string AlternativeD { get; private set; }
     public CorrectAlternative CorrectAnswer { get; private set; }
+    public TopicCluster? TopicCluster { get; private set; }
+    public int? TopicClusterId { get; private set; }
     
-    public FlashCard FlashCard { get; private set; }
-    public Guid FlashCardId { get; private set; }
+    public ICollection<FlashCard> FlashCards { get; private set; } = new List<FlashCard>();
+    
+
 
     public Exam Exam { get; private set; }
-    public Guid? ExamId { get; private set; }
+    public Guid ExamId { get; private set; }
     public Subjects Subjects { get; private set; }
     public Guid? SubjectsId { get; private set; }
     
-    public byte[] VectorEmbedding { get; private set; }
+    public byte[]? VectorEmbedding { get; private set; }
     
     public ICollection<UserQuestionProgress> UserQuestionProgresses { get; private set; } = new List<UserQuestionProgress>();
 }

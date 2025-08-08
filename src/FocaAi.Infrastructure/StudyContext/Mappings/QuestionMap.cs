@@ -17,27 +17,30 @@ public class QuestionMap : IEntityTypeConfiguration<Question>
             .IsRequired();
 
         builder.Property(x => x.AlternativeA)
-            .HasColumnType("NVARCHAR(500)")
+            .HasColumnType("NVARCHAR(1000)")
             .IsRequired();
 
         builder.Property(x => x.AlternativeB)
-            .HasColumnType("NVARCHAR(500)")
+            .HasColumnType("NVARCHAR(1000)")
             .IsRequired();
 
         builder.Property(x => x.AlternativeC)
-            .HasColumnType("NVARCHAR(500)")
+            .HasColumnType("NVARCHAR(1000)")
             .IsRequired();
 
         builder.Property(x => x.AlternativeD)
-            .HasColumnType("NVARCHAR(500)")
+            .HasColumnType("NVARCHAR(1000)")
             .IsRequired();
 
         builder.Property(x => x.CorrectAnswer)
             .IsRequired();
 
         builder.Property(x => x.VectorEmbedding)
-            .HasColumnType("varbinary(max)");
-
-
+            .HasColumnType("varbinary(max)")
+            .IsRequired(false);
+        
+        builder
+            .HasMany(question => question.FlashCards) // Uma Questão tem muitos FlashCards
+            .WithMany(flashCard => flashCard.Questions); // Um FlashCard tem muitas Questões
     }
 }
