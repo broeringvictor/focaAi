@@ -46,7 +46,7 @@ class QuestionClassifier:
             f"{', '.join(AREAS_DIREITO.values())}\n\n"
             "Questão:\n"
             f"{formatted_question}\n\n"
-            "Responda apenas com o nome exato da área do direito (ex: DIREITO_CIVIL)."
+            "Responda apenas com o nome exato da área do direito (ex: DIREITO_CIVIL).\n Reflita antes de Responder, se a questão é sobre direito material ou processual, pois há diferenças importantes entre elas."
         )
 
         try:

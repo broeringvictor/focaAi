@@ -17,22 +17,16 @@ public class TopicCluster
 
     public string? Name { get; private set; }
 
-    public string? Description { get; private set; }
+ 
 
-    // --- NOVA PROPRIEDADE ---
-    // Adiciona a referência para a Área do Direito.
-    // O script Python usará esta coluna para garantir que os clusters
-    // sejam únicos por área.
-    public int AreaDoDireitoId { get; private set; }
 
-    // Construtor para o EF e para criação
-    // --- CONSTRUTOR ATUALIZADO ---
+
+
     public TopicCluster(int id, int areaDoDireitoId, string? name = null, string? description = null)
     {
         Id = id;
-        AreaDoDireitoId = areaDoDireitoId; // Atribui o novo valor
         Name = name;
-        Description = description;
+        
     }
 
     // Adicione um construtor protegido para o EF Core, se necessário

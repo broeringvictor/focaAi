@@ -4,6 +4,70 @@ Este guia mostra como usar uv para instalar/rodar as dependências, configurar O
 
 ---
 
+## Status atual do projeto
+
+- Extração de questões: concluída e desacoplada. O handler apenas orquestra; a lógica fica em `extract_questions/core.py` e `extract_questions/classificar_questoes.py`.
+- Inserção no banco: implementada em `insert_questions/handler.py` com verificação de duplicatas e batch.
+- Geração de embeddings: disponível via `embedding_generator/handler.py` e `utils/openai_client.py`.
+- Classificação por área: isolada e opcional via `utils/clustering.QuestionClassifier`.
+- Testes automatizados: `tests/test_extract_handler.py` e `tests/test_insert_handler.py`.
+
+Próximo passo: criação e rotulagem de clusters (K‑Means) e persistência de `ClusterId`/tags.
+
+---
+
+## Estrutura de pastas
+
+- `main.py` — CLI com subcomandos (`extract_questions`, `insert_questions`, `generate_embeddings`).
+- `GEMINI.MD` — Guia técnico do projeto (este arquivo).
+- `README.md` — Resumo do repositório.
+- `pyproject.toml` / `uv.lock` — Dependências e lock do `uv`.
+- `pytest.ini` — Configuração Pytest.
+
+- `arquivos/` — PDFs, gabaritos e snapshots/migrações C# de referência do schema.
+
+- `extract_questions/`
+	- `handler.py` — Orquestra o fluxo de extração; não contém lógica pesada.
+	- `core.py` — Extrair/limpar texto, estruturar questões, aplicar gabarito, salvar JSON.
+	- `classificar_questoes.py` — Classifica questões (AreaId) usando `utils/clustering.QuestionClassifier`.
+	- `adicionar_exam_id.py` — Utilitário para atualizar `ExamId` em JSONs.
+
+- `insert_questions/`
+	- `handler.py` — Lê JSON processado e insere no SQL Server evitando duplicatas.
+
+- `insert_questions_v2/` — Versões alternativas/experimentos de inserção.
+
+- `embedding_generator/`
+	- `handler.py` — Entrada CLI para geração de embeddings.
+	- `generate_embeddings.py` — Implementação da geração e gravação.
+
+- `utils/`
+	- `config.py` — Configs (DB, modelos, chaves) lidas do `.env`.
+	- `openai_client.py` — Cliente OpenAI (embeddings e chat).
+	- `text_processing.py` — Preparação de textos para embeddings/LLM.
+	- `clustering.py` — Classificação por LLM e utilidades de clustering.
+	- `file_utils.py` — I/O auxiliar.
+
+- `tests/` — Testes para extração e inserção.
+- `output/` — JSONs processados (entrada para inserção/embeddings).
+- `teste/` — POCs/explorações (fora do pipeline principal).
+
+---
+
+## Próximo passo: criação dos clusters
+
+Objetivo: agrupar questões semelhantes e rotular cada grupo com 2–3 tags úteis.
+
+Plano:
+- K‑Means sobre embeddings (base em `utils/clustering.py`).
+- Amostrar 3–5 questões por cluster, chamar `OpenAIClient.get_chat_completion` e gerar tags curtas.
+- Persistir `ClusterId` e `ClusterTags` no JSON e/ou banco.
+- Expor consultas filtrando por cluster/tags e similaridade.
+
+Notas:
+- Embeddings preferenciais: `text-embedding-3-small` para custo baixo (ajuste em `utils/config.py`).
+- Execução offline/periodicamente; custo operacional baixo.
+
 ## Pré‑requisitos
 
 - Python 3.11+ (uv instala/gerencia dependências via pyproject/uv.lock)
@@ -20,15 +84,15 @@ Este guia mostra como usar uv para instalar/rodar as dependências, configurar O
 uv sync
 ```
 
-2. Se precisar adicionar pacotes (opcional – já há vários no projeto):
+1. Se precisar adicionar pacotes (opcional – já há vários no projeto):
 
 ```powershell
 uv add openai python-dotenv numpy scikit-learn tqdm pymupdf pyodbc
 ```
 
-3. Crie um arquivo `.env` na raiz do projeto com as chaves/DB (veja abaixo).
+2. Crie um arquivo `.env` na raiz do projeto com as chaves/DB (veja abaixo).
 
-4. Execute scripts com uv:
+3. Execute scripts com uv:
 
 ```powershell
 uv run main.py insert_questions 43 Arquivos/43BRANCA.pdf Arquivos/gabarito.txt --insert-db
@@ -103,9 +167,9 @@ Notas:
 Como o projeto usa SQL Server, você tem três caminhos práticos:
 
 1. Azure SQL / SQL Server com suporte a vetores
-	 - Em versões/editions com tipo vetorial (Azure SQL, releases recentes), armazene como VECTOR e use funções nativas (ex.: produto interno/cosseno) para ANN/kNN.
-		 - Prós: tudo no mesmo banco, consultas T‑SQL simples.
-		 - Contras: pode depender de versão/edição específica.
+	- Em versões/editions com tipo vetorial (Azure SQL, releases recentes), armazene como VECTOR e use funções nativas (ex.: produto interno/cosseno) para ANN/kNN.
+	- Prós: tudo no mesmo banco, consultas T‑SQL simples.
+	- Contras: pode depender de versão/edição específica.
 
 2. SQL Server “clássico” + similaridade no app
 	 - Armazene o embedding como NVARCHAR(MAX) (JSON) ou VARBINARY(MAX).

@@ -1,0 +1,8 @@
+numpy>=2.3.2
+openai>=1.99.4
+pymupdf>=1.26.3
+pyodbc>=5.2.0
+python-dotenv>=1.1.1
+scikit-learn>=1.7.1
+tqdm>=4.67.1
+pytest>=8.2.0
