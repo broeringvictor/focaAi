@@ -18,3 +18,13 @@ uv run ./teste/similaridade.py --data ./output/exam_43_processed.json --query "h
 uv run ./teste/similaridade.py --data ./output/exam_43_processed.json --query "habeas corpus preso" --topk 5
 
 uv run ./teste/similaridade.py --data ./output/exam_43_processed.json --seed 12 --topk 5
+
+## Clusterização + Rotulagem (novo)
+
+Para rodar K-Means em todas as questões (sem filtrar por área), rotular clusters via LLM e salvar `ClusterId`/`ClusterTags` no JSON:
+
+```powershell
+uv run python main.py cluster_questions --output-dir ./output --n-clusters 50 --sample-size 4 --include-answers
+```
+
+Resultado: `output/clustered_questions.json` com as questões contendo `ClusterId` e `ClusterTags`.

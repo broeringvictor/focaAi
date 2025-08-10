@@ -14,13 +14,6 @@ public class TopicClusterMap : IEntityTypeConfiguration<TopicCluster>
 
         builder.Property(x => x.Name)
             .HasMaxLength(200);
-
-        builder.Property(x => x.Description)
-            .HasMaxLength(500);
-
-        // --- NOVO MAPEAMENTO ---
-        // Mapeia a nova propriedade para uma coluna obrigatória no banco.
-        builder.Property(x => x.AreaDoDireitoId)
-            .IsRequired();
+        
     }
 }
