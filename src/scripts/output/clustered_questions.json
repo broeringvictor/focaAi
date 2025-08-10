@@ -3085,10 +3085,6 @@
     ],
     "ClusterId": 2,
     "ClusterTags": [
-      "Convocação de Autoridades",
-      "Atividades Privativas da Advocacia",
-      "Direitos Fundamentais",
-      "Ética Profissional"
     ]
   },
   {
@@ -6177,10 +6173,6 @@
     ],
     "ClusterId": 2,
     "ClusterTags": [
-      "Convocação de Autoridades",
-      "Atividades Privativas da Advocacia",
-      "Direitos Fundamentais",
-      "Ética Profissional"
     ]
   },
   {
@@ -9269,10 +9261,6 @@
     ],
     "ClusterId": 20,
     "ClusterTags": [
-      "Responsabilidade Solidária",
-      "Personalidade Jurídica",
-      "Nome Empresarial",
-      "Dissolução de Sociedade"
     ]
   },
   {
@@ -12361,10 +12349,7 @@
     ],
     "ClusterId": 9,
     "ClusterTags": [
-      "Cumprimento Provisório de Sentença",
       "Liquidação de Sentença",
-      "Honorários Advocatícios",
-      "Direito de Recorrer"
     ]
   },
   {
@@ -15453,10 +15438,6 @@
     ],
     "ClusterId": 20,
     "ClusterTags": [
-      "Responsabilidade Solidária",
-      "Personalidade Jurídica",
-      "Nome Empresarial",
-      "Dissolução de Sociedade"
     ]
   },
   {
@@ -18545,10 +18526,6 @@
     ],
     "ClusterId": 2,
     "ClusterTags": [
-      "Convocação de Autoridades",
-      "Atividades Privativas da Advocacia",
-      "Direitos Fundamentais",
-      "Ética Profissional"
     ]
   },
   {
@@ -21637,10 +21614,6 @@
     ],
     "ClusterId": 2,
     "ClusterTags": [
-      "Convocação de Autoridades",
-      "Atividades Privativas da Advocacia",
-      "Direitos Fundamentais",
-      "Ética Profissional"
     ]
   },
   {
@@ -24729,10 +24702,6 @@
     ],
     "ClusterId": 2,
     "ClusterTags": [
-      "Convocação de Autoridades",
-      "Atividades Privativas da Advocacia",
-      "Direitos Fundamentais",
-      "Ética Profissional"
     ]
   },
   {
@@ -34005,10 +33974,6 @@
     ],
     "ClusterId": 2,
     "ClusterTags": [
-      "Convocação de Autoridades",
-      "Atividades Privativas da Advocacia",
-      "Direitos Fundamentais",
-      "Ética Profissional"
     ]
   },
   {
@@ -37095,12 +37060,7 @@
       0.00781299453228712,
       -0.012384642846882343
     ],
-    "ClusterId": 9,
     "ClusterTags": [
-      "Cumprimento Provisório de Sentença",
-      "Liquidação de Sentença",
-      "Honorários Advocatícios",
-      "Direito de Recorrer"
     ]
   },
   {
@@ -40189,10 +40149,8 @@
     ],
     "ClusterId": 5,
     "ClusterTags": [
-      "Intervenção Administrativa",
       "Desigualdade Regional",
       "Princípio da Legalidade",
-      "Responsabilidade do Poder Concedente"
     ]
   },
   {
@@ -43281,10 +43239,6 @@
     ],
     "ClusterId": 2,
     "ClusterTags": [
-      "Convocação de Autoridades",
-      "Atividades Privativas da Advocacia",
-      "Direitos Fundamentais",
-      "Ética Profissional"
     ]
   },
   {
@@ -49465,8 +49419,6 @@
     ],
     "ClusterId": 0,
     "ClusterTags": [
-      "Controle de Constitucionalidade",
-      "Processo Administrativo Disciplinar",
       "Acumulação de Cargos",
       "Ato Normativo"
     ]
@@ -52559,7 +52511,6 @@
     "ClusterTags": [
       "Direitos Humanos",
       "Responsabilidade do Estado",
-      "Acesso à Justiça",
       "Mecanismos de Proteção"
     ]
   },
@@ -55651,7 +55602,6 @@
     "ClusterTags": [
       "Direitos Humanos",
       "Responsabilidade do Estado",
-      "Acesso à Justiça",
       "Mecanismos de Proteção"
     ]
   },
@@ -58741,10 +58691,6 @@
     ],
     "ClusterId": 10,
     "ClusterTags": [
-      "Corrupção Eleitoral",
-      "Abuso de Poder",
-      "Ação Judicial Eleitoral",
-      "Impugnação de Registro"
     ]
   },
   {
@@ -61833,10 +61779,6 @@
     ],
     "ClusterId": 10,
     "ClusterTags": [
-      "Corrupção Eleitoral",
-      "Abuso de Poder",
-      "Ação Judicial Eleitoral",
-      "Impugnação de Registro"
     ]
   },
   {
@@ -64926,9 +64868,6 @@
     "ClusterId": 27,
     "ClusterTags": [
       "Competência Jurisdicional",
-      "Dano à Imagem",
-      "Responsabilidade Penal",
-      "Extraterritorialidade"
     ]
   },
   {
@@ -74201,10 +74140,7 @@
     ],
     "ClusterId": 25,
     "ClusterTags": [
-      "Parcelamento de Dívidas",
       "Orçamento Público",
-      "Contribuição Tributária",
-      "Seguridade Social"
     ]
   },
   {
@@ -80385,10 +80321,8 @@
     ],
     "ClusterId": 17,
     "ClusterTags": [
-      "Responsabilidade Tributária",
       "Crédito Tributário",
       "Ação de Cobrança",
-      "Lançamento Fiscal"
     ]
   },
   {
@@ -83477,10 +83411,7 @@
     ],
     "ClusterId": 25,
     "ClusterTags": [
-      "Parcelamento de Dívidas",
       "Orçamento Público",
-      "Contribuição Tributária",
-      "Seguridade Social"
     ]
   },
   {
@@ -86569,10 +86500,7 @@
     ],
     "ClusterId": 25,
     "ClusterTags": [
-      "Parcelamento de Dívidas",
       "Orçamento Público",
-      "Contribuição Tributária",
-      "Seguridade Social"
     ]
   },
   {
@@ -89661,10 +89589,8 @@
     ],
     "ClusterId": 17,
     "ClusterTags": [
-      "Responsabilidade Tributária",
       "Crédito Tributário",
       "Ação de Cobrança",
-      "Lançamento Fiscal"
     ]
   },
   {
@@ -92753,8 +92679,6 @@
     ],
     "ClusterId": 0,
     "ClusterTags": [
-      "Controle de Constitucionalidade",
-      "Processo Administrativo Disciplinar",
       "Acumulação de Cargos",
       "Ato Normativo"
     ]
@@ -95845,10 +95769,8 @@
     ],
     "ClusterId": 5,
     "ClusterTags": [
-      "Intervenção Administrativa",
       "Desigualdade Regional",
       "Princípio da Legalidade",
-      "Responsabilidade do Poder Concedente"
     ]
   },
   {
@@ -98939,8 +98861,6 @@
     "ClusterTags": [
       "Tombamento",
       "Usucapião",
-      "Sucessão",
-      "Direitos Patrimoniais"
     ]
   },
   {
@@ -102031,8 +101951,6 @@
     "ClusterTags": [
       "Responsabilidade Civil",
       "Improbidade Administrativa",
-      "Litisconsórcio",
-      "Nexo de Causalidade"
     ]
   },
   {
@@ -105123,8 +105041,6 @@
     "ClusterTags": [
       "Responsabilidade Civil",
       "Improbidade Administrativa",
-      "Litisconsórcio",
-      "Nexo de Causalidade"
     ]
   },
   {
@@ -108213,10 +108129,7 @@
     ],
     "ClusterId": 32,
     "ClusterTags": [
-      "Licenciamento Ambiental",
-      "Competência Ambiental",
       "Litigância Climática",
-      "Proteção Ambiental"
     ]
   },
   {
@@ -111305,10 +111218,7 @@
     ],
     "ClusterId": 32,
     "ClusterTags": [
-      "Licenciamento Ambiental",
-      "Competência Ambiental",
       "Litigância Climática",
-      "Proteção Ambiental"
     ]
   },
   {
@@ -114399,8 +114309,6 @@
     "ClusterTags": [
       "Gratuidade de Justiça",
       "Extinção da Punibilidade",
-      "Violência Doméstica",
-      "Preclusão Processual"
     ]
   },
   {
@@ -117490,9 +117398,6 @@
     "ClusterId": 28,
     "ClusterTags": [
       "Cláusula Compromissória",
-      "Multa por Mora",
-      "Arbitragem",
-      "Obrigações Contratuais"
     ]
   },
   {
@@ -123675,8 +123580,6 @@
     "ClusterTags": [
       "Tombamento",
       "Usucapião",
-      "Sucessão",
-      "Direitos Patrimoniais"
     ]
   },
   {
@@ -126767,8 +126670,6 @@
     "ClusterTags": [
       "Responsabilidade Civil",
       "Improbidade Administrativa",
-      "Litisconsórcio",
-      "Nexo de Causalidade"
     ]
   },
   {
@@ -129859,8 +129760,6 @@
     "ClusterTags": [
       "Tombamento",
       "Usucapião",
-      "Sucessão",
-      "Direitos Patrimoniais"
     ]
   },
   {
@@ -132947,12 +132846,7 @@
       0.0003760557738132775,
       -0.0068755121901631355
     ],
-    "ClusterId": 27,
     "ClusterTags": [
-      "Competência Jurisdicional",
-      "Dano à Imagem",
-      "Responsabilidade Penal",
-      "Extraterritorialidade"
     ]
   },
   {
@@ -145317,10 +145211,6 @@
     ],
     "ClusterId": 20,
     "ClusterTags": [
-      "Responsabilidade Solidária",
-      "Personalidade Jurídica",
-      "Nome Empresarial",
-      "Dissolução de Sociedade"
     ]
   },
   {
@@ -148409,10 +148299,6 @@
     ],
     "ClusterId": 20,
     "ClusterTags": [
-      "Responsabilidade Solidária",
-      "Personalidade Jurídica",
-      "Nome Empresarial",
-      "Dissolução de Sociedade"
     ]
   },
   {
@@ -151501,10 +151387,6 @@
     ],
     "ClusterId": 20,
     "ClusterTags": [
-      "Responsabilidade Solidária",
-      "Personalidade Jurídica",
-      "Nome Empresarial",
-      "Dissolução de Sociedade"
     ]
   },
   {
@@ -157687,8 +157569,6 @@
     "ClusterTags": [
       "Responsabilidade Civil",
       "Improbidade Administrativa",
-      "Litisconsórcio",
-      "Nexo de Causalidade"
     ]
   },
   {
@@ -160775,12 +160655,7 @@
       -0.0010250150226056576,
       -0.017137061804533005
     ],
-    "ClusterId": 33,
     "ClusterTags": [
-      "Juizados Especiais",
-      "Remessa Necessária",
-      "Ação Reparatória",
-      "Sentença Administrativa"
     ]
   },
   {
@@ -163867,12 +163742,8 @@
       0.009978985413908958,
       -0.02283426746726036
     ],
-    "ClusterId": 33,
     "ClusterTags": [
-      "Juizados Especiais",
       "Remessa Necessária",
-      "Ação Reparatória",
-      "Sentença Administrativa"
     ]
   },
   {
@@ -166961,10 +166832,7 @@
     ],
     "ClusterId": 9,
     "ClusterTags": [
-      "Cumprimento Provisório de Sentença",
       "Liquidação de Sentença",
-      "Honorários Advocatícios",
-      "Direito de Recorrer"
     ]
   },
   {
@@ -170053,10 +169921,7 @@
     ],
     "ClusterId": 9,
     "ClusterTags": [
-      "Cumprimento Provisório de Sentença",
       "Liquidação de Sentença",
-      "Honorários Advocatícios",
-      "Direito de Recorrer"
     ]
   },
   {
@@ -173146,9 +173011,6 @@
     "ClusterId": 28,
     "ClusterTags": [
       "Cláusula Compromissória",
-      "Multa por Mora",
-      "Arbitragem",
-      "Obrigações Contratuais"
     ]
   },
   {
@@ -176239,7 +176101,6 @@
     "ClusterTags": [
       "Dano Qualificado",
       "Responsabilidade Penal",
-      "Crime Contra o Patrimônio"
     ]
   },
   {
@@ -179331,7 +179192,6 @@
       "Reincidência",
       "Substituição de Pena",
       "Falta Grave",
-      "Regressão de Regime"
     ]
   },
   {
@@ -182421,9 +182281,6 @@
     "ClusterId": 27,
     "ClusterTags": [
       "Competência Jurisdicional",
-      "Dano à Imagem",
-      "Responsabilidade Penal",
-      "Extraterritorialidade"
     ]
   },
   {
@@ -194791,7 +194648,6 @@
       "Reincidência",
       "Substituição de Pena",
       "Falta Grave",
-      "Regressão de Regime"
     ]
   },
   {
@@ -197882,8 +197738,6 @@
     "ClusterTags": [
       "Gratuidade de Justiça",
       "Extinção da Punibilidade",
-      "Violência Doméstica",
-      "Preclusão Processual"
     ]
   },
   {
@@ -200973,9 +200827,6 @@
     "ClusterId": 7,
     "ClusterTags": [
       "Recurso Penal",
-      "Apelação",
-      "Efeito Devolutivo",
-      "Sentença Penal"
     ]
   },
   {
@@ -204064,10 +203915,8 @@
     ],
     "ClusterId": 1,
     "ClusterTags": [
-      "Discriminação",
       "Culpa Recíproca",
       "Ônus da Prova",
-      "Rescisão Contratual"
     ]
   },
   {
@@ -207158,8 +207007,6 @@
     "ClusterTags": [
       "Gratuidade de Justiça",
       "Extinção da Punibilidade",
-      "Violência Doméstica",
-      "Preclusão Processual"
     ]
   },
   {
@@ -210248,10 +210095,6 @@
     ],
     "ClusterId": 26,
     "ClusterTags": [
-      "Produção de Provas",
-      "Contradita de Testemunha",
-      "Nulidade Processual",
-      "Direito ao Contraditório"
     ]
   },
   {
@@ -213338,12 +213181,7 @@
       -0.003254923038184643,
       -0.006673501338809729
     ],
-    "ClusterId": 18,
     "ClusterTags": [
-      "Contratação Irregular",
-      "Acordo Coletivo",
-      "Direitos Trabalhistas",
-      "Benefícios Previdenciários"
     ]
   },
   {
@@ -216430,12 +216268,7 @@
       -0.010401507839560509,
       -0.0019651949405670166
     ],
-    "ClusterId": 16,
     "ClusterTags": [
-      "Gratuidade de Justiça",
-      "Extinção da Punibilidade",
-      "Violência Doméstica",
-      "Preclusão Processual"
     ]
   },
   {
@@ -219524,10 +219357,8 @@
     ],
     "ClusterId": 1,
     "ClusterTags": [
-      "Discriminação",
       "Culpa Recíproca",
       "Ônus da Prova",
-      "Rescisão Contratual"
     ]
   },
   {
@@ -222616,10 +222447,8 @@
     ],
     "ClusterId": 18,
     "ClusterTags": [
-      "Contratação Irregular",
       "Acordo Coletivo",
       "Direitos Trabalhistas",
-      "Benefícios Previdenciários"
     ]
   },
   {
@@ -225708,10 +225537,8 @@
     ],
     "ClusterId": 18,
     "ClusterTags": [
-      "Contratação Irregular",
       "Acordo Coletivo",
       "Direitos Trabalhistas",
-      "Benefícios Previdenciários"
     ]
   },
   {
@@ -228800,10 +228627,8 @@
     ],
     "ClusterId": 1,
     "ClusterTags": [
-      "Discriminação",
       "Culpa Recíproca",
       "Ônus da Prova",
-      "Rescisão Contratual"
     ]
   },
   {
@@ -231892,10 +231717,8 @@
     ],
     "ClusterId": 18,
     "ClusterTags": [
-      "Contratação Irregular",
       "Acordo Coletivo",
       "Direitos Trabalhistas",
-      "Benefícios Previdenciários"
     ]
   },
   {
@@ -234984,10 +234807,8 @@
     ],
     "ClusterId": 1,
     "ClusterTags": [
-      "Discriminação",
       "Culpa Recíproca",
       "Ônus da Prova",
-      "Rescisão Contratual"
     ]
   },
   {
@@ -238078,8 +237899,6 @@
     "ClusterTags": [
       "Gratuidade de Justiça",
       "Extinção da Punibilidade",
-      "Violência Doméstica",
-      "Preclusão Processual"
     ]
   },
   {
@@ -241168,10 +240987,8 @@
     ],
     "ClusterId": 1,
     "ClusterTags": [
-      "Discriminação",
       "Culpa Recíproca",
       "Ônus da Prova",
-      "Rescisão Contratual"
     ]
   },
   {
@@ -244260,10 +244077,6 @@
     ],
     "ClusterId": 26,
     "ClusterTags": [
-      "Produção de Provas",
-      "Contradita de Testemunha",
-      "Nulidade Processual",
-      "Direito ao Contraditório"
     ]
   },
   {
@@ -247352,10 +247165,8 @@
     ],
     "ClusterId": 1,
     "ClusterTags": [
-      "Discriminação",
       "Culpa Recíproca",
       "Ônus da Prova",
-      "Rescisão Contratual"
     ]
   }
 ]

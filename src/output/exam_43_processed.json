@@ -1,5 +1,6 @@
 [
   {
+    "ExamId": 43,
     "QuestionNumber": 1,
     "Statement": "Enunciado",
     "AlternativeA": "A",
@@ -7,7 +8,6 @@
     "AlternativeC": "C",
     "AlternativeD": "D",
     "CorrectAnswer": "A",
-    "AreaId": 1,
-    "ExamId": 43
+    "AreaId": 4
   }
 ]
