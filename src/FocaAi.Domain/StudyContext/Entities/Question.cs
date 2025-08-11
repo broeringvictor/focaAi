@@ -77,12 +77,21 @@ public class Question : Entity
     
 
 
-    public Exam Exam { get; private set; }
+    public Exam? Exam { get; private set; }
     public Guid ExamId { get; private set; }
-    public Subjects Subjects { get; private set; }
+    public Subjects? Subjects { get; private set; }
     public Guid? SubjectsId { get; private set; }
     
     public byte[]? VectorEmbedding { get; private set; }
+    
+    /// <summary>
+    /// Define o embedding vetorial (float32 * 1536 -> 6144 bytes). Substitui qualquer valor anterior.
+    /// </summary>
+    /// <param name="bytes">Array de bytes já no formato float32 contiguous. Pode ser null para limpar.</param>
+    public void SetEmbedding(byte[]? bytes)
+    {
+        VectorEmbedding = bytes;
+    }
     
     public ICollection<UserQuestionProgress> UserQuestionProgresses { get; private set; } = new List<UserQuestionProgress>();
 }

@@ -1,69 +1,230 @@
-using FocaAi.Domain.IdentityContext.UseCases.Authenticate.Contracts;
+using FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch.Contracts;
 using MediatR;
+using System.Buffers;
 
-namespace FocaAi.Domain.IdentityContext.UseCases.Authenticate;
+namespace FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch;
 
 public class Handler(IRepository repository) : IRequestHandler<Request, Response>
 {
     public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
     {
+        // 1. Validações básicas
+        if (request.QuestionId == Guid.Empty)
+            return new Response("Id da questão inválido", 400);
+        if (request.TopK <= 0)
+            return new Response("TopK deve ser maior que zero", 400);
 
-        #region 02. Recupera o perfil
-
-        Entities.User? user;
+        // 2. Recupera questão base
+        Entities.Question? baseQuestion;
         try
         {
-            user = await repository.GetUserByEmailAsync(request.Data.Email, cancellationToken);
-            if (user is null)
-                return new Response("Perfil não encontrado", 404);
-        }
-        catch (Exception e)
-        {
-            return new Response("Não foi possível recuperar seu perfil", 500);
-        }
-
-        #endregion
-
-        #region 03. Checa se a senha é válida
-
-        if (!user.Password.Challenge(request.Data.Password))
-            return new Response("Usuário ou senha inválidos", 400);
-
-        #endregion
-
-        #region 04. Checa se a conta está verificada
-
-        try
-        {
-            if (!user.Email.Verification.IsActive)
-                return new Response("Conta inativa", 400);
+            baseQuestion = await repository.GetQuestionByIdAsync(request.QuestionId, cancellationToken);
+            if (baseQuestion is null || baseQuestion.VectorEmbedding == null)
+                return new Response("Questão base não encontrada ou sem embedding", 404);
         }
         catch
         {
-            return new Response("Não foi possível verificar seu perfil", 500);
+            return new Response("Erro ao recuperar questão base", 500);
         }
 
-        #endregion
-
-        #region 05. Retorna os dados
-
+        // 3. Recupera demais questões com embeddings
+        List<Entities.Question> allWithEmbeddings;
         try
         {
-            var data = new ResponseData(
-                user.Id.ToString(),
-                user.FullName,
-                String.Empty, 
-                user.Roles.Select(x => x.Name).ToArray(),
-                user.Email
-            );
-
-            return new Response(string.Empty, data);
+            allWithEmbeddings = await repository.GetQuestionsWithEmbeddingsAsync(cancellationToken);
+            if (allWithEmbeddings.Count == 0)
+                return new Response("Nenhuma questão com embedding disponível", 404);
         }
         catch
         {
-            return new Response("Não foi possível obter os dados do perfil", 500);
+            return new Response("Erro ao recuperar questões", 500);
         }
 
-        #endregion
+        // Remove a questão base da lista (não deve ser retornada como similar a si mesma)
+        var candidates = allWithEmbeddings.Where(q => q.Id != request.QuestionId && q.VectorEmbedding != null).ToList();
+        if (candidates.Count == 0)
+            return new Response("Sem candidatos para comparação", 200);
+
+        float[] baseVector;
+        try
+        {
+            baseVector = BytesToFloatArray(baseQuestion.VectorEmbedding!);
+        }
+        catch
+        {
+            return new Response("Falha ao decodificar embedding da questão base", 500);
+        }
+
+        // 4. Verifica e prepara vetores (normalização on-the-fly). Evita construir matriz densa.
+        int dimension = baseVector.Length;
+        if (dimension == 0)
+            return new Response("Embedding da questão base vazio", 500);
+
+        double baseNorm = L2(baseVector);
+        if (baseNorm == 0)
+            return new Response("Vetor de consulta inválido (norma zero)", 400);
+        // Normaliza in-place (cópia para não alterar origem se for reutilizada em outro local)
+        var baseNormVector = new float[dimension];
+        for (int i = 0; i < dimension; i++)
+            baseNormVector[i] = (float)(baseVector[i] / baseNorm);
+
+        int k = request.TopK;
+        if (k > candidates.Count) k = candidates.Count; // limita
+
+        // Estrutura TopK (min-heap) manual para evitar ordenar toda a lista
+        var heapScores = new List<(float Score, int Index)>(k + 1);
+
+        // Buffer pool opcional para normalização de cada vetor
+        for (int idx = 0; idx < candidates.Count; idx++)
+        {
+            var q = candidates[idx];
+            float[] vec;
+            try
+            {
+                vec = BytesToFloatArray(q.VectorEmbedding!);
+            }
+            catch { continue; }
+
+            if (vec.Length != dimension)
+                return new Response("Dimensões inconsistentes de embeddings", 500);
+
+            double norm = L2(vec);
+            if (norm == 0) continue; // ignora vetores degenerados
+
+            // Dot com vetor base normalizado (normaliza componente a componente no ato para evitar alocação extra)
+            double dot = 0d;
+            for (int c = 0; c < dimension; c++)
+                dot += (vec[c] / norm) * baseNormVector[c];
+
+            float score = (float)dot; // já é cos se ambos normalizados
+            if (float.IsNaN(score) || float.IsInfinity(score)) score = 0f;
+            if (score > 1f) score = 1f; else if (score < -1f) score = -1f;
+
+            // Inserção no min-heap TopK
+            if (heapScores.Count < k)
+            {
+                heapScores.Add((score, idx));
+                HeapifyUp(heapScores, heapScores.Count - 1);
+            }
+            else if (k > 0 && score > heapScores[0].Score)
+            {
+                heapScores[0] = (score, idx);
+                HeapifyDown(heapScores, 0);
+            }
+        }
+
+        if (heapScores.Count == 0)
+            return new Response("Nenhuma questão similar encontrada", 200);
+
+        // Extrai e ordena decrescente
+        var ordered = heapScores.OrderByDescending(h => h.Score)
+            .Select(h => new QuestionResult(candidates[h.Index].Id, candidates[h.Index].Statement, h.Score))
+            .ToList();
+
+        if (ordered.All(r => Math.Abs(r.Score) < 1e-6))
+            return new Response(ordered, "Todos os scores são 0. Verifique se os embeddings não estão vazios, iguais ou muito ortogonais.");
+
+        return new Response(ordered);
     }
+
+    private static float[] BytesToFloatArray(byte[] bytes)
+    {
+        // Idealmente: armazenar sempre em float32 (4 bytes). Mantida heurística para compatibilidade.
+        if (bytes.Length % 4 == 0)
+        {
+            var count = bytes.Length / 4;
+            var floats = new float[count];
+            for (int i = 0; i < count; i++)
+                floats[i] = BitConverter.ToSingle(bytes, i * 4);
+            return floats;
+        }
+        if (bytes.Length % 16 == 0)
+        {
+            return DecodeDecimalLikeVector(bytes);
+        }
+        throw new ArgumentException("Tamanho inválido do array de bytes para conversão em vetor", nameof(bytes));
+    }
+
+    private static float[] DecodeDecimalLikeVector(byte[] bytes)
+    {
+        int count = bytes.Length / 16;
+        var arr = new float[count];
+        for (int i = 0; i < count; i++)
+        {
+            int o = i * 16;
+            arr[i] = DecodeOne(bytes, o);
+        }
+        return arr;
+    }
+
+    private static float DecodeOne(byte[] b, int o)
+    {
+        // Mantida heurística original (simplificada) – recomendável migrar para armazenamento puro em float32.
+        var candidates = new List<float>(6);
+        static float Build(int lo, int mid, int hi, int flags)
+        {
+            bool neg = (flags & unchecked((int)0x80000000)) != 0;
+            byte scale = (byte)((flags >> 16) & 0x7F);
+            try { return (float)new decimal(lo, mid, hi, neg, scale); } catch { return 0f; }
+        }
+        int a = BitConverter.ToInt32(b, o);
+        int c = BitConverter.ToInt32(b, o + 4);
+        int d = BitConverter.ToInt32(b, o + 8);
+        int f = BitConverter.ToInt32(b, o + 12);
+        candidates.Add(Build(a, c, d, f));
+        candidates.Add(Build(a, d, c, f));
+        candidates.Add(Build(c, a, d, f));
+        candidates.Add(Build(d, c, a, f));
+        candidates.Add(Build(c, d, a, f));
+        candidates.Add(Build(d, a, c, f));
+        float best = 0f; double bestScore = double.MaxValue;
+        foreach (var v in candidates)
+        {
+            var abs = Math.Abs(v);
+            double score = abs;
+            if (abs <= 20f) score -= 1000;
+            if (score < bestScore && !float.IsNaN(v) && !float.IsInfinity(v)) { bestScore = score; best = v; }
+        }
+        if (float.IsNaN(best) || float.IsInfinity(best) || Math.Abs(best) > 1000f) return 0f;
+        return best;
+    }
+
+    private static double L2(float[] v)
+    {
+        double sum = 0d;
+        for (int i = 0; i < v.Length; i++)
+        {
+            double x = v[i];
+            sum += x * x;
+        }
+        return Math.Sqrt(sum);
+    }
+
+    #region Min-Heap helpers
+    private static void HeapifyUp(List<(float Score, int Index)> heap, int i)
+    {
+        while (i > 0)
+        {
+            int parent = (i - 1) / 2;
+            if (heap[parent].Score <= heap[i].Score) break; // min-heap
+            (heap[parent], heap[i]) = (heap[i], heap[parent]);
+            i = parent;
+        }
+    }
+    private static void HeapifyDown(List<(float Score, int Index)> heap, int i)
+    {
+        int n = heap.Count;
+        while (true)
+        {
+            int l = 2 * i + 1;
+            int r = l + 1;
+            int smallest = i;
+            if (l < n && heap[l].Score < heap[smallest].Score) smallest = l;
+            if (r < n && heap[r].Score < heap[smallest].Score) smallest = r;
+            if (smallest == i) break;
+            (heap[i], heap[smallest]) = (heap[smallest], heap[i]);
+            i = smallest;
+        }
+    }
+    #endregion
 }

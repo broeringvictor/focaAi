@@ -8,6 +8,8 @@ public static class StringConfiguration
     public static DatabaseConfiguration Database { get; set; } = new();
     
     public static WebAppConfiguration WebApp { get; set; } = new();
+    
+    public static OpenAiConfiguration OpenAi { get; set; } = new();
 
     public class DatabaseConfiguration
     {
@@ -39,5 +41,11 @@ public static class StringConfiguration
         public string ApiKey { get; set; } = string.Empty;
         public string JwtPrivateKey { get; set; } = string.Empty;
         public string PasswordSaltKey { get; set; } = string.Empty;
+    }
+    
+    public class OpenAiConfiguration
+    {
+        public string ApiKey { get; set; } = string.Empty;
+
     }
 }

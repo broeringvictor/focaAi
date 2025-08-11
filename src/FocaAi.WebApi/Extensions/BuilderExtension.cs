@@ -4,6 +4,8 @@ using FocaAi.Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using OpenAI;
+using OpenAI.Embeddings;
 
 namespace FocaAi.WebApi.Extensions;
 
@@ -17,6 +19,7 @@ public static class BuilderExtension
         builder.AddDatabase();
         builder.AddJwtAuthentication();
         builder.AddMediator();
+        builder.AddOpenAi();
     }
     private static void AddConfiguration(this WebApplicationBuilder builder)
     {
@@ -32,6 +35,9 @@ public static class BuilderExtension
 
         StringConfiguration.SendGrid.ApiKey =
             builder.Configuration.GetSection("SendGrid").GetValue<string>("ApiKey") ?? string.Empty;
+        
+        StringConfiguration.OpenAi.ApiKey =
+            builder.Configuration.GetSection("OpenAiConfiguration").GetValue<string>("ApiKey") ?? string.Empty;
         
         StringConfiguration.Email.DefaultFromName =
             builder.Configuration.GetSection("Email").GetValue<string>("DefaultFromName") ?? string.Empty;
@@ -83,5 +89,18 @@ public static class BuilderExtension
     private static void AddValidation(this IServiceCollection services)
     {
         services.AddProblemDetails();
+    }
+
+    private static void AddOpenAi(this WebApplicationBuilder builder)
+    {
+        builder.Services.AddSingleton<EmbeddingClient>(provider =>
+        {
+            var apiKey = StringConfiguration.OpenAi.ApiKey;
+            if (string.IsNullOrEmpty(apiKey))
+                throw new InvalidOperationException("OpenAI API key not configured");
+            
+            var client = new OpenAIClient(apiKey);
+            return client.GetEmbeddingClient("text-embedding-3-small");
+        });
     }
 }

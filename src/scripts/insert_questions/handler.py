@@ -9,6 +9,8 @@ import pyodbc
 from tqdm import tqdm
 
 from utils.config import get_connection_string
+from insert_questions import insert_questions as dynamic_insert
+import tempfile
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -66,9 +68,12 @@ def insert_questions_from_json(json_path: Path):
                     skipped += 1
                     continue
 
-                area_numeric = q.get("AreaDoDireito") or q.get("AreaId")
-                subject_id = subjects_map.get(area_numeric)
-                correct_answer = correct_answer_map.get(q.get("CorrectAnswer"))
+                area_numeric_val = q.get("AreaDoDireito") or q.get("AreaId")
+                area_numeric = area_numeric_val if isinstance(area_numeric_val, int) else None
+                subject_id = subjects_map.get(area_numeric) if area_numeric is not None else None
+                ca_val = q.get("CorrectAnswer")
+                ca_key = ca_val if isinstance(ca_val, str) else None
+                correct_answer = correct_answer_map.get(ca_key) if ca_key is not None else None
 
                 if subject_id is None or correct_answer is None:
                     failed += 1
@@ -118,6 +123,27 @@ def insert_questions_from_json(json_path: Path):
 def handle_insert_questions(args: argparse.Namespace):
     try:
         json_path = Path(args.json_path)
-        insert_questions_from_json(json_path)
+        if getattr(args, "raw_json", False):
+            # Ajustar flag global para ignorar clusters se solicitado
+            if getattr(args, "ignore_clusters", False):
+                # dynamic_insert é o módulo; ajustar flag global
+                try:
+                    dynamic_insert.IGNORE_CLUSTERS = True  # type: ignore[attr-defined]
+                    logger.info("Ignorando campos de Cluster (ClusterId/ClusterTags).")
+                except AttributeError:
+                    logger.warning("Não foi possível ajustar IGNORE_CLUSTERS (atributo ausente).")
+
+            if getattr(args, "single_file", False) and json_path.is_file():
+                logger.info("Modo --raw-json + --single-file: carregando somente %s", json_path.name)
+                with tempfile.TemporaryDirectory() as tmpd:
+                    target = Path(tmpd) / json_path.name
+                    target.write_text(json_path.read_text(encoding='utf-8'), encoding='utf-8')
+                    dynamic_insert.main(Path(tmpd))
+            else:
+                base = json_path if json_path.is_dir() else json_path.parent
+                logger.info("Modo --raw-json: inserindo dinamicamente em %s", base)
+                dynamic_insert.main(base)
+        else:
+            insert_questions_from_json(json_path)
     except Exception as e:
         logger.critical("Erro inesperado: %s", e, exc_info=True)

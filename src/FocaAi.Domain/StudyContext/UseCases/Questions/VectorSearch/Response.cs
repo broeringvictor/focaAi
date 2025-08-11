@@ -1,28 +1,26 @@
-namespace FocaAi.Domain.IdentityContext.UseCases.Authenticate;
+namespace FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch;
 
+/// <summary>
+/// Resposta da busca vetorial de questões.
+/// </summary>
 public class Response : SharedContext.UseCases.Response
 {
-    protected Response()
+    public Response(string message, int statusCode) : base(message, statusCode) { }
+
+    public Response(List<QuestionResult> items, string? message = null)
     {
+        StatusCode = 200;
+        Items = items;
+        Message = message ?? string.Empty;
     }
 
-    public Response(
-        string message, 
-        int statusCode)
-        
-    {
-        Message = message;
-        StatusCode = statusCode;
-    }
-
-    public Response(string message, ResponseData data)
-    {
-        Message = message;
-        StatusCode = 201;
-        Data = data;
-    }
-
-    public ResponseData? Data { get; set; }
+    public List<QuestionResult> Items { get; set; } = new();
 }
 
-public record ResponseData(string Id, string FullName, string Token , string[] Roles, string Email);
+/// <summary>
+/// Item de resultado contendo questão e score de similaridade.
+/// </summary>
+/// <param name="Id">Id da questão.</param>
+/// <param name="Statement">Enunciado.</param>
+/// <param name="Score">Score de similaridade (cosseno).</param>
+public record QuestionResult(Guid Id, string Statement, float Score);

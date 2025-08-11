@@ -49,6 +49,7 @@ namespace FocaAi.WebApi.Extensions
             services.AddSingleton(FocaAi.Domain.StringConfiguration.Email);
 
             services.AddSingleton(FocaAi.Domain.StringConfiguration.Secrets);
+
         }
 
         public static IEndpointRouteBuilder MapIdentityApiV1(this IEndpointRouteBuilder routes)

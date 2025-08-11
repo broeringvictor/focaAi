@@ -35,8 +35,9 @@ public class QuestionMap : IEntityTypeConfiguration<Question>
         builder.Property(x => x.CorrectAnswer)
             .IsRequired();
 
+        // 1536 floats * 4 bytes = 6144 bytes. Usar tamanho fixo otimiza armazenamento e evita blobs grandes.
         builder.Property(x => x.VectorEmbedding)
-            .HasColumnType("varbinary(max)")
+            .HasColumnType("varbinary(6144)")
             .IsRequired(false);
         
         builder

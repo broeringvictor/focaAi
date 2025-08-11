@@ -3,7 +3,7 @@
 import json
 import logging
 from pathlib import Path
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any, Optional, Union
 
 logger = logging.getLogger(__name__)
 
@@ -28,28 +28,43 @@ def save_json(data: Any, file_path: Path, indent: int = 2) -> bool:
         return False
 
 def load_all_questions(questoes_dir: Path) -> Dict[str, Dict[str, Any]]:
-    """Carrega todas as questões de um diretório."""
-    questoes_dados = {}
-    
+    """Carrega questões de todos os JSONs do diretório.
+
+    Aceita formatos:
+      - Lista de questões (list[dict]) -> cada item tratado individualmente (nome_arquivo#idx)
+      - Objeto com chave 'questions' contendo lista
+      - Objeto de questão única (dict com Statement)
+    """
+    questoes_dados: Dict[str, Dict[str, Any]] = {}
+
     if not questoes_dir.exists():
         raise FileNotFoundError(f"Diretório '{questoes_dir}' não encontrado.")
-    
-    # Filtrar apenas arquivos JSON, excluindo metadados e relatórios
+
     json_files = [
         arquivo for arquivo in questoes_dir.glob("*.json")
-        if not arquivo.name.startswith(('exam_metadata', 'relatorio_'))
+        if not arquivo.name.startswith(("exam_metadata", "relatorio_"))
     ]
-    
-    logger.info(f"Encontrados {len(json_files)} arquivos JSON")
-    
+    logger.info("Encontrados %d arquivos JSON", len(json_files))
+
     for arquivo in sorted(json_files):
         dados = load_json(arquivo)
-        if dados:
+        if not dados:
+            logger.warning("Arquivo ignorado: %s", arquivo)
+            continue
+        if isinstance(dados, dict) and isinstance(dados.get("questions"), list):
+            for idx, q in enumerate(dados["questions"]):
+                if isinstance(q, dict) and q.get("Statement"):
+                    questoes_dados[f"{arquivo.name}#{idx}"] = q
+        elif isinstance(dados, list):
+            for idx, q in enumerate(dados):
+                if isinstance(q, dict) and q.get("Statement"):
+                    questoes_dados[f"{arquivo.name}#{idx}"] = q
+        elif isinstance(dados, dict) and dados.get("Statement"):
             questoes_dados[arquivo.name] = dados
         else:
-            logger.warning(f"Arquivo ignorado: {arquivo}")
-    
-    logger.info(f"Carregadas {len(questoes_dados)} questões válidas")
+            logger.warning("Formato não reconhecido em %s; ignorando.", arquivo.name)
+
+    logger.info("Carregadas %d questões válidas", len(questoes_dados))
     return questoes_dados
 
 def ensure_directory(path: Path) -> None:

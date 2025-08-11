@@ -38,7 +38,22 @@ def main():
         "insert_questions",
         help="Insere no banco de dados a partir de um JSON processado (ex: output/exam_43_processed.json)."
     )
-    parser_insert.add_argument("json_path", type=str, help="Caminho para o arquivo JSON processado.")
+    parser_insert.add_argument("json_path", type=str, help="Caminho para o arquivo JSON processado (sem embeddings).")
+    parser_insert.add_argument(
+        "--raw-json",
+        action="store_true",
+        help="Usa modo dinâmico (ignora Subjects e insere mesmo sem embeddings)."
+    )
+    parser_insert.add_argument(
+        "--single-file",
+        action="store_true",
+        help="Trata apenas o arquivo JSON indicado (não varre o diretório)."
+    )
+    parser_insert.add_argument(
+        "--ignore-clusters",
+        action="store_true",
+        help="Ignora campos de cluster (ClusterId/ClusterTags) mesmo que existam no JSON/tabela."
+    )
     def _run_insert(args):
         from insert_questions.handler import handle_insert_questions as _h
         _h(args)
