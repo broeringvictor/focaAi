@@ -1,21 +1,20 @@
 @AlphaApi_HostAddress = http://localhost:5227
 
-
-
-POST {{AlphaApi_HostAddress}}/api/v1/identity/users
+# @name auth
+POST {{AlphaApi_HostAddress}}/api/v1/identity/authenticate
 Content-Type: application/json
 
-{  
-    "fullName": "Victor Broering",
-    "email": "victor@victorbroering.adv.br",
-    "password": "I8sgbf8f"
+{
+    "email": "victorbroerings@gmail.com",
+    "password": "**xkuyYWN5Sk"
 }
 
-
 ###
-###
+# Ver o token retornado:
+@token = {{auth.response.body.$.data.token}}
 
-GET {{AlphaApi_HostAddress}}/todos/1
+GET {{AlphaApi_HostAddress}}/api/v1/identity/check-auth
+Authorization: Bearer {{token}}
 Accept: application/json
 
-###
+

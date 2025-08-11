@@ -37,6 +37,9 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 // Extension method to add OpenAPI services. Look for the OpenApiExtensions class in the Extensions folder.
 app.AppOpenApiConfig();
 app.UseHttpsRedirection();

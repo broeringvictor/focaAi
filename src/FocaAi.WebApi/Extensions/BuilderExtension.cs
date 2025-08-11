@@ -58,6 +58,11 @@ public static class BuilderExtension
 
     private static void AddJwtAuthentication(this WebApplicationBuilder builder)
     {
+        // Validate JWT secret early to avoid silent 401 due to empty key
+        if (string.IsNullOrWhiteSpace(StringConfiguration.Secrets.JwtPrivateKey) || StringConfiguration.Secrets.JwtPrivateKey.Length < 32)
+        {
+            throw new InvalidOperationException("JwtPrivateKey missing or too short (min 32 chars) in configuration Secrets:JwtPrivateKey.");
+        }
         builder.Services
             .AddAuthentication(x =>
             {
@@ -71,7 +76,44 @@ public static class BuilderExtension
                 {
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(StringConfiguration.Secrets.JwtPrivateKey)),
                     ValidateIssuer = false,
-                    ValidateAudience = false
+                    ValidateAudience = false,
+                    ValidateIssuerSigningKey = true,
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.FromSeconds(10) // reduzir efeito de diferença de relógio
+                };
+                // Allow both standard Authorization header (default behavior) and optional fallback cookie "Key"
+                x.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        // If default logic already set a token (Authorization: Bearer ...) keep it
+                        if (!string.IsNullOrWhiteSpace(context.Token))
+                            return Task.CompletedTask;
+
+                        var cookieToken = context.Request.Cookies["Key"];
+                        if (!string.IsNullOrWhiteSpace(cookieToken))
+                        {
+                            context.Token = cookieToken;
+                        }
+                        return Task.CompletedTask;
+                    },
+                    OnAuthenticationFailed = context =>
+                    {
+                        var logger = context.HttpContext.RequestServices
+                            .GetService<ILoggerFactory>()?
+                            .CreateLogger("JWTAuth");
+                        logger?.LogWarning(context.Exception, "JWT authentication failed: {Message}", context.Exception.Message);
+                        return Task.CompletedTask;
+                    },
+                    OnChallenge = context =>
+                    {
+                        // Evita esconder erros de validação; log básico
+                        var logger = context.HttpContext.RequestServices
+                            .GetService<ILoggerFactory>()?
+                            .CreateLogger("JWTAuth");
+                        logger?.LogInformation("JWT challenge invoked. Error={Error} Desc={ErrorDescription}", context.Error, context.ErrorDescription);
+                        return Task.CompletedTask;
+                    }
                 };
             });
         builder.Services.AddAuthorization();
