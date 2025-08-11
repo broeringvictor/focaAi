@@ -29,6 +29,17 @@ public class FlashCard : Entity
     /// Obtém o enunciado ou a pergunta do FlashCard, geralmente em formato Markdown.
     /// </summary>
     public string Statement { get; private set; }
+
+    /// <summary>
+    /// Título curto descritivo do FlashCard.
+    /// </summary>
+    public string? Title { get; private set; }
+
+    /// <summary>
+    /// Área do Direito (Subjects) opcional vinculada a este FlashCard.
+    /// </summary>
+    public Subjects? Subjects { get; private set; }
+    public Guid? SubjectsId { get; private set; }
     
     public Question? Question { get; private set; } 
     public Guid? QuestionId { get; private set; } 
@@ -51,11 +62,13 @@ public class FlashCard : Entity
     /// </summary>
     /// <param name="user">O usuário proprietário do FlashCard.</param>
     /// <param name="statement">O enunciado/pergunta do FlashCard.</param>
-    public FlashCard(User user, string statement)
+    public FlashCard(User user, string statement, string? title = null, Guid? subjectsId = null)
     {
         User = user;
         UserId = user.Id;
         Statement = statement;
+        Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
+        SubjectsId = subjectsId;
         _images = new List<Image>();
     }
 
@@ -90,5 +103,22 @@ public class FlashCard : Entity
         {
             _images.Remove(imageToRemove);
         }
+    }
+
+    /// <summary>
+    /// Atualiza o enunciado/pergunta (markdown) do FlashCard.
+    /// </summary>
+    /// <param name="statement">Novo conteúdo em markdown.</param>
+    public void UpdateStatement(string statement)
+    {
+        if (string.IsNullOrWhiteSpace(statement))
+            throw new ArgumentException("O statement é obrigatório", nameof(statement));
+        Statement = statement.Trim();
+    }
+
+    public void UpdateMeta(string? title, Guid? subjectsId)
+    {
+        Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
+        SubjectsId = subjectsId;
     }
 }

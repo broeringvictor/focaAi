@@ -8,30 +8,44 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
 {
     public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
     {
+        var dto = request.Dto;
         // 1. Validações básicas
-        if (request.QuestionId == Guid.Empty)
-            return new Response("Id da questão inválido", 400);
-        if (request.TopK <= 0)
+        if (dto.TopK <= 0)
             return new Response("TopK deve ser maior que zero", 400);
+        if (dto.QuestionId is null && string.IsNullOrWhiteSpace(dto.Query))
+            return new Response("Informe QuestionId ou Query", 400);
 
-        // 2. Recupera questão base
-        Entities.Question? baseQuestion;
-        try
+        // 2. Recupera questão base se fornecida
+        Entities.Question? baseQuestion = null;
+        if (dto.QuestionId is not null)
         {
-            baseQuestion = await repository.GetQuestionByIdAsync(request.QuestionId, cancellationToken);
-            if (baseQuestion is null || baseQuestion.VectorEmbedding == null)
-                return new Response("Questão base não encontrada ou sem embedding", 404);
-        }
-        catch
-        {
-            return new Response("Erro ao recuperar questão base", 500);
+            try
+            {
+                baseQuestion = await repository.GetQuestionByIdAsync(dto.QuestionId.Value, cancellationToken);
+                if (baseQuestion is null || baseQuestion.VectorEmbedding == null)
+                    return new Response("Questão base não encontrada ou sem embedding", 404);
+            }
+            catch
+            {
+                return new Response("Erro ao recuperar questão base", 500);
+            }
         }
 
         // 3. Recupera demais questões com embeddings
         List<Entities.Question> allWithEmbeddings;
+        string[]? filterTerms = null;
+        if (!string.IsNullOrWhiteSpace(dto.Query))
+        {
+            filterTerms = dto.Query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(t => t.ToLowerInvariant()).Distinct().ToArray();
+        }
         try
         {
-            allWithEmbeddings = await repository.GetQuestionsWithEmbeddingsAsync(cancellationToken);
+            allWithEmbeddings = await repository.GetQuestionsWithEmbeddingsAsync(
+                dto.SubjectsId,
+                filterTerms,
+                dto.MatchAllTerms,
+                cancellationToken);
             if (allWithEmbeddings.Count == 0)
                 return new Response("Nenhuma questão com embedding disponível", 404);
         }
@@ -40,36 +54,73 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
             return new Response("Erro ao recuperar questões", 500);
         }
 
-        // Remove a questão base da lista (não deve ser retornada como similar a si mesma)
-        var candidates = allWithEmbeddings.Where(q => q.Id != request.QuestionId && q.VectorEmbedding != null).ToList();
+        // 3.a Aplica filtro de área se SubjectsId informado
+        IEnumerable<Entities.Question> filtered = allWithEmbeddings;
+        if (dto.SubjectsId is not null)
+            filtered = filtered.Where(q => q.SubjectsId == dto.SubjectsId);
+
+        // 3.b Remove base se houver
+        if (dto.QuestionId is not null)
+            filtered = filtered.Where(q => q.Id != dto.QuestionId);
+
+        // 3.c Filtro lexical opcional baseado em Query (pré-vetorial) para reduzir candidato
+        string? query = dto.Query?.Trim();
+        string[] terms = Array.Empty<string>();
+        if (!string.IsNullOrWhiteSpace(query))
+        {
+            terms = query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                         .Select(t => t.ToLowerInvariant())
+                         .Distinct()
+                         .ToArray();
+            if (terms.Length > 0)
+            {
+                filtered = filtered.Where(q => TextMatches(q.Statement, terms, dto.MatchAllTerms));
+            }
+        }
+
+        var candidates = filtered.Where(q => q.VectorEmbedding != null).ToList();
         if (candidates.Count == 0)
             return new Response("Sem candidatos para comparação", 200);
 
-        float[] baseVector;
-        try
+        float[]? baseNormVector = null; // vetor normalizado
+        int dimension;
+        if (baseQuestion is not null)
         {
-            baseVector = BytesToFloatArray(baseQuestion.VectorEmbedding!);
+            float[] baseVector;
+            try
+            {
+                baseVector = BytesToFloatArray(baseQuestion.VectorEmbedding!);
+            }
+            catch { return new Response("Falha ao decodificar embedding da questão base", 500); }
+            dimension = baseVector.Length;
+            if (dimension == 0) return new Response("Embedding da questão base vazio", 500);
+            double baseNorm = L2(baseVector);
+            if (baseNorm == 0) return new Response("Vetor de consulta inválido (norma zero)", 400);
+            baseNormVector = new float[dimension];
+            for (int i = 0; i < dimension; i++)
+                baseNormVector[i] = (float)(baseVector[i] / baseNorm);
         }
-        catch
+        else
         {
-            return new Response("Falha ao decodificar embedding da questão base", 500);
+            // Query textual sem QuestionId: heurística para gerar pseudo-vetor
+            // Estratégia simples: média dos embeddings dos primeiros N candidatos lexicais (limit 20)
+            var seedEmbeddings = candidates.Take(20).Select(q => BytesToFloatArray(q.VectorEmbedding!)).ToList();
+            if (seedEmbeddings.Count == 0) return new Response("Não há embeddings para compor vetor da query", 404);
+            dimension = seedEmbeddings[0].Length;
+            if (seedEmbeddings.Any(v => v.Length != dimension)) return new Response("Dimensões inconsistentes de embeddings", 500);
+            var accum = new double[dimension];
+            foreach (var v in seedEmbeddings)
+                for (int i = 0; i < dimension; i++) accum[i] += v[i];
+            baseNormVector = new float[dimension];
+            for (int i = 0; i < dimension; i++) baseNormVector[i] = (float)(accum[i] / seedEmbeddings.Count);
+            // Normaliza
+            double norm = L2(baseNormVector);
+            if (norm == 0) return new Response("Pseudo-vetor degenerado", 500);
+            for (int i = 0; i < dimension; i++) baseNormVector[i] = (float)(baseNormVector[i] / norm);
         }
 
-        // 4. Verifica e prepara vetores (normalização on-the-fly). Evita construir matriz densa.
-        int dimension = baseVector.Length;
-        if (dimension == 0)
-            return new Response("Embedding da questão base vazio", 500);
-
-        double baseNorm = L2(baseVector);
-        if (baseNorm == 0)
-            return new Response("Vetor de consulta inválido (norma zero)", 400);
-        // Normaliza in-place (cópia para não alterar origem se for reutilizada em outro local)
-        var baseNormVector = new float[dimension];
-        for (int i = 0; i < dimension; i++)
-            baseNormVector[i] = (float)(baseVector[i] / baseNorm);
-
-        int k = request.TopK;
-        if (k > candidates.Count) k = candidates.Count; // limita
+    int k = dto.TopK;
+    if (k > candidates.Count) k = candidates.Count; // limita
 
         // Estrutura TopK (min-heap) manual para evitar ordenar toda a lista
         var heapScores = new List<(float Score, int Index)>(k + 1);
@@ -94,7 +145,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
             // Dot com vetor base normalizado (normaliza componente a componente no ato para evitar alocação extra)
             double dot = 0d;
             for (int c = 0; c < dimension; c++)
-                dot += (vec[c] / norm) * baseNormVector[c];
+                dot += (vec[c] / norm) * baseNormVector![c];
 
             float score = (float)dot; // já é cos se ambos normalizados
             if (float.IsNaN(score) || float.IsInfinity(score)) score = 0f;
@@ -227,4 +278,14 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         }
     }
     #endregion
+
+    private static bool TextMatches(string statement, string[] terms, bool matchAll)
+    {
+        if (terms.Length == 0) return true;
+        if (string.IsNullOrWhiteSpace(statement)) return false;
+        var text = statement.ToLowerInvariant();
+        if (matchAll)
+            return terms.All(t => text.Contains(t));
+        return terms.Any(t => text.Contains(t));
+    }
 }
