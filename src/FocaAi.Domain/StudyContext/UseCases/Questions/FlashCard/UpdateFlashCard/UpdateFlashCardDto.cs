@@ -14,5 +14,5 @@ public class UpdateFlashCardDto
     [StringLength(120)]
     public string? Title { get; set; }
 
-    public Guid? SubjectsId { get; set; }
+    public int? SubjectsId { get; set; }
 }

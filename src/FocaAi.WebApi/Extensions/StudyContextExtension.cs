@@ -9,6 +9,8 @@ using FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using CreateFlashCard = FocaAi.Domain.StudyContext.UseCases.Questions.FlashCard.CreateFlashCard;
+using DeleteFlashCard = FocaAi.Domain.StudyContext.UseCases.Questions.FlashCard.DeleteFlashCard;
 
 namespace FocaAi.WebApi.Extensions;
 
@@ -76,6 +78,27 @@ public static class StudyContextEndpoints
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization();
 
+        // Criação de FlashCard
+        api.MapPost("/flashcards", CreateFlashcardEndpoint)
+            .WithName("CreateFlashcard")
+            .WithSummary("Cria um novo FlashCard em markdown")
+            .WithDescription("Cria e retorna os dados básicos do FlashCard")
+            .Produces<CreateFlashCard.Response>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status500InternalServerError)
+            .RequireAuthorization();
+
+        // Deleção de FlashCard
+        api.MapDelete("/flashcards/{id:guid}", DeleteFlashcardEndpoint)
+            .WithName("DeleteFlashcard")
+            .WithSummary("Deleta um FlashCard")
+            .WithDescription("Remove definitivamente o FlashCard do usuário")
+            .Produces<DeleteFlashCard.Response>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status500InternalServerError)
+            .RequireAuthorization();
+
         return routes;
     }
 
@@ -116,7 +139,8 @@ public static class StudyContextEndpoints
     {
         // Extrai userId do token (para futura validação de ownership, se necessário)
         var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier) ??
-                          httpContext.User.FindFirst("sub");
+                          httpContext.User.FindFirst("sub") ??
+                          httpContext.User.FindFirst("id");
         _ = userIdClaim?.Value; // reservado
 
         if (dto is null || string.IsNullOrWhiteSpace(dto.Statement))
@@ -143,6 +167,49 @@ public static class StudyContextEndpoints
         var contentHash = Convert.ToHexString(hashBytes);
         httpContext.Response.Headers.ETag = $"W/\"{contentHash}\"";
 
+        return TypedResults.Ok(result);
+    }
+
+    private static async Task<Results<Created<CreateFlashCard.Response>, ProblemHttpResult>>
+        CreateFlashcardEndpoint(
+            [FromBody] WebApi.Contracts.Study.CreateFlashcardInput input,
+            [FromServices] IMediator mediator,
+            HttpContext httpContext)
+    {
+        if (input is null)
+            return TypedResults.Problem(statusCode: 400, detail: "Payload inválido");
+
+        // Extração robusta do userId do token
+        var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)
+                          ?? httpContext.User.FindFirst("sub")
+                          ?? httpContext.User.FindFirst("id");
+        if (userIdClaim is null || !Guid.TryParse(userIdClaim.Value, out var userId) || userId == Guid.Empty)
+            return TypedResults.Problem(statusCode: 401, detail: "UserId não encontrado no token");
+
+        var dto = new CreateFlashCard.CreateFlashCardDto
+        {
+            UserId = userId,
+            Statement = input.Statement,
+            Title = input.Title,
+            SubjectsId = input.SubjectsId
+        };
+
+        var request = new CreateFlashCard.Request(dto);
+        var result = await mediator.Send(request);
+        if (!result.IsSuccess)
+            return TypedResults.Problem(statusCode: result.StatusCode, detail: result.Message);
+        return TypedResults.Created($"/api/v1/study/flashcards/{result.Data!.Id}", result);
+    }
+
+    private static async Task<Results<Ok<DeleteFlashCard.Response>, ProblemHttpResult>>
+        DeleteFlashcardEndpoint(
+            [FromRoute] Guid id,
+            [FromServices] IMediator mediator)
+    {
+        var request = new DeleteFlashCard.Request(id);
+        var result = await mediator.Send(request);
+        if (!result.IsSuccess)
+            return TypedResults.Problem(statusCode: result.StatusCode, detail: result.Message);
         return TypedResults.Ok(result);
     }
 

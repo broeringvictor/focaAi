@@ -39,7 +39,7 @@ public class FlashCard : Entity
     /// Área do Direito (Subjects) opcional vinculada a este FlashCard.
     /// </summary>
     public Subjects? Subjects { get; private set; }
-    public Guid? SubjectsId { get; private set; }
+    public int? SubjectsId { get; private set; }
     
     public Question? Question { get; private set; } 
     public Guid? QuestionId { get; private set; } 
@@ -62,13 +62,13 @@ public class FlashCard : Entity
     /// </summary>
     /// <param name="user">O usuário proprietário do FlashCard.</param>
     /// <param name="statement">O enunciado/pergunta do FlashCard.</param>
-    public FlashCard(User user, string statement, string? title = null, Guid? subjectsId = null)
+    public FlashCard(User user, string statement, string? title = null, int? subjectsId = null)
     {
         User = user;
         UserId = user.Id;
         Statement = statement;
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
-        SubjectsId = subjectsId;
+    SubjectsId = subjectsId;
         _images = new List<Image>();
     }
 
@@ -116,9 +116,9 @@ public class FlashCard : Entity
         Statement = statement.Trim();
     }
 
-    public void UpdateMeta(string? title, Guid? subjectsId)
+    public void UpdateMeta(string? title, int? subjectsId)
     {
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
-        SubjectsId = subjectsId;
+    SubjectsId = subjectsId;
     }
 }

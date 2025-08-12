@@ -77,12 +77,18 @@ public class Question : Entity
     
 
 
+    // Navegação para prova (Exam) - Exam.Id agora é int
     public Exam? Exam { get; private set; }
-    public Guid ExamId { get; private set; }
+    public int? ExamId { get; private set; }
     public Subjects? Subjects { get; private set; }
-    public Guid? SubjectsId { get; private set; }
+    public int? SubjectsId { get; private set; }
     
     public byte[]? VectorEmbedding { get; private set; }
+    
+    // Snapshot agregado das citações (FullCanonical + trecho) para renderização rápida sem join pesado.
+    public string? CitationsSnapshotJson { get; private set; }
+
+    public ICollection<QuestionCitation> QuestionCitations { get; private set; } = new List<QuestionCitation>();
     
     /// <summary>
     /// Define o embedding vetorial (float32 * 1536 -> 6144 bytes). Substitui qualquer valor anterior.
@@ -91,6 +97,11 @@ public class Question : Entity
     public void SetEmbedding(byte[]? bytes)
     {
         VectorEmbedding = bytes;
+    }
+    
+    public void SetCitationsSnapshotJson(string? json)
+    {
+        CitationsSnapshotJson = string.IsNullOrWhiteSpace(json) ? null : json.Trim();
     }
     
     public ICollection<UserQuestionProgress> UserQuestionProgresses { get; private set; } = new List<UserQuestionProgress>();

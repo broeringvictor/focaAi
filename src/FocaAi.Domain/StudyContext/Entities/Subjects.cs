@@ -3,9 +3,12 @@ using FocaAi.Domain.StudyContext.Enums;
 
 namespace FocaAi.Domain.StudyContext.Entities;
 
-public class Subjects : Entity
+public class Subjects
 {
     protected Subjects() { }
+
+
+    public int Id { get; private set; }
 
     // Construtor principal
     public Subjects(LawSubject areaDoDireito)
@@ -15,7 +18,6 @@ public class Subjects : Entity
 
     public LawSubject AreaDoDireito { get; private set; }
     
-    public ICollection<Tag> Tags { get; private set; } = new List<Tag>();
 
     // Propriedade de navegação para EF Core
     public ICollection<Question> Questions { get; private set; } = new List<Question>();

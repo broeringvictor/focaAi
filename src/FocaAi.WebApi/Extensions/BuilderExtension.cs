@@ -20,6 +20,7 @@ public static class BuilderExtension
         builder.AddJwtAuthentication();
         builder.AddMediator();
         builder.AddOpenAi();
+        // removed AddSingleton(builder.Environment) (environment already registered by framework)
     }
     private static void AddConfiguration(this WebApplicationBuilder builder)
     {

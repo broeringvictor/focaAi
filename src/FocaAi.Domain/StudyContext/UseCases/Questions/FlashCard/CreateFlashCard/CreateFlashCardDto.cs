@@ -10,12 +10,10 @@ public class CreateFlashCardDto
     /// <summary>
     /// Id do usuário proprietário do FlashCard.
     /// </summary>
-    [Required]
-    public required Guid UserId { get; set; }
 
-    /// <summary>
-    /// Conteúdo do enunciado/pergunta do FlashCard em Markdown.
-    /// </summary>
+    public Guid UserId { get; set; } = Guid.Empty;
+
+
     [Required(ErrorMessage = "O campo Statement (markdown) é obrigatório.")]
     [StringLength(10000, MinimumLength = 3, ErrorMessage = "O statement deve ter entre 3 e 10000 caracteres.")]
     public required string Statement { get; set; }
@@ -29,5 +27,5 @@ public class CreateFlashCardDto
     /// <summary>
     /// SubjectsId opcional (área do Direito) associada ao FlashCard.
     /// </summary>
-    public Guid? SubjectsId { get; set; }
+    public int? SubjectsId { get; set; }
 }

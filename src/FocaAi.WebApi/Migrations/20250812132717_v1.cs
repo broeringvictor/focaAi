@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace FocaAi.WebApi.Migrations
 {
     /// <inheritdoc />
-    public partial class v9 : Migration
+    public partial class v1 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -15,13 +15,38 @@ namespace FocaAi.WebApi.Migrations
                 name: "Exam",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "NVARCHAR(150)", nullable: false),
                     Year = table.Column<DateOnly>(type: "date", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Exam", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "LegalCitation",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Source = table.Column<string>(type: "NVARCHAR(50)", nullable: false),
+                    InstrumentNumber = table.Column<string>(type: "NVARCHAR(50)", nullable: false),
+                    Article = table.Column<string>(type: "NVARCHAR(20)", nullable: true),
+                    SubdivisionType = table.Column<string>(type: "NVARCHAR(20)", nullable: true),
+                    SubdivisionValue = table.Column<string>(type: "NVARCHAR(20)", nullable: true),
+                    FullCanonical = table.Column<string>(type: "NVARCHAR(150)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    CurrentText = table.Column<string>(type: "NVARCHAR(MAX)", nullable: true),
+                    SynonymsJson = table.Column<string>(type: "NVARCHAR(1000)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    EffectiveFrom = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    EffectiveTo = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_LegalCitation", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -34,18 +59,6 @@ namespace FocaAi.WebApi.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Role", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Subjects",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    AreaDoDireito = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Subjects", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -92,64 +105,20 @@ namespace FocaAi.WebApi.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "SubjectTag",
-                columns: table => new
-                {
-                    SubjectsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TagsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SubjectTag", x => new { x.SubjectsId, x.TagsId });
-                    table.ForeignKey(
-                        name: "FK_SubjectTag_Subjects_SubjectsId",
-                        column: x => x.SubjectsId,
-                        principalTable: "Subjects",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_SubjectTag_Tag_TagsId",
-                        column: x => x.TagsId,
-                        principalTable: "Tag",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Question",
+                name: "Subjects",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Statement = table.Column<string>(type: "NVARCHAR(MAX)", nullable: false),
-                    AlternativeA = table.Column<string>(type: "NVARCHAR(1000)", nullable: false),
-                    AlternativeB = table.Column<string>(type: "NVARCHAR(1000)", nullable: false),
-                    AlternativeC = table.Column<string>(type: "NVARCHAR(1000)", nullable: false),
-                    AlternativeD = table.Column<string>(type: "NVARCHAR(1000)", nullable: false),
-                    CorrectAnswer = table.Column<byte>(type: "tinyint", nullable: false),
-                    TopicClusterId = table.Column<int>(type: "int", nullable: true),
-                    ExamId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    SubjectsId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    VectorEmbedding = table.Column<byte[]>(type: "varbinary(6144)", nullable: true)
+                    AreaDoDireito = table.Column<int>(type: "int", nullable: false),
+                    TagId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Question", x => x.Id);
+                    table.PrimaryKey("PK_Subjects", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Question_Exam_ExamId",
-                        column: x => x.ExamId,
-                        principalTable: "Exam",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.SetNull);
-                    table.ForeignKey(
-                        name: "FK_Question_Subjects_SubjectsId",
-                        column: x => x.SubjectsId,
-                        principalTable: "Subjects",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.SetNull);
-                    table.ForeignKey(
-                        name: "FK_Question_TopicCluster_TopicClusterId",
-                        column: x => x.TopicClusterId,
-                        principalTable: "TopicCluster",
+                        name: "FK_Subjects_Tag_TagId",
+                        column: x => x.TagId,
+                        principalTable: "Tag",
                         principalColumn: "Id");
                 });
 
@@ -178,12 +147,53 @@ namespace FocaAi.WebApi.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Question",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Statement = table.Column<string>(type: "NVARCHAR(MAX)", nullable: false),
+                    AlternativeA = table.Column<string>(type: "NVARCHAR(1000)", nullable: false),
+                    AlternativeB = table.Column<string>(type: "NVARCHAR(1000)", nullable: false),
+                    AlternativeC = table.Column<string>(type: "NVARCHAR(1000)", nullable: false),
+                    AlternativeD = table.Column<string>(type: "NVARCHAR(1000)", nullable: false),
+                    CorrectAnswer = table.Column<byte>(type: "tinyint", nullable: false),
+                    TopicClusterId = table.Column<int>(type: "int", nullable: true),
+                    ExamId = table.Column<int>(type: "int", nullable: true),
+                    SubjectsId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    VectorEmbedding = table.Column<byte[]>(type: "varbinary(6144)", nullable: true),
+                    CitationsSnapshotJson = table.Column<string>(type: "NVARCHAR(2000)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Question", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Question_Exam_ExamId",
+                        column: x => x.ExamId,
+                        principalTable: "Exam",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                    table.ForeignKey(
+                        name: "FK_Question_Subjects_SubjectsId",
+                        column: x => x.SubjectsId,
+                        principalTable: "Subjects",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                    table.ForeignKey(
+                        name: "FK_Question_TopicCluster_TopicClusterId",
+                        column: x => x.TopicClusterId,
+                        principalTable: "TopicCluster",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "FlashCard",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Statement = table.Column<string>(type: "NVARCHAR(MAX)", nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SubjectsId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     QuestionId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
@@ -196,9 +206,42 @@ namespace FocaAi.WebApi.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
+                        name: "FK_FlashCard_Subjects_SubjectsId",
+                        column: x => x.SubjectsId,
+                        principalTable: "Subjects",
+                        principalColumn: "Id");
+                    table.ForeignKey(
                         name: "FK_FlashCard_User_UserId",
                         column: x => x.UserId,
                         principalTable: "User",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "QuestionCitation",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    QuestionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    LegalCitationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    MentionType = table.Column<int>(type: "int", nullable: false),
+                    Confidence = table.Column<double>(type: "float", nullable: false),
+                    SnapshotText = table.Column<string>(type: "NVARCHAR(MAX)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_QuestionCitation", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_QuestionCitation_LegalCitation_LegalCitationId",
+                        column: x => x.LegalCitationId,
+                        principalTable: "LegalCitation",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_QuestionCitation_Question_QuestionId",
+                        column: x => x.QuestionId,
+                        principalTable: "Question",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -283,6 +326,11 @@ namespace FocaAi.WebApi.Migrations
                 column: "QuestionId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_FlashCard_SubjectsId",
+                table: "FlashCard",
+                column: "SubjectsId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_FlashCard_UserId",
                 table: "FlashCard",
                 column: "UserId");
@@ -296,6 +344,12 @@ namespace FocaAi.WebApi.Migrations
                 name: "IX_FlashCardQuestion_QuestionsId",
                 table: "FlashCardQuestion",
                 column: "QuestionsId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LegalCitation_FullCanonical",
+                table: "LegalCitation",
+                column: "FullCanonical",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Question_ExamId",
@@ -313,9 +367,20 @@ namespace FocaAi.WebApi.Migrations
                 column: "TopicClusterId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_SubjectTag_TagsId",
-                table: "SubjectTag",
-                column: "TagsId");
+                name: "IX_QuestionCitation_LegalCitationId",
+                table: "QuestionCitation",
+                column: "LegalCitationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_QuestionCitation_QuestionId_LegalCitationId",
+                table: "QuestionCitation",
+                columns: new[] { "QuestionId", "LegalCitationId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Subjects_TagId",
+                table: "Subjects",
+                column: "TagId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Tag_Name",
@@ -344,7 +409,7 @@ namespace FocaAi.WebApi.Migrations
                 name: "FlashCardQuestion");
 
             migrationBuilder.DropTable(
-                name: "SubjectTag");
+                name: "QuestionCitation");
 
             migrationBuilder.DropTable(
                 name: "UserQuestionProgress");
@@ -356,7 +421,7 @@ namespace FocaAi.WebApi.Migrations
                 name: "FlashCard");
 
             migrationBuilder.DropTable(
-                name: "Tag");
+                name: "LegalCitation");
 
             migrationBuilder.DropTable(
                 name: "Role");
@@ -375,6 +440,9 @@ namespace FocaAi.WebApi.Migrations
 
             migrationBuilder.DropTable(
                 name: "TopicCluster");
+
+            migrationBuilder.DropTable(
+                name: "Tag");
         }
     }
 }

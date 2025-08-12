@@ -13,7 +13,23 @@ public class Repository(AppDbContext context) : IRepository
 
     public async Task SaveAsync(Domain.StudyContext.Entities.FlashCard card, CancellationToken cancellationToken)
     {
+        // Validação defensiva: se SubjectsId foi informado, garantir que exista
+        if (card.SubjectsId.HasValue)
+        {
+            var exists = await _context.Subjects.AnyAsync(s => s.Id == card.SubjectsId.Value, cancellationToken);
+            if (!exists)
+                throw new InvalidOperationException("SubjectsId inválido");
+        }
+
         await _context.FlashCards.AddAsync(card, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex)
+        {
+            // Encapsula para o handler transformar em mensagem de erro adequada
+            throw new Exception("Erro de persistência de FlashCard", ex);
+        }
     }
 }

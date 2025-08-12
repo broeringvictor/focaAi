@@ -1,6 +1,9 @@
 using FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch;
 using MediatR;
 using Moq;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
+using System;
 
 namespace TestxUnit;
 
@@ -66,6 +69,50 @@ public class StudyContextEndpointsTests
         Assert.IsType<Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult>(result.Result);
     }
 
+    [Fact]
+    public async Task AutosaveFlashcardEndpoint_ReturnsOk_WhenSuccess()
+    {
+        var mediator = new Mock<IMediator>();
+        var id = Guid.NewGuid();
+        var autosaveDto = CreateAutosaveDto("# title\ncontent");
+        var updateResp = new FocaAi.Domain.StudyContext.UseCases.Questions.FlashCard.UpdateFlashCard.Response("ok", 200);
+        mediator.Setup(m => m.Send(It.IsAny<FocaAi.Domain.StudyContext.UseCases.Questions.FlashCard.UpdateFlashCard.Request>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(updateResp);
+
+        var httpContext = new DefaultHttpContext();
+
+        var result = await InvokeAutosaveFlashcard(id, autosaveDto, mediator.Object, httpContext);
+        Assert.IsType<Ok<FocaAi.Domain.StudyContext.UseCases.Questions.FlashCard.UpdateFlashCard.Response>>(result.Result);
+        Assert.True(httpContext.Response.Headers.ContainsKey("ETag"));
+    }
+
+    [Fact]
+    public async Task AutosaveFlashcardEndpoint_ReturnsProblem_WhenHandlerError()
+    {
+        var mediator = new Mock<IMediator>();
+        var id = Guid.NewGuid();
+        var autosaveDto = CreateAutosaveDto("# title\ncontent");
+        var updateResp = new FocaAi.Domain.StudyContext.UseCases.Questions.FlashCard.UpdateFlashCard.Response("nao", 404);
+        mediator.Setup(m => m.Send(It.IsAny<FocaAi.Domain.StudyContext.UseCases.Questions.FlashCard.UpdateFlashCard.Request>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(updateResp);
+
+        var httpContext = new DefaultHttpContext();
+        var result = await InvokeAutosaveFlashcard(id, autosaveDto, mediator.Object, httpContext);
+        Assert.IsType<ProblemHttpResult>(result.Result);
+    }
+
+    [Fact]
+    public async Task AutosaveFlashcardEndpoint_ReturnsProblem_WhenInvalidStatement()
+    {
+        var mediator = new Mock<IMediator>();
+        var id = Guid.NewGuid();
+        var autosaveDto = CreateAutosaveDto("   ");
+        var httpContext = new DefaultHttpContext();
+
+        var result = await InvokeAutosaveFlashcard(id, autosaveDto, mediator.Object, httpContext);
+        Assert.IsType<ProblemHttpResult>(result.Result);
+    }
+
     // Helper to call the endpoint
     private static Task<Microsoft.AspNetCore.Http.HttpResults.Results<
             Microsoft.AspNetCore.Http.HttpResults.Ok<FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch.Response>,
@@ -95,5 +142,30 @@ public class StudyContextEndpointsTests
         return (Task<Microsoft.AspNetCore.Http.HttpResults.Results<
             Microsoft.AspNetCore.Http.HttpResults.Ok<FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings.Response>,
             Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult>>)result;
+    }
+
+    private static Task<Microsoft.AspNetCore.Http.HttpResults.Results<
+            Microsoft.AspNetCore.Http.HttpResults.Ok<FocaAi.Domain.StudyContext.UseCases.Questions.FlashCard.UpdateFlashCard.Response>,
+            Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult>>
+        InvokeAutosaveFlashcard(Guid id, object autosaveDto, IMediator mediator, HttpContext httpContext)
+    {
+        var mi = typeof(FocaAi.WebApi.Extensions.StudyContextEndpoints)
+            .GetMethod("AutosaveFlashcardEndpoint", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+        Assert.NotNull(mi);
+        var result = mi.Invoke(null, new object[] { id, autosaveDto, mediator, httpContext });
+        Assert.NotNull(result);
+        return (Task<Microsoft.AspNetCore.Http.HttpResults.Results<
+            Microsoft.AspNetCore.Http.HttpResults.Ok<FocaAi.Domain.StudyContext.UseCases.Questions.FlashCard.UpdateFlashCard.Response>,
+            Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult>>)result;
+    }
+
+    private static object CreateAutosaveDto(string statement)
+    {
+        var nested = typeof(FocaAi.WebApi.Extensions.StudyContextEndpoints)
+            .GetNestedType("AutosaveDto", System.Reflection.BindingFlags.NonPublic);
+        Assert.NotNull(nested);
+        var ctor = nested!.GetConstructors()[0];
+        // parameters: string Statement, string? ContentHash = null
+        return ctor.Invoke(new object?[] { statement, null });
     }
 }

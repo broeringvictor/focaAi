@@ -76,9 +76,11 @@ namespace FocaAi.WebApi.Migrations
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Exam", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -105,6 +107,12 @@ namespace FocaAi.WebApi.Migrations
                         .IsRequired()
                         .HasColumnType("NVARCHAR(MAX)");
 
+                    b.Property<int?>("SubjectsId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
@@ -112,9 +120,67 @@ namespace FocaAi.WebApi.Migrations
 
                     b.HasIndex("QuestionId");
 
+                    b.HasIndex("SubjectsId");
+
                     b.HasIndex("UserId");
 
                     b.ToTable("FlashCard", (string)null);
+                });
+
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.LegalCitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Article")
+                        .HasColumnType("NVARCHAR(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CurrentText")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.Property<DateTime?>("EffectiveFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EffectiveTo")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FullCanonical")
+                        .IsRequired()
+                        .HasColumnType("NVARCHAR(150)");
+
+                    b.Property<string>("InstrumentNumber")
+                        .IsRequired()
+                        .HasColumnType("NVARCHAR(50)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("NVARCHAR(50)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SubdivisionType")
+                        .HasColumnType("NVARCHAR(20)");
+
+                    b.Property<string>("SubdivisionValue")
+                        .HasColumnType("NVARCHAR(20)");
+
+                    b.Property<string>("SynonymsJson")
+                        .HasColumnType("NVARCHAR(1000)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FullCanonical")
+                        .IsUnique();
+
+                    b.ToTable("LegalCitation", (string)null);
                 });
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Question", b =>
@@ -139,18 +205,21 @@ namespace FocaAi.WebApi.Migrations
                         .IsRequired()
                         .HasColumnType("NVARCHAR(1000)");
 
+                    b.Property<string>("CitationsSnapshotJson")
+                        .HasColumnType("NVARCHAR(2000)");
+
                     b.Property<byte>("CorrectAnswer")
                         .HasColumnType("tinyint");
 
-                    b.Property<Guid>("ExamId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int?>("ExamId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Statement")
                         .IsRequired()
                         .HasColumnType("NVARCHAR(MAX)");
 
-                    b.Property<Guid?>("SubjectsId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int?>("SubjectsId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("TopicClusterId")
                         .HasColumnType("int");
@@ -169,16 +238,54 @@ namespace FocaAi.WebApi.Migrations
                     b.ToTable("Question", (string)null);
                 });
 
-            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Subjects", b =>
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.QuestionCitation", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<double>("Confidence")
+                        .HasColumnType("float");
+
+                    b.Property<Guid>("LegalCitationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("MentionType")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("QuestionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SnapshotText")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LegalCitationId");
+
+                    b.HasIndex("QuestionId", "LegalCitationId")
+                        .IsUnique();
+
+                    b.ToTable("QuestionCitation", (string)null);
+                });
+
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Subjects", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<int>("AreaDoDireito")
                         .HasColumnType("int");
 
+                    b.Property<Guid?>("TagId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("TagId");
 
                     b.ToTable("Subjects", (string)null);
                 });
@@ -243,21 +350,6 @@ namespace FocaAi.WebApi.Migrations
                     b.HasIndex("QuestionId");
 
                     b.ToTable("UserQuestionProgress", (string)null);
-                });
-
-            modelBuilder.Entity("SubjectsTag", b =>
-                {
-                    b.Property<Guid>("SubjectsId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("TagsId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("SubjectsId", "TagsId");
-
-                    b.HasIndex("TagsId");
-
-                    b.ToTable("SubjectTag", (string)null);
                 });
 
             modelBuilder.Entity("UserRole", b =>
@@ -376,6 +468,10 @@ namespace FocaAi.WebApi.Migrations
                         .HasForeignKey("QuestionId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Subjects", "Subjects")
+                        .WithMany()
+                        .HasForeignKey("SubjectsId");
+
                     b.HasOne("FocaAi.Domain.IdentityContext.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -415,6 +511,8 @@ namespace FocaAi.WebApi.Migrations
 
                     b.Navigation("Question");
 
+                    b.Navigation("Subjects");
+
                     b.Navigation("User");
 
                     b.Navigation("_images");
@@ -425,8 +523,7 @@ namespace FocaAi.WebApi.Migrations
                     b.HasOne("FocaAi.Domain.StudyContext.Entities.Exam", "Exam")
                         .WithMany("Questions")
                         .HasForeignKey("ExamId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("FocaAi.Domain.StudyContext.Entities.Subjects", "Subjects")
                         .WithMany("Questions")
@@ -442,6 +539,32 @@ namespace FocaAi.WebApi.Migrations
                     b.Navigation("Subjects");
 
                     b.Navigation("TopicCluster");
+                });
+
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.QuestionCitation", b =>
+                {
+                    b.HasOne("FocaAi.Domain.StudyContext.Entities.LegalCitation", "LegalCitation")
+                        .WithMany("QuestionCitations")
+                        .HasForeignKey("LegalCitationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Question", "Question")
+                        .WithMany("QuestionCitations")
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LegalCitation");
+
+                    b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Subjects", b =>
+                {
+                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Tag", null)
+                        .WithMany("Subjects")
+                        .HasForeignKey("TagId");
                 });
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.UserQuestionProgress", b =>
@@ -461,21 +584,6 @@ namespace FocaAi.WebApi.Migrations
                     b.Navigation("Question");
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("SubjectsTag", b =>
-                {
-                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Subjects", null)
-                        .WithMany()
-                        .HasForeignKey("SubjectsId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Tag", null)
-                        .WithMany()
-                        .HasForeignKey("TagsId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("UserRole", b =>
@@ -503,14 +611,26 @@ namespace FocaAi.WebApi.Migrations
                     b.Navigation("Questions");
                 });
 
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.LegalCitation", b =>
+                {
+                    b.Navigation("QuestionCitations");
+                });
+
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Question", b =>
                 {
+                    b.Navigation("QuestionCitations");
+
                     b.Navigation("UserQuestionProgresses");
                 });
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Subjects", b =>
                 {
                     b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Tag", b =>
+                {
+                    b.Navigation("Subjects");
                 });
 #pragma warning restore 612, 618
         }

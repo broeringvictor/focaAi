@@ -1,8 +1,9 @@
 using Amazon.SimpleEmail;
-using Amazon.SimpleEmail.Model;
-using FocaAi.Domain;
-using FocaAi.WebApi;
 using FocaAi.WebApi.Extensions;
+using Microsoft.EntityFrameworkCore;
+using System.Text.Json; // added for export
+using System.Text; // added for file write encoding
+using FocaAi.Domain.StudyContext.Entities; // Question entity
 
 
 var builder = WebApplication.CreateSlimBuilder(args);
@@ -16,6 +17,7 @@ builder.Services.OpenApiServices();
 builder.AddBuilderHandler();
 builder.Services.AddIdentityContext();
 builder.Services.AddStudyContext();
+builder.Services.AddInternalContext();
 // MediatR scan for handlers in Infrastructure & Domain
 builder.Services.AddMediatR(cfg =>
 {
@@ -37,6 +39,18 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Executa migrations automaticamente em Development para manter o schema atualizado
+try
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<FocaAi.Infrastructure.Data.AppDbContext>();
+    db.Database.Migrate();
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"[Startup][Migrations] Falha ao aplicar migrations: {ex.Message}");
+}
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -48,6 +62,9 @@ app.UseCors("dev");
 
 app.MapIdentityApiV1();
 app.MapStudyApiV1();
+app.MapInternalDevEndpoints();
+
+
 
 
 app.Run();

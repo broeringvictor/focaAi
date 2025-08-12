@@ -18,3 +18,135 @@ Authorization: Bearer {{token}}
 Accept: application/json
 
 
+### ---------------------------------------------------------
+### Identity - Create User
+### ---------------------------------------------------------
+# @name createUser
+POST {{AlphaApi_HostAddress}}/api/v1/identity/users
+Content-Type: application/json
+
+{
+    "fullName": "Teste da Silva",
+    "email": "novo.usuario+{{$timestamp}}@email.com",
+    "password": "Str0ngP@ss!"
+}
+
+### (Exemplo de tentativa com e-mail inválido)
+# @name createUserInvalid
+POST {{AlphaApi_HostAddress}}/api/v1/identity/users
+Content-Type: application/json
+
+{
+    "fullName": "Nome Curto",
+    "email": "email-invalido",
+    "password": "123"
+}
+
+### ---------------------------------------------------------
+### Identity - Resend Verification
+### ---------------------------------------------------------
+# @name resendVerification
+POST {{AlphaApi_HostAddress}}/api/v1/identity/users/resend-verification
+Content-Type: application/json
+
+{
+    "email": "victorbroerings@gmail.com"
+}
+
+### ---------------------------------------------------------
+### Identity - Send Reset Password Code
+### ---------------------------------------------------------
+# @name sendResetPasswordCode
+POST {{AlphaApi_HostAddress}}/api/v1/identity/users/send-reset-password-code
+Content-Type: application/json
+
+{
+    "email": "victorbroerings@gmail.com"
+}
+
+### ---------------------------------------------------------
+### Identity - Set New Password (após receber código)
+### ---------------------------------------------------------
+# @name setNewPassword
+POST {{AlphaApi_HostAddress}}/api/v1/identity/users/set-new-password
+Content-Type: application/json
+
+{
+    "email": "victorbroerings@gmail.com",
+    "verificationCode": "123456",
+    "password": "N0vaSenha!123"
+}
+
+### ---------------------------------------------------------
+### Study - Vector Search Questions
+### ---------------------------------------------------------
+# @name vectorSearch
+POST {{AlphaApi_HostAddress}}/api/v1/study/questions/vector-search
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "query": "ação alimentos pensão",
+    "topK": 5,
+    "matchAllTerms": false
+}
+
+### ---------------------------------------------------------
+### Study - Generate Embeddings (batch)
+### ---------------------------------------------------------
+# @name generateEmbeddings
+POST {{AlphaApi_HostAddress}}/api/v1/study/questions/generate-embeddings
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+10
+
+### ---------------------------------------------------------
+### Study - FlashCard Autosave Content
+### ---------------------------------------------------------
+# 1) Defina o ID do FlashCard existente (GUID)
+@flashcardId = 00000000-0000-0000-0000-000000000000
+
+### Criar FlashCard (token deriva o userId)
+# @name createFlashcard
+POST {{AlphaApi_HostAddress}}/api/v1/study/flashcards
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "statement": "# Primeiro Card\nConteúdo inicial {{$timestamp}}",
+    "title": "Card Teste",
+    "subjectsId": null
+}
+
+### Deletar FlashCard criado (substitua se necessário)
+# @name deleteFlashcard
+DELETE {{AlphaApi_HostAddress}}/api/v1/study/flashcards/{{flashcardId}}
+Authorization: Bearer {{token}}
+
+# @name autosaveFlashcard
+PUT {{AlphaApi_HostAddress}}/api/v1/study/flashcards/{{flashcardId}}/content
+Content-Type: application/json
+Authorization: Bearer {{token}}
+Idempotency-Key: autosave-{{$uuid}}
+
+"# Título Markdown\nConteúdo atualizado {{@$timestamp}}"
+
+### (Repetir para testar idempotência / atualizar conteúdo)
+# @name autosaveFlashcardAgain
+PUT {{AlphaApi_HostAddress}}/api/v1/study/flashcards/{{flashcardId}}/content
+Content-Type: application/json
+Authorization: Bearer {{token}}
+If-Match: {{autosaveFlashcard.response.headers.ETag}}
+Idempotency-Key: autosave-{{$uuid}}
+
+"# Título Markdown\nConteúdo atualizado novamente {{@$timestamp}}"
+
+### ---------------------------------------------------------
+### Notas
+### - Substitua flashcardId por um GUID real.
+### - O campo If-Match ainda não é validado no backend (planejado para controle de concorrência futuramente).
+### - Variáveis \n usam sintaxe REST Client do VSCode.
+### ---------------------------------------------------------
+
+
