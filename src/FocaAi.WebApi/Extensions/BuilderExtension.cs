@@ -141,9 +141,18 @@ public static class BuilderExtension
             var apiKey = StringConfiguration.OpenAi.ApiKey;
             if (string.IsNullOrEmpty(apiKey))
                 throw new InvalidOperationException("OpenAI API key not configured");
-            
+
             var client = new OpenAIClient(apiKey);
             return client.GetEmbeddingClient("text-embedding-3-small");
+        });
+
+        builder.Services.AddSingleton<OpenAI.Chat.ChatClient>(provider =>
+        {
+            var apiKey = StringConfiguration.OpenAi.ApiKey;
+            if (string.IsNullOrEmpty(apiKey))
+                throw new InvalidOperationException("OpenAI API key not configured");
+            var client = new OpenAIClient(apiKey);
+            return client.GetChatClient("gpt-4o-mini");
         });
     }
 }

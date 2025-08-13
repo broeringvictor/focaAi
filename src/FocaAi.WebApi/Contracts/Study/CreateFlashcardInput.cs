@@ -14,5 +14,5 @@ public class CreateFlashcardInput
     [StringLength(120)]
     public string? Title { get; set; }
 
-    public int? SubjectsId { get; set; }
+    public FocaAi.Domain.StudyContext.Enums.LawSubject? SubjectsId { get; set; }
 }

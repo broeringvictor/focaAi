@@ -19,10 +19,9 @@ public sealed class Handler : IRequestHandler<Request, Response>
         var duplicates = new List<DuplicateItem>();
         var errors = new List<ErrorItem>();
 
-        // Pré-carrega Subjects existentes para evitar FK error em batch
         var distinctSubjects = request.Items
             .Where(i => i.SubjectsId.HasValue)
-            .Select(i => Convert.ToInt32(i.SubjectsId!.Value))
+            .Select(i => i.SubjectsId!.Value)
             .Distinct()
             .ToList();
         var existingSubjects = await _repository.GetExistingSubjectsAsync(distinctSubjects, cancellationToken);
@@ -58,7 +57,7 @@ public sealed class Handler : IRequestHandler<Request, Response>
                     typeof(Question).GetProperty("ExamId")!.SetValue(question, examId.Value);
                 if (iq.SubjectsId.HasValue)
                 {
-                    var subjId = Convert.ToInt32(iq.SubjectsId.Value);
+                    var subjId = iq.SubjectsId.Value;
                     if (existingSubjects.Contains(subjId))
                         typeof(Question).GetProperty("SubjectsId")!.SetValue(question, subjId);
                     else if (request.IgnoreInvalidSubjects)

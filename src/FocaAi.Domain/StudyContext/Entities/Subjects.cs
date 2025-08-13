@@ -1,14 +1,13 @@
 using FocaAi.Domain.SharedContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace FocaAi.Domain.StudyContext.Entities;
 
 public class Subjects
 {
     protected Subjects() { }
-
-
-    public int Id { get; private set; }
+    
 
     // Construtor principal
     public Subjects(LawSubject areaDoDireito)
@@ -16,6 +15,7 @@ public class Subjects
         AreaDoDireito = areaDoDireito;
     }
 
+    [Key]
     public LawSubject AreaDoDireito { get; private set; }
     
 

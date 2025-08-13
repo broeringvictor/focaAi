@@ -1,21 +1,39 @@
 @AlphaApi_HostAddress = http://localhost:5227
 
+###
+
 # @name auth
+# 1. Realiza a autenticação para obter o token de acesso.
 POST {{AlphaApi_HostAddress}}/api/v1/identity/authenticate
 Content-Type: application/json
 
 {
-    "email": "victorbroerings@gmail.com",
-    "password": "**xkuyYWN5Sk"
+  "email": "x@gmail.com",
+  "password": "**xkuyYWN5Sk"
 }
+> {%
+    client.test("A requisição de autenticação foi bem-sucedida", function() {
+        client.assert(response.status === 200, "A resposta deve ser 200 OK");
+    });
+    // Salva o token em uma variável de ambiente para ser usado por outras requisições.
+    client.global.set("token", response.body.data.token);
+%}
 
 ###
-# Ver o token retornado:
-@token = {{auth.response.body.$.data.token}}
 
+# @name checkAuth
+# 2. Verifica se o token obtido na etapa anterior é válido.
+# A variável 'token' abaixo é preenchida automaticamente pela requisição 'auth'.
 GET {{AlphaApi_HostAddress}}/api/v1/identity/check-auth
 Authorization: Bearer {{token}}
 Accept: application/json
+
+> {%
+    client.test("A verificação de autorização foi bem-sucedida", function() {
+        client.assert(response.status === 200, "A resposta deve ser 200 OK");
+    });
+
+%}
 
 
 ### ---------------------------------------------------------

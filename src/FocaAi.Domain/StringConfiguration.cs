@@ -10,6 +10,8 @@ public static class StringConfiguration
     public static WebAppConfiguration WebApp { get; set; } = new();
     
     public static OpenAiConfiguration OpenAi { get; set; } = new();
+    
+    public static PaginedConfiguration Pagined { get; set; } = new();
 
     public class DatabaseConfiguration
     {
@@ -48,4 +50,11 @@ public static class StringConfiguration
         public string ApiKey { get; set; } = string.Empty;
 
     }
+    
+    public class PaginedConfiguration
+    {
+        public int DefaultPageSize { get; set; } = 1;
+        public int MaxPageSize { get; set; } = 50;
+    }
+
 }

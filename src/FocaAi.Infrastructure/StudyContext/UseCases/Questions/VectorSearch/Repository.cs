@@ -25,7 +25,7 @@ public class Repository : IRepository
             .FirstOrDefaultAsync(q => q.Id == id && q.VectorEmbedding != null, cancellationToken);
 
     public async Task<List<Question>> GetQuestionsWithEmbeddingsAsync(
-    int? subjectsId,
+    FocaAi.Domain.StudyContext.Enums.LawSubject? subjectsId,
         string[]? terms,
         bool matchAllTerms,
         CancellationToken cancellationToken)

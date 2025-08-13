@@ -10,12 +10,9 @@ public class SubjectsMap : IEntityTypeConfiguration<Subjects>
     {
         builder.ToTable("Subjects");
 
-        builder.HasKey(x => x.Id);
-        builder.Property(x => x.Id)
-            .UseIdentityColumn();
-
-        builder.Property(x => x.AreaDoDireito)
-            .IsRequired();
+        builder.HasKey(x => x.AreaDoDireito);
+        builder.Property(x => x.AreaDoDireito);
+     
 
         builder.HasMany(x => x.Questions)
             .WithOne(x => x.Subjects)

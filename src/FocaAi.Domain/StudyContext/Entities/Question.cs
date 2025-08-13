@@ -81,7 +81,7 @@ public class Question : Entity
     public Exam? Exam { get; private set; }
     public int? ExamId { get; private set; }
     public Subjects? Subjects { get; private set; }
-    public int? SubjectsId { get; private set; }
+    public LawSubject? SubjectsId { get; private set; }
     
     public byte[]? VectorEmbedding { get; private set; }
     

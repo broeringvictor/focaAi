@@ -50,9 +50,11 @@ public static class InternalContextExtension
             "IF NOT EXISTS (SELECT 1 FROM __EFMigrationsHistory WHERE MigrationId='20250731174441_initial') INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ('20250731174441_initial','9.0.0');",
             "IF NOT EXISTS (SELECT 1 FROM __EFMigrationsHistory WHERE MigrationId='20250810222145_v9') INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ('20250810222145_v9','9.0.0');",
             "IF COL_LENGTH('FlashCard','Title') IS NULL ALTER TABLE FlashCard ADD Title NVARCHAR(MAX) NULL;",
-            "IF COL_LENGTH('FlashCard','SubjectsId') IS NULL ALTER TABLE FlashCard ADD SubjectsId UNIQUEIDENTIFIER NULL;",
+            // SubjectsId como INT (LawSubject enum). Se existir como UNIQUEIDENTIFIER, usuário deve migrar manualmente.
+            "IF COL_LENGTH('FlashCard','SubjectsId') IS NULL ALTER TABLE FlashCard ADD SubjectsId INT NULL;",
             "IF COL_LENGTH('FlashCard','SubjectsId') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_FlashCard_SubjectsId' AND object_id = OBJECT_ID('FlashCard')) CREATE INDEX IX_FlashCard_SubjectsId ON FlashCard(SubjectsId);",
-            "IF COL_LENGTH('FlashCard','SubjectsId') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name='FK_FlashCard_Subjects_SubjectsId') ALTER TABLE FlashCard ADD CONSTRAINT FK_FlashCard_Subjects_SubjectsId FOREIGN KEY (SubjectsId) REFERENCES Subjects(Id);",
+            // FK aponta para Subjects.AreaDoDireito (PRIMARY KEY). Dependendo da migration pode ser Subjects.Id antigo; manter fallback.
+            "IF COL_LENGTH('FlashCard','SubjectsId') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name='FK_FlashCard_Subjects_SubjectsId') BEGIN IF COL_LENGTH('Subjects','AreaDoDireito') IS NOT NULL ALTER TABLE FlashCard ADD CONSTRAINT FK_FlashCard_Subjects_SubjectsId FOREIGN KEY (SubjectsId) REFERENCES Subjects(AreaDoDireito); ELSE ALTER TABLE FlashCard ADD CONSTRAINT FK_FlashCard_Subjects_SubjectsId FOREIGN KEY (SubjectsId) REFERENCES Subjects(Id); END;",
             "IF NOT EXISTS (SELECT 1 FROM __EFMigrationsHistory WHERE MigrationId='20250811215827_v10-flashcards-title-subjects') INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ('20250811215827_v10-flashcards-title-subjects','9.0.0');"
         };
         using var tx = await db.Database.BeginTransactionAsync();
@@ -157,10 +159,17 @@ public static class InternalContextExtension
                         if (v.ValueKind == JsonValueKind.String && int.TryParse(v.GetString(), out var ns)) return ns;
                         return null;
                     }
-                    Guid? GetGuid(string name)
+                    int? GetSubjectsEnum(string name)
                     {
                         if (!el.TryGetProperty(name, out var v) || v.ValueKind == JsonValueKind.Null) return null;
-                        if (v.ValueKind == JsonValueKind.String && Guid.TryParse(v.GetString(), out var g)) return g;
+                        // Pode vir como número ou string (nome do enum)
+                        if (v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n)) return n;
+                        if (v.ValueKind == JsonValueKind.String)
+                        {
+                            var s = v.GetString();
+                            if (int.TryParse(s, out var ni)) return ni;
+                            if (!string.IsNullOrWhiteSpace(s) && Enum.TryParse<FocaAi.Domain.StudyContext.Enums.LawSubject>(s, true, out var enumVal)) return (int)enumVal;
+                        }
                         return null;
                     }
                     items.Add(new FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions.ImportQuestionsItemDto
@@ -172,7 +181,7 @@ public static class InternalContextExtension
                         AlternativeD = GetStr("AlternativeD"),
                         CorrectAnswer = GetStr("CorrectAnswer"),
                         ExamId = GetInt("ExamId"),
-                        SubjectsId = GetGuid("SubjectsId"),
+                        SubjectsId = GetSubjectsEnum("SubjectsId") is int sid ? (FocaAi.Domain.StudyContext.Enums.LawSubject?)sid : null,
                         TopicClusterId = GetInt("TopicClusterId"),
                         ExamName = string.IsNullOrWhiteSpace(GetStr("ExamName")) ? null : GetStr("ExamName")
                     });

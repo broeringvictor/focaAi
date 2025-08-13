@@ -271,19 +271,13 @@ namespace FocaAi.WebApi.Migrations
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Subjects", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
                     b.Property<int>("AreaDoDireito")
                         .HasColumnType("int");
 
                     b.Property<Guid?>("TagId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("Id");
+                    b.HasKey("AreaDoDireito");
 
                     b.HasIndex("TagId");
 

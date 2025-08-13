@@ -9,7 +9,7 @@ public interface IRepository
     /// Retorna questões com embedding, com filtros opcionais por área e termos.
     /// </summary>
     Task<List<Question>> GetQuestionsWithEmbeddingsAsync(
-        int? subjectsId,
+        FocaAi.Domain.StudyContext.Enums.LawSubject? subjectsId,
         string[]? terms,
         bool matchAllTerms,
         CancellationToken cancellationToken);

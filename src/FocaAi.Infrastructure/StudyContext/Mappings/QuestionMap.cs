@@ -43,6 +43,11 @@ public class QuestionMap : IEntityTypeConfiguration<Question>
         builder.Property(x => x.CitationsSnapshotJson)
             .HasColumnType("NVARCHAR(2000)")
             .IsRequired(false);
+
+        builder.HasOne(x => x.Subjects)
+            .WithMany(x => x.Questions)
+            .HasForeignKey(x => x.SubjectsId)
+            .IsRequired(false);
         
         builder
             .HasMany(question => question.FlashCards) // Uma Questão tem muitos FlashCards

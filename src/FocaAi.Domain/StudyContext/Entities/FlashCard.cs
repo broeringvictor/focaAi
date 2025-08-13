@@ -1,18 +1,24 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.SharedContext.Entities;
+using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.ValueObjects;
 
 namespace FocaAi.Domain.StudyContext.Entities;
 
 /// <summary>
 /// Representa um FlashCard de estudo, contendo uma pergunta, respostas e metadados associados.
-/// É a Raiz de Agregação.
 /// </summary>
 public class FlashCard : Entity
 {
     // A lista nunca deve ser nula, apenas vazia. 
     private readonly List<Image> _images;
 
+    /// <summary>
+    /// Relacionamento Many-to-Many: Um FlashCard pode estar associado a várias questões.
+    /// </summary>
+    public ICollection<Question> Questions { get; private set; } = new List<Question>();
+    
+    
     /// <summary>
     /// Obtém uma lista somente leitura contendo as imagens associadas ao FlashCard.
     /// A exposição como IReadOnlyList é uma excelente prática de encapsulamento.
@@ -25,9 +31,6 @@ public class FlashCard : Entity
     public User User { get; private set; }
     public Guid UserId { get; private set; }
 
-    /// <summary>
-    /// Obtém o enunciado ou a pergunta do FlashCard, geralmente em formato Markdown.
-    /// </summary>
     public string Statement { get; private set; }
 
     /// <summary>
@@ -39,13 +42,8 @@ public class FlashCard : Entity
     /// Área do Direito (Subjects) opcional vinculada a este FlashCard.
     /// </summary>
     public Subjects? Subjects { get; private set; }
-    public int? SubjectsId { get; private set; }
+    public LawSubject? SubjectsId { get; private set; }
     
-    public Question? Question { get; private set; } 
-    public Guid? QuestionId { get; private set; } 
-    
-    public ICollection<Question> Questions { get; private set; } = new List<Question>();
-
     /// <summary>
     /// Construtor protegido para uso do Entity Framework.
     /// </summary>
@@ -62,13 +60,13 @@ public class FlashCard : Entity
     /// </summary>
     /// <param name="user">O usuário proprietário do FlashCard.</param>
     /// <param name="statement">O enunciado/pergunta do FlashCard.</param>
-    public FlashCard(User user, string statement, string? title = null, int? subjectsId = null)
+    public FlashCard(User user, string statement, string? title = null, FocaAi.Domain.StudyContext.Enums.LawSubject? subjectsId = null)
     {
         User = user;
         UserId = user.Id;
         Statement = statement;
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
-    SubjectsId = subjectsId;
+        SubjectsId = subjectsId;
         _images = new List<Image>();
     }
 
@@ -116,9 +114,14 @@ public class FlashCard : Entity
         Statement = statement.Trim();
     }
 
-    public void UpdateMeta(string? title, int? subjectsId)
+    public void UpdateMeta(string? title, FocaAi.Domain.StudyContext.Enums.LawSubject? subjectsId)
     {
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
-    SubjectsId = subjectsId;
+        SubjectsId = subjectsId;
+    }
+    
+    public void AddQuestion(Question question)
+    {
+        Questions.Add(question);
     }
 }

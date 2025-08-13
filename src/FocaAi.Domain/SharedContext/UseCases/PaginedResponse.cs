@@ -1,20 +1,20 @@
-
-
+using FocaAi.Domain;
+        
 namespace FocaAi.Domain.SharedContext.UseCases;
 
-public class PaginedResponse : Response
+public class PagedResponse<TData>(
+    TData? data,
+    int totalCount,
+    int currentPage,
+    int pageSize,
+    string message = "",
+    int statusCode = 200)
+    : Response(message ?? string.Empty, statusCode)
 {
-    public int TotalCount { get; protected set; }
-    public int PageSize { get; protected set; } = 20; // Default page size
-    public int PageNumber { get; protected set; }
+    public TData? Data { get; set; } = data;
 
-    public PaginedResponse(string message, int statusCode, int totalCount, int pageSize, int pageNumber)
-        : base(message, statusCode)
-    {
-        TotalCount = totalCount;
-        PageSize = pageSize;
-        PageNumber = pageNumber;
-    }
-
-    protected PaginedResponse() { }
+    public int CurrentPage { get; set; } = currentPage;
+    public int TotalPages => (int)Math.Ceiling(TotalCount / (double)PageSize);
+    public int PageSize { get; set; } = pageSize > 0 ? pageSize : StringConfiguration.Pagined.DefaultPageSize;
+    public int TotalCount { get; set; } = totalCount;
 }

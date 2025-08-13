@@ -11,7 +11,7 @@ public class Tag : Entity
         Name = name;
     }
 
-    public string Name { get; private set; }
+    public required string Name { get; set; }
 
     // Propriedade de navegação para EF Core
     public ICollection<Subjects> Subjects { get; private set; } = new List<Subjects>();

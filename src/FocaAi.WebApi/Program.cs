@@ -51,6 +51,20 @@ catch (Exception ex)
     Console.WriteLine($"[Startup][Migrations] Falha ao aplicar migrations: {ex.Message}");
 }
 
+// Correlation Id Middleware
+app.Use(async (ctx, next) =>
+{
+    const string header = "X-Correlation-Id";
+    if (!ctx.Request.Headers.TryGetValue(header, out var cid) || string.IsNullOrWhiteSpace(cid))
+    {
+        cid = Guid.NewGuid().ToString("n");
+        ctx.Response.Headers[header] = cid;
+    }
+    using var scope = ctx.RequestServices.GetRequiredService<ILoggerFactory>()
+        .CreateLogger("Request").BeginScope(new Dictionary<string, object>{{"CorrelationId", cid.ToString()}});
+    await next();
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 

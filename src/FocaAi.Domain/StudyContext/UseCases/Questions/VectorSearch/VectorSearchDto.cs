@@ -27,7 +27,7 @@ public class VectorSearchDto
     /// <summary>
     /// Filtro por área/SubjectsId (opcional).
     /// </summary>
-    public int? SubjectsId { get; set; }
+    public FocaAi.Domain.StudyContext.Enums.LawSubject? SubjectsId { get; set; }
 
     /// <summary>
     /// Se verdadeiro exige que todos os termos apareçam no enunciado para ser candidato textual.

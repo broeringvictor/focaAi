@@ -1,3 +1,4 @@
+using FocaAi.Domain.StudyContext.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions;
@@ -17,7 +18,7 @@ public sealed class ImportQuestionsItemDto
     [Required]
     public string CorrectAnswer { get; set; } = string.Empty; // A|B|C|D
     public int? ExamId { get; set; }
-    public Guid? SubjectsId { get; set; }
+    public LawSubject? SubjectsId { get; set; }
     public int? TopicClusterId { get; set; }
     public string? ExamName { get; set; }
 }

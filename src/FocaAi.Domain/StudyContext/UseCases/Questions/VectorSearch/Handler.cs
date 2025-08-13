@@ -1,6 +1,7 @@
 using FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch.Contracts;
 using MediatR;
 using System.Buffers;
+using FocaAi.Domain.StudyContext.Enums;
 
 namespace FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch;
 
@@ -57,7 +58,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         // 3.a Aplica filtro de área se SubjectsId informado
         IEnumerable<Entities.Question> filtered = allWithEmbeddings;
         if (dto.SubjectsId is not null)
-            filtered = filtered.Where(q => q.SubjectsId == dto.SubjectsId);
+            filtered = filtered.Where(q => q.SubjectsId == (LawSubject?)dto.SubjectsId);
 
         // 3.b Remove base se houver
         if (dto.QuestionId is not null)

@@ -11,14 +11,27 @@ namespace FocaAi.WebApi.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterColumn<int>(
+            // Substitui alteração direta de GUID -> INT IDENTITY (não suportado) por drop + add
+            migrationBuilder.DropPrimaryKey(
+                name: "PK_Subjects",
+                table: "Subjects");
+
+            migrationBuilder.DropColumn(
+                name: "Id",
+                table: "Subjects");
+
+            migrationBuilder.AddColumn<int>(
                 name: "Id",
                 table: "Subjects",
                 type: "int",
                 nullable: false,
-                oldClrType: typeof(Guid),
-                oldType: "uniqueidentifier")
+                defaultValue: 0)
                 .Annotation("SqlServer:Identity", "1, 1");
+
+            migrationBuilder.AddPrimaryKey(
+                name: "PK_Subjects",
+                table: "Subjects",
+                column: "Id");
 
             migrationBuilder.AlterColumn<int>(
                 name: "SubjectsId",
@@ -42,14 +55,25 @@ namespace FocaAi.WebApi.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterColumn<Guid>(
+            migrationBuilder.DropPrimaryKey(
+                name: "PK_Subjects",
+                table: "Subjects");
+
+            migrationBuilder.DropColumn(
+                name: "Id",
+                table: "Subjects");
+
+            migrationBuilder.AddColumn<Guid>(
                 name: "Id",
                 table: "Subjects",
                 type: "uniqueidentifier",
                 nullable: false,
-                oldClrType: typeof(int),
-                oldType: "int")
-                .OldAnnotation("SqlServer:Identity", "1, 1");
+                defaultValueSql: "NEWID()");
+
+            migrationBuilder.AddPrimaryKey(
+                name: "PK_Subjects",
+                table: "Subjects",
+                column: "Id");
 
             migrationBuilder.AlterColumn<Guid>(
                 name: "SubjectsId",
