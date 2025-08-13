@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using System;
 using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Request;
+using System.Security.Claims;
 
 namespace TestxUnit;
 
@@ -114,6 +115,73 @@ public class StudyContextEndpointsTests
         Assert.IsType<ProblemHttpResult>(result.Result);
     }
 
+    [Fact]
+    public async Task GetAllFlashCardEndpoint_ReturnsOk_WhenSuccess()
+    {
+        var mediator = new Mock<IMediator>();
+        var userId = Guid.NewGuid();
+
+        var data = new System.Collections.Generic.List<FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard.ResponseData>
+        {
+            new(Guid.NewGuid(), "T1",
+                FocaAi.Domain.StudyContext.Enums.LawSubject.DIREITO_CIVIL,
+                new System.Collections.Generic.List<Guid> { Guid.NewGuid() },
+                "# statement", new System.Collections.Generic.List<string>())
+        };
+        var resp = new FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard.PaginedResponse(
+            data, totalCount: 1, currentPage: 1, pageSize: 10, message: "ok", statusCode: 200);
+
+        mediator
+            .Setup(m => m.Send(It.IsAny<FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard.Request>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(resp);
+
+        var httpContext = new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(
+                new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, userId.ToString()) }, "test"))
+        };
+
+        var result = await InvokeGetAllFlashCard(1, 1, 10, mediator.Object, httpContext);
+
+        Assert.IsType<Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard.PaginedResponse>>(result.Result);
+        var ok = result.Result as Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard.PaginedResponse>;
+        Assert.NotNull(ok);
+        Assert.Equal(200, ok!.Value!.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetAllFlashCardEndpoint_ReturnsProblem_WhenUnauthorized()
+    {
+        var mediator = new Mock<IMediator>();
+        var httpContext = new DefaultHttpContext(); // no claims
+
+        var result = await InvokeGetAllFlashCard(1, 1, 10, mediator.Object, httpContext);
+
+        Assert.IsType<ProblemHttpResult>(result.Result);
+    }
+
+    [Fact]
+    public async Task GetAllFlashCardEndpoint_ReturnsProblem_WhenHandlerError()
+    {
+        var mediator = new Mock<IMediator>();
+        var userId = Guid.NewGuid();
+
+        var resp = new FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard.PaginedResponse("erro", 500);
+        mediator
+            .Setup(m => m.Send(It.IsAny<FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard.Request>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(resp);
+
+        var httpContext = new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(
+                new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, userId.ToString()) }, "test"))
+        };
+
+        var result = await InvokeGetAllFlashCard(null, 1, 10, mediator.Object, httpContext);
+
+        Assert.IsType<ProblemHttpResult>(result.Result);
+    }
+
     // Helper to call the endpoint
     private static Task<Microsoft.AspNetCore.Http.HttpResults.Results<
             Microsoft.AspNetCore.Http.HttpResults.Ok<FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch.Response>,
@@ -158,6 +226,21 @@ public class StudyContextEndpointsTests
         return (Task<Microsoft.AspNetCore.Http.HttpResults.Results<
             Microsoft.AspNetCore.Http.HttpResults.Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Response>,
             Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult>>)result;
+    }
+
+    private static Task<Microsoft.AspNetCore.Http.HttpResults.Results<
+            Microsoft.AspNetCore.Http.HttpResults.Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard.PaginedResponse>,
+            Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult>>
+        InvokeGetAllFlashCard(int? lawSubject, int? page, int? pageSize, IMediator mediator, HttpContext httpContext)
+    {
+        var mi = typeof(FocaAi.WebApi.Extensions.StudyContextEndpoints)
+            .GetMethod("GetAllFlashCardEndpoint", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+        Assert.NotNull(mi);
+        var result = mi!.Invoke(null, new object?[] { lawSubject, page, pageSize, mediator, httpContext });
+        Assert.NotNull(result);
+        return (Task<Microsoft.AspNetCore.Http.HttpResults.Results<
+            Microsoft.AspNetCore.Http.HttpResults.Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard.PaginedResponse>,
+            Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult>>)result!;
     }
 
     private static object CreateAutosaveDto(string statement)
