@@ -15,7 +15,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         IdentityContext.Entities.User? user;
         try
         {
-            user = await repository.GetUserByIdAsync(request.Id, cancellationToken);
+            user = await repository.GetUserByIdAsync(request.UserId, cancellationToken);
             if (user is null)
                 return new Response("Usuário não encontrado", 404);
         }

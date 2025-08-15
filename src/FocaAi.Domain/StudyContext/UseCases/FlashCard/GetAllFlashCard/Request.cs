@@ -4,4 +4,4 @@ using MediatR;
 
 namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard;
 
-public record Request(Enums.LawSubject? SubjectsId, Guid UserId, PaginedRequest PaginedRequest) : IRequest<PaginedResponse>;
+public record Request(Enums.LawSubject? SubjectsId, long userId, PaginedRequest PaginedRequest) : IRequest<PaginedResponse>;

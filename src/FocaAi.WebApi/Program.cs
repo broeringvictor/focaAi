@@ -2,8 +2,12 @@ using Amazon.SimpleEmail;
 using FocaAi.WebApi.Extensions;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json; // added for export
-using System.Text; // added for file write encoding
-using FocaAi.Domain.StudyContext.Entities; // Question entity
+using System.Text;
+using FocaAi.Domain.IdentityContext.Entities; // added for file write encoding
+using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.WebApi.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services; // Question entity
 
 
 var builder = WebApplication.CreateSlimBuilder(args);
@@ -15,10 +19,14 @@ builder.Services.AddAWSService<IAmazonSimpleEmailService>();
 
 builder.Services.OpenApiServices();
 builder.AddBuilderHandler();
-builder.Services.AddIdentityContext();
+builder.Services.AddTransient<IEmailSender, SesEmailSender>();
+builder.Services.Configure<SesEmailSender>(builder.Configuration);
+builder.Services.Configure<DataProtectionTokenProviderOptions>(o =>
+    o.TokenLifespan = TimeSpan.FromHours(3));
+
 builder.Services.AddStudyContext();
 builder.Services.AddInternalContext();
-// MediatR scan for handlers in Infrastructure & Domain
+
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssembly(typeof(FocaAi.Infrastructure.Data.AppDbContext).Assembly);
@@ -40,16 +48,7 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 // Executa migrations automaticamente em Development para manter o schema atualizado
-try
-{
-    using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<FocaAi.Infrastructure.Data.AppDbContext>();
-    db.Database.Migrate();
-}
-catch (Exception ex)
-{
-    Console.WriteLine($"[Startup][Migrations] Falha ao aplicar migrations: {ex.Message}");
-}
+
 
 // Correlation Id Middleware
 app.Use(async (ctx, next) =>
@@ -74,7 +73,7 @@ app.UseHttpsRedirection();
 
 app.UseCors("dev");
 
-app.MapIdentityApiV1();
+app.MapIdentityApi<User>();
 app.MapStudyApiV1();
 app.MapInternalDevEndpoints();
 

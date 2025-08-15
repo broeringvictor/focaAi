@@ -9,7 +9,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, PaginedR
     {
         try
         {
-            var userId = request.UserId;
+            var userId = request.userId;
             
             
             return await repository.GetAllFlashCardsAsync(

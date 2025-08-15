@@ -1,20 +1,20 @@
+using System.Reflection;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.StudyContext.Entities;
-using FocaAi.Infrastructure.IdentityContext.Mappings;
 using FocaAi.Infrastructure.StudyContext.Mappings;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace FocaAi.Infrastructure.Data;
 
-public class AppDbContext : DbContext
+public class AppDbContext(DbContextOptions<AppDbContext> options)
+    : IdentityUserContext<User,
+        long,
+        IdentityUserClaim<long>,
+        IdentityUserLogin<long>,
+        IdentityUserToken<long>>(options)
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options)
-        : base(options)
-    {
-    }
-
-    public DbSet<User> Users { get; set; } = null!;
-    public DbSet<Role> Roles { get; set; } = null!;
     public DbSet<FlashCard> FlashCards { get; set; } = null!;
     public DbSet<Question> Questions { get; set; } = null!;
     public DbSet<Exam> Exams { get; set; } = null!;
@@ -26,8 +26,9 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.ApplyConfiguration(new UserMap());
-        modelBuilder.ApplyConfiguration(new RoleMap());
+        // Ensure Identity model is configured
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.ApplyConfiguration(new TagMap());
         modelBuilder.ApplyConfiguration(new FlashCardMap());
         modelBuilder.ApplyConfiguration(new QuestionMap());
@@ -35,7 +36,7 @@ public class AppDbContext : DbContext
         modelBuilder.ApplyConfiguration(new SubjectsMap());
         modelBuilder.ApplyConfiguration(new UserQuestionProgressMap());
         modelBuilder.ApplyConfiguration(new TopicClusterMap());
-    modelBuilder.ApplyConfiguration(new LegalCitationMap());
-    modelBuilder.ApplyConfiguration(new QuestionCitationMap());
+        modelBuilder.ApplyConfiguration(new LegalCitationMap());
+        modelBuilder.ApplyConfiguration(new QuestionCitationMap());
     }
 }

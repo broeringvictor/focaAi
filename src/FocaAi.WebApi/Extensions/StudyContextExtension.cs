@@ -243,14 +243,11 @@ public static class StudyContextEndpoints
             [FromServices] IMediator mediator,
             HttpContext httpContext)
     {
-        if (input is null)
-            return TypedResults.Problem(statusCode: 400, detail: "Payload inválido");
 
-        // 1. Extrai e valida o ID do usuário do token
         var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)
                           ?? httpContext.User.FindFirst("sub")
                           ?? httpContext.User.FindFirst("id");
-        if (userIdClaim is null || !Guid.TryParse(userIdClaim.Value, out var userId) || userId == Guid.Empty)
+        if (userIdClaim is null || !long.TryParse(userIdClaim.Value, out var userId))
             return TypedResults.Problem(statusCode: 401, detail: "UserId não encontrado no token");
 
         // 2. Cria o DTO APENAS com os dados do corpo da requisição
@@ -272,7 +269,7 @@ public static class StudyContextEndpoints
 
     private static async Task<Results<Ok<DeleteFlashCardDomain.Response>, ProblemHttpResult>>
         DeleteFlashcardEndpoint(
-            [FromRoute] Guid id,
+            [FromRoute] long id,
             [FromServices] IMediator mediator)
     {
         var request = new DeleteFlashCardDomain.Request(id);
@@ -293,7 +290,7 @@ public static class StudyContextEndpoints
         var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)
                           ?? httpContext.User.FindFirst("sub")
                           ?? httpContext.User.FindFirst("id");
-        if (userIdClaim is null || !Guid.TryParse(userIdClaim.Value, out var userId) || userId == Guid.Empty)
+        if (userIdClaim is null || !long.TryParse(userIdClaim.Value, out var userId))
             return TypedResults.Problem(statusCode: 401, detail: "UserId não encontrado no token");
 
         // Converte o LawSubject opcional (int) para o enum opcional do domínio

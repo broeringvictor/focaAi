@@ -29,9 +29,9 @@ public class FlashCard : Entity
     /// Obtém o usuário proprietário deste FlashCard.
     /// </summary>
     public User User { get; private set; }
-    public Guid UserId { get; private set; }
+    public long UserId { get; private set; }
 
-    public string Statement { get; private set; }
+    public string Statement { get; set; }
 
     /// <summary>
     /// Título curto descritivo do FlashCard.

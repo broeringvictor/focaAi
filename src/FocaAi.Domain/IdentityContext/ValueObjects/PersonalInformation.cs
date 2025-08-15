@@ -9,7 +9,7 @@ public class PersonalInformation : FocaAi.Domain.SharedContext.ValueObjects.Valu
     //TODO: Add a value object for address
     public string Cpf { get; private set; } = string.Empty;
     public string Occupation { get; private set; } = string.Empty;
-    public string? PhoneNumber { get; private set; }
+
     public Adress? Adress { get; private set; }
 
 }

@@ -2,6 +2,6 @@ namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Contract
 
 public interface IRepository
 {
-    Task<StudyContext.Entities.FlashCard?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+    Task<StudyContext.Entities.FlashCard?> GetByIdAsync(long userId, CancellationToken cancellationToken);
     Task DeleteAsync(StudyContext.Entities.FlashCard card, CancellationToken cancellationToken);
 }

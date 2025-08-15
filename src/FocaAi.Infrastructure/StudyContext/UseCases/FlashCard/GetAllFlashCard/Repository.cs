@@ -15,7 +15,7 @@ namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.GetAllFlashCard;
 public class Repository(AppDbContext context) : IRepository
 {
     public async Task<PaginedResponse> GetAllFlashCardsAsync(
-        Guid userId,
+        long userId,
         LawSubject? subjectsId,
         PaginedRequest paginedRequest,
         CancellationToken cancellationToken)

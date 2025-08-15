@@ -10,7 +10,7 @@ namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard.Contract
 public interface IRepository {
 
     Task<PaginedResponse> GetAllFlashCardsAsync(
-        Guid userId,
+        long userId,
         LawSubject? subjectsId, // opcional
         PaginedRequest paginedRequest,
         CancellationToken cancellationToken);

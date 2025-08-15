@@ -1,11 +1,16 @@
 using System.Text;
 using FocaAi.Domain;
+using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using OpenAI;
 using OpenAI.Embeddings;
+using Amazon;
+using Amazon.SimpleEmail;
+using Microsoft.AspNetCore.Identity;
+using FocaAi.WebApi.Services;
 
 namespace FocaAi.WebApi.Extensions;
 
@@ -20,6 +25,7 @@ public static class BuilderExtension
         builder.AddJwtAuthentication();
         builder.AddMediator();
         builder.AddOpenAi();
+        builder.AddEmailSender(); // added
         // removed AddSingleton(builder.Environment) (environment already registered by framework)
     }
     private static void AddConfiguration(this WebApplicationBuilder builder)
@@ -59,11 +65,6 @@ public static class BuilderExtension
 
     private static void AddJwtAuthentication(this WebApplicationBuilder builder)
     {
-        // Validate JWT secret early to avoid silent 401 due to empty key
-        if (string.IsNullOrWhiteSpace(StringConfiguration.Secrets.JwtPrivateKey) || StringConfiguration.Secrets.JwtPrivateKey.Length < 32)
-        {
-            throw new InvalidOperationException("JwtPrivateKey missing or too short (min 32 chars) in configuration Secrets:JwtPrivateKey.");
-        }
         builder.Services
             .AddAuthentication(x =>
             {
@@ -75,49 +76,31 @@ public static class BuilderExtension
                 x.SaveToken = true;
                 x.TokenValidationParameters = new TokenValidationParameters
                 {
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(StringConfiguration.Secrets.JwtPrivateKey)),
+                    IssuerSigningKey =
+                        new SymmetricSecurityKey(Encoding.ASCII.GetBytes(StringConfiguration.Secrets.JwtPrivateKey)),
                     ValidateIssuer = false,
-                    ValidateAudience = false,
-                    ValidateIssuerSigningKey = true,
-                    ValidateLifetime = true,
-                    ClockSkew = TimeSpan.FromSeconds(10) // reduzir efeito de diferença de relógio
-                };
-                // Allow both standard Authorization header (default behavior) and optional fallback cookie "Key"
-                x.Events = new JwtBearerEvents
-                {
-                    OnMessageReceived = context =>
-                    {
-                        // If default logic already set a token (Authorization: Bearer ...) keep it
-                        if (!string.IsNullOrWhiteSpace(context.Token))
-                            return Task.CompletedTask;
-
-                        var cookieToken = context.Request.Cookies["Key"];
-                        if (!string.IsNullOrWhiteSpace(cookieToken))
-                        {
-                            context.Token = cookieToken;
-                        }
-                        return Task.CompletedTask;
-                    },
-                    OnAuthenticationFailed = context =>
-                    {
-                        var logger = context.HttpContext.RequestServices
-                            .GetService<ILoggerFactory>()?
-                            .CreateLogger("JWTAuth");
-                        logger?.LogWarning(context.Exception, "JWT authentication failed: {Message}", context.Exception.Message);
-                        return Task.CompletedTask;
-                    },
-                    OnChallenge = context =>
-                    {
-                        // Evita esconder erros de validação; log básico
-                        var logger = context.HttpContext.RequestServices
-                            .GetService<ILoggerFactory>()?
-                            .CreateLogger("JWTAuth");
-                        logger?.LogInformation("JWT challenge invoked. Error={Error} Desc={ErrorDescription}", context.Error, context.ErrorDescription);
-                        return Task.CompletedTask;
-                    }
+                    ValidateAudience = false
                 };
             });
+
         builder.Services.AddAuthorization();
+        builder.Services
+            .AddIdentityApiEndpoints<User>() 
+            .AddEntityFrameworkStores<AppDbContext>();
+    }
+
+    private static void AddEmailSender(this WebApplicationBuilder builder)
+    {
+        // Resolve AWS region from configuration "AWS:Region", fallback to us-east-1
+        var regionName = builder.Configuration.GetSection("AWS").GetValue<string>("Region");
+        var region = string.IsNullOrWhiteSpace(regionName) ? RegionEndpoint.USEast1 : RegionEndpoint.GetBySystemName(regionName);
+
+        builder.Services.AddSingleton<IAmazonSimpleEmailService>(_ => new AmazonSimpleEmailServiceClient(region));
+
+        // Identity endpoints (generic)
+        builder.Services.AddTransient<Microsoft.AspNetCore.Identity.IEmailSender<User>, SesEmailSender>();
+        // Legacy Identity.UI (non-generic)
+        builder.Services.AddTransient<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender, SesEmailSender>();
     }
 
     private static void AddMediator(this WebApplicationBuilder builder)

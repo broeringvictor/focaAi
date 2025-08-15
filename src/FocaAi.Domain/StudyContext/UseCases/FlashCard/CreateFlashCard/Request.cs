@@ -3,4 +3,4 @@ using MediatR;
 
 namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard;
 
-public record Request(Guid Id, CreateFlashCardDto Data) : IRequest<Response>;
+public record Request(long UserId, CreateFlashCardDto Data) : IRequest<Response>;

@@ -30,7 +30,7 @@ public class UserQuestionProgress : Entity
     }
 
     // --- Chaves Estrangeiras e Navegação ---
-    public Guid UserId { get; private set; } // CHAVE ADICIONADA
+    public long UserId { get; private set; } // CHAVE ADICIONADA
     public User User { get; private set; }
     
     public Guid QuestionId { get; private set; } // CHAVE ADICIONADA
