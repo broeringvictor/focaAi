@@ -6,6 +6,11 @@ using System.Security.Cryptography;
 using System.Text;
 using FocaAi.Domain.SharedContext.ValueObjects;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Identity;
+using Google.Apis.Auth;
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.IdentityModel.Tokens;
+using System.Linq; // added
 
 // --- Casos de Uso: Questions ---
 using VectorSearchDomain = FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch;
@@ -153,6 +158,8 @@ public static class StudyContextEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization();
+
+    // Google Sign-In moved to Identity endpoints
 
         return routes;
     }
@@ -310,5 +317,7 @@ public static class StudyContextEndpoints
 
         return TypedResults.Ok(response);
     }
+
+    // Google Sign-In logic moved to Identity endpoints
 
 }

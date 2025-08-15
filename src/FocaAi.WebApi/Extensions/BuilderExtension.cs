@@ -2,13 +2,9 @@ using System.Text;
 using FocaAi.Domain;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Infrastructure.Data;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using OpenAI;
 using OpenAI.Embeddings;
-using Amazon;
-using Amazon.SimpleEmail;
 using Microsoft.AspNetCore.Identity;
 using FocaAi.WebApi.Services;
 
@@ -22,10 +18,9 @@ public static class BuilderExtension
         // Data Annotations
         builder.Services.AddValidation();
         builder.AddDatabase();
-        builder.AddJwtAuthentication();
         builder.AddMediator();
         builder.AddOpenAi();
-        builder.AddEmailSender(); // added
+    builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
         // removed AddSingleton(builder.Environment) (environment already registered by framework)
     }
     private static void AddConfiguration(this WebApplicationBuilder builder)
@@ -57,50 +52,23 @@ public static class BuilderExtension
 
     private static void AddDatabase(this WebApplicationBuilder builder)
     {
-        builder.Services.AddDbContext<AppDbContext>(x =>
-            x.UseSqlServer(
+        builder.Services.AddDbContext<AppDbContext>(options =>
+        {
+            options.UseSqlServer(
                 StringConfiguration.Database.ConnectionString,
-                b => b.MigrationsAssembly("FocaAi.WebApi")));
-    }
-
-    private static void AddJwtAuthentication(this WebApplicationBuilder builder)
-    {
-        builder.Services
-            .AddAuthentication(x =>
-            {
-                x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            }).AddJwtBearer(x =>
-            {
-                x.RequireHttpsMetadata = false;
-                x.SaveToken = true;
-                x.TokenValidationParameters = new TokenValidationParameters
+                sql =>
                 {
-                    IssuerSigningKey =
-                        new SymmetricSecurityKey(Encoding.ASCII.GetBytes(StringConfiguration.Secrets.JwtPrivateKey)),
-                    ValidateIssuer = false,
-                    ValidateAudience = false
-                };
-            });
+                    sql.MigrationsAssembly("FocaAi.WebApi");
+                    // Production-friendly resiliency
+                    sql.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(10), errorNumbersToAdd: null);
+                    sql.CommandTimeout(30);
+                });
 
-        builder.Services.AddAuthorization();
-        builder.Services
-            .AddIdentityApiEndpoints<User>() 
-            .AddEntityFrameworkStores<AppDbContext>();
-    }
-
-    private static void AddEmailSender(this WebApplicationBuilder builder)
-    {
-        // Resolve AWS region from configuration "AWS:Region", fallback to us-east-1
-        var regionName = builder.Configuration.GetSection("AWS").GetValue<string>("Region");
-        var region = string.IsNullOrWhiteSpace(regionName) ? RegionEndpoint.USEast1 : RegionEndpoint.GetBySystemName(regionName);
-
-        builder.Services.AddSingleton<IAmazonSimpleEmailService>(_ => new AmazonSimpleEmailServiceClient(region));
-
-        // Identity endpoints (generic)
-        builder.Services.AddTransient<Microsoft.AspNetCore.Identity.IEmailSender<User>, SesEmailSender>();
-        // Legacy Identity.UI (non-generic)
-        builder.Services.AddTransient<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender, SesEmailSender>();
+            // Reduce verbosity in production
+            var isDev = builder.Environment.IsDevelopment();
+            options.EnableDetailedErrors(isDev);
+            options.EnableSensitiveDataLogging(isDev);
+        });
     }
 
     private static void AddMediator(this WebApplicationBuilder builder)

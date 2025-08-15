@@ -1,4 +1,3 @@
-using Amazon.SimpleEmail;
 using FocaAi.WebApi.Extensions;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json; // added for export
@@ -12,18 +11,9 @@ using Microsoft.AspNetCore.Identity.UI.Services; // Question entity
 
 var builder = WebApplication.CreateSlimBuilder(args);
 
-// Teste com e-mail pela AWS SES
-builder.Services.AddDefaultAWSOptions(builder.Configuration.GetAWSOptions());
-builder.Services.AddAWSService<IAmazonSimpleEmailService>();
-
-
 builder.Services.OpenApiServices();
 builder.AddBuilderHandler();
-builder.Services.AddTransient<IEmailSender, SesEmailSender>();
-builder.Services.Configure<SesEmailSender>(builder.Configuration);
-builder.Services.Configure<DataProtectionTokenProviderOptions>(o =>
-    o.TokenLifespan = TimeSpan.FromHours(3));
-
+builder.AddIdentityContext();
 builder.Services.AddStudyContext();
 builder.Services.AddInternalContext();
 
@@ -73,7 +63,7 @@ app.UseHttpsRedirection();
 
 app.UseCors("dev");
 
-app.MapIdentityApi<User>();
+app.MapIdentityEndpoints();
 app.MapStudyApiV1();
 app.MapInternalDevEndpoints();
 

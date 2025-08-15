@@ -1,21 +1,27 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useUser } from '@/contexts/user.context';
 import ActionDefaultBtn from '@/components/btns/action-default-btn';
 import RequestAlerts from '@/components/alerts/requests-alerts.components';
 import { SignUpData } from '@/app/models/user.models';
+import { setCookie } from 'cookies-next';
+import { useRouter } from 'next/navigation';
 
 export default function CadastrarPage() {
   const { signUp, loading, error, clearError } = useUser();
   const [success, setSuccess] = useState('');
+  const [googleError, setGoogleError] = useState('');
+  const [googleReady, setGoogleReady] = useState(false);
+  const router = useRouter();
 
   const { 
     register, 
     handleSubmit, 
     formState: { errors },
-    reset 
+    reset,
+    getValues
   } = useForm<SignUpData>();
 
   async function onSubmit(data: SignUpData) {
@@ -29,6 +35,91 @@ export default function CadastrarPage() {
       reset();
     }
   }
+
+  // Google Sign-Up (One Tap / Button)
+  useEffect(() => {
+    setGoogleError('');
+    // Avoid duplicate script
+    const gsiSrc = 'https://accounts.google.com/gsi/client';
+    const present = document.querySelector(`script[src="${gsiSrc}"]`) as HTMLScriptElement | null;
+    const onLoad = () => {
+      try {
+        const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+        if (!clientId) {
+          setGoogleError('Google Client ID não configurado (NEXT_PUBLIC_GOOGLE_CLIENT_ID).');
+          return;
+        }
+        const google = (window as any).google;
+        if (!google?.accounts?.id) return;
+
+        const handleCredential = async (resp: { credential: string }) => {
+          setGoogleError('');
+          try {
+            const fullName = getValues('fullName');
+            const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5242';
+            const res = await fetch(`${apiBase}/auth/google`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ idToken: resp.credential, fullName })
+            });
+            if (!res.ok) {
+              const err = await res.json().catch(() => ({}));
+              throw new Error(err?.title || err?.message || `Falha ao autenticar (${res.status})`);
+            }
+            const data = await res.json();
+            if (data?.token) {
+              // Store JWT for API calls
+              setCookie('jwt', data.token, { maxAge: 60 * 60 * 8, sameSite: 'lax' });
+              router.push('/');
+            } else {
+              setGoogleError('Resposta sem token.');
+            }
+          } catch (e: any) {
+            setGoogleError(e?.message || 'Falha no login com Google.');
+          }
+        };
+
+        google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleCredential,
+          ux_mode: 'popup',
+          auto_select: false
+        });
+
+        const container = document.getElementById('g_id_signup');
+        if (container) {
+          google.accounts.id.renderButton(container, {
+            theme: 'outline',
+            size: 'large',
+            type: 'standard',
+            shape: 'pill',
+            text: 'signup_with'
+          });
+          setGoogleReady(true);
+        }
+      } catch (err: any) {
+        setGoogleError(err?.message || 'Erro ao inicializar Google Sign-In.');
+      }
+    };
+
+    if (present) {
+      if ((present as any)._loaded) onLoad();
+      else present.addEventListener('load', onLoad, { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = gsiSrc;
+    script.async = true;
+    script.defer = true;
+    (script as any)._loaded = false;
+    script.addEventListener('load', () => { (script as any)._loaded = true; onLoad(); }, { once: true });
+    document.body.appendChild(script);
+
+    return () => {
+      script.remove();
+    };
+  }, [getValues, router]);
 
   // Definindo classes base para garantir consistência
   const baseInputClasses = "w-full px-4 py-3 border rounded-lg focus:ring-2 focus:border-transparent transition-all duration-200 outline-none";
@@ -142,6 +233,21 @@ export default function CadastrarPage() {
               <span className="px-2 bg-white text-gray-500">OU</span>
             </div>
           </div>
+        </div>
+
+        {/* Google Sign-Up */}
+        <div className="mt-6 flex flex-col items-center gap-3">
+          <div id="g_id_signup" className="flex justify-center" />
+          {!googleReady && (
+            <ActionDefaultBtn type="button" onClick={() => window.location.reload()}>
+              Ativar Google Sign-In
+            </ActionDefaultBtn>
+          )}
+          {googleError && (
+            <RequestAlerts variant="error" onClose={() => setGoogleError('')}>
+              {googleError}
+            </RequestAlerts>
+          )}
         </div>
 
         <div className="text-center mt-6">

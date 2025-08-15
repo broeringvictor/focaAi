@@ -21,6 +21,7 @@
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="Scalar.AspNetCore" Version="2.6.4" />
+  <PackageReference Include="Google.Apis.Auth" Version="1.68.0" />
     </ItemGroup>
 
     <ItemGroup>
