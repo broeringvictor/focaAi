@@ -28,9 +28,11 @@ builder.Services.AddCors(options =>
     options.AddPolicy("dev",
         policy =>
         {
-            policy.WithOrigins("http://localhost:3000")
+            policy.WithOrigins("http://localhost:3000", "http://192.168.160.1:3000")
                 .AllowAnyHeader()
-                .AllowAnyMethod();
+                .AllowAnyMethod()
+                .AllowCredentials()
+                .WithExposedHeaders("ETag", "X-Correlation-Id");
         });
 });
 
@@ -40,19 +42,8 @@ var app = builder.Build();
 // Executa migrations automaticamente em Development para manter o schema atualizado
 
 
-// Correlation Id Middleware
-app.Use(async (ctx, next) =>
-{
-    const string header = "X-Correlation-Id";
-    if (!ctx.Request.Headers.TryGetValue(header, out var cid) || string.IsNullOrWhiteSpace(cid))
-    {
-        cid = Guid.NewGuid().ToString("n");
-        ctx.Response.Headers[header] = cid;
-    }
-    using var scope = ctx.RequestServices.GetRequiredService<ILoggerFactory>()
-        .CreateLogger("Request").BeginScope(new Dictionary<string, object>{{"CorrelationId", cid.ToString()}});
-    await next();
-});
+
+app.UseCors("dev");
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -61,7 +52,7 @@ app.UseAuthorization();
 app.AppOpenApiConfig();
 app.UseHttpsRedirection();
 
-app.UseCors("dev");
+
 
 app.MapIdentityEndpoints();
 app.MapStudyApiV1();
@@ -71,3 +62,5 @@ app.MapInternalDevEndpoints();
 
 
 app.Run();
+
+public partial class Program {}

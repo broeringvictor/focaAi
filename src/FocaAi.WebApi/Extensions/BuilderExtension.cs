@@ -17,54 +17,38 @@ public static class BuilderExtension
         builder.AddConfiguration();
         // Data Annotations
         builder.Services.AddValidation();
-        builder.AddDatabase();
+       
         builder.AddMediator();
+        builder.AddDatabase();
         builder.AddOpenAi();
     builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
         // removed AddSingleton(builder.Environment) (environment already registered by framework)
     }
     private static void AddConfiguration(this WebApplicationBuilder builder)
     {
-        StringConfiguration.Database.ConnectionString =
-            builder.Configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
-
-        StringConfiguration.Secrets.ApiKey =
-            builder.Configuration.GetSection("Secrets").GetValue<string>("ApiKey") ?? string.Empty;
-        StringConfiguration.Secrets.JwtPrivateKey =
-            builder.Configuration.GetSection("Secrets").GetValue<string>("JwtPrivateKey") ?? string.Empty;
-        StringConfiguration.Secrets.PasswordSaltKey =
-            builder.Configuration.GetSection("Secrets").GetValue<string>("PasswordSaltKey") ?? string.Empty;
-
-        StringConfiguration.SendGrid.ApiKey =
-            builder.Configuration.GetSection("SendGrid").GetValue<string>("ApiKey") ?? string.Empty;
-        
-        StringConfiguration.OpenAi.ApiKey =
-            builder.Configuration.GetSection("OpenAiConfiguration").GetValue<string>("ApiKey") ?? string.Empty;
-        
-        StringConfiguration.Email.DefaultFromName =
-            builder.Configuration.GetSection("Email").GetValue<string>("DefaultFromName") ?? string.Empty;
-        StringConfiguration.Email.DefaultFromEmail =
-            builder.Configuration.GetSection("Email").GetValue<string>("DefaultFromEmail") ?? string.Empty;
-        
-        StringConfiguration.WebApp.DefaultUrl =
-            builder.Configuration.GetSection("WebApp").GetValue<string>("DefaultUrl") ?? string.Empty;
+        builder.Configuration.GetSection("Secrets").Bind(StringConfiguration.Secrets);
+        builder.Configuration.GetSection("SendGrid").Bind(StringConfiguration.SendGrid);
+        builder.Configuration.GetSection("OpenAiConfiguration").Bind(StringConfiguration.OpenAi);
+        builder.Configuration.GetSection("Email").Bind(StringConfiguration.Email);
+        builder.Configuration.GetSection("WebApp").Bind(StringConfiguration.WebApp);
+        builder.Configuration.GetSection("Google").Bind(StringConfiguration.Google);
+        builder.Configuration.GetSection("Database").Bind(StringConfiguration.Database);
     }
 
     private static void AddDatabase(this WebApplicationBuilder builder)
     {
         builder.Services.AddDbContext<AppDbContext>(options =>
         {
+            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
             options.UseSqlServer(
-                StringConfiguration.Database.ConnectionString,
+                connectionString,
                 sql =>
                 {
                     sql.MigrationsAssembly("FocaAi.WebApi");
-                    // Production-friendly resiliency
                     sql.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(10), errorNumbersToAdd: null);
                     sql.CommandTimeout(30);
                 });
-
-            // Reduce verbosity in production
+            
             var isDev = builder.Environment.IsDevelopment();
             options.EnableDetailedErrors(isDev);
             options.EnableSensitiveDataLogging(isDev);

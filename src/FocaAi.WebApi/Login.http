@@ -1,0 +1,36 @@
+@AlphaApi_HostAddress = http://localhost:5227
+
+###
+
+# @name auth
+
+POST {{AlphaApi_HostAddress}}/api/v1/identity/auth/google
+Content-Type: application/json
+{
+  "idToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6Ijk4ZGM1NWM4YjIwOTM2M2EyNDUxNzc0YmNlNWM0MjcxOGQxM2NiN2QiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLCJhenAiOiIxMDczNTcwNTIyOTI0LTgwbTdkNHQxNGk3aXRwNDZxNG9qdmtjYnNvdnZxbXRxLmFwcHMuZ29vZ2xldXNlcmNvbnRlbnQuY29tIiwiYXVkIjoiMTA3MzU3MDUyMjkyNC04MG03ZDR0MTRpN2l0cDQ2cTRvanZrY2Jzb3Z2cW10cS5hcHBzLmdvb2dsZXVzZXJjb250ZW50LmNvbSIsInN1YiI6IjEwMzk1MTYyODE5ODkxMzU0OTg5NyIsImVtYWlsIjoidmljdG9yYnJvZXJpbmdzQGdtYWlsLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJuYmYiOjE3NTU0NzAyMzMsIm5hbWUiOiJWaWN0b3IgQnJvZXJpbmciLCJwaWN0dXJlIjoiaHR0cHM6Ly9saDMuZ29vZ2xldXNlcmNvbnRlbnQuY29tL2EvQUNnOG9jS21XUVFTUlNfcmhnc1dyZ0RmVGZsMFpPS0JReVJkYzFCeTAwNnhHQmdnUG9LMVhGbDY9czk2LWMiLCJnaXZlbl9uYW1lIjoiVmljdG9yIiwiZmFtaWx5X25hbWUiOiJCcm9lcmluZyIsImlhdCI6MTc1NTQ3MDUzMywiZXhwIjoxNzU1NDc0MTMzLCJqdGkiOiI2YzFhOTA3MjI0YWFhNzNlMWNiY2MxNTAwMDcwZWNmNGVkNTIxOTc0In0.hY6CzJPhUSHTfDTqdXXWI2eaeYhxcconRMmd3Eb45F3QXoeESMuJyqtwpOI6lEvCJkI1hUMv-adNKJLa566boAUMo70QsDwDPOJq25l8Zys1FMzNchhNYPTrcmWQBHV1_8fGEVsa-SbclTgtcvXA1VzIaiQgutnhlWR31yiZLymoTcExxoMRB6lMGmJkSIWqWsDaaOG7C9nD9ERe8-sN6OEpGXEO_6jzk8oJgmIwZ_grzxgBhUZQevv59adOmHUUckaJx-9hq9WS20mhRMYpHPJdqAeMD0rabMBycVS87AkD0Zy-VUdARt6MUUfc0iKKIIzYtQkk8WxRZSRheZ4h1A"
+}
+> {%
+  client.test("Google login responded", function() {
+    client.assert(response.status === 200 || response.status === 400 || response.status === 401, "Expected a valid HTTP status");
+  });  
+%}
+
+
+
+# @name tryLogin
+###
+POST {{AlphaApi_HostAddress}}/api/v1/identity/login
+Content-Type: application/json
+
+{
+  "email": "victorbroerings@gmail.com",
+  "password": "I8sgbf8f@@"
+}
+> {%
+    client.test("Tentativa de login retorna status esperado", function() {
+        client.assert(
+            response.status === 200 || response.status === 400 || response.status === 401,
+            "A resposta deve ser 200, 400 ou 401"
+        );
+    });
+%}

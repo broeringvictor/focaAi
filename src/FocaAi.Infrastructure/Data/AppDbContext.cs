@@ -9,11 +9,16 @@ using Microsoft.EntityFrameworkCore;
 namespace FocaAi.Infrastructure.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options)
-    : IdentityUserContext<User,
+    : IdentityDbContext<
+        User,
+        IdentityRole<long>,
         long,
         IdentityUserClaim<long>,
+        IdentityUserRole<long>,
         IdentityUserLogin<long>,
-        IdentityUserToken<long>>(options)
+        IdentityRoleClaim<long>,
+        IdentityUserToken<long>
+      >(options)
 {
     public DbSet<FlashCard> FlashCards { get; set; } = null!;
     public DbSet<Question> Questions { get; set; } = null!;
@@ -26,7 +31,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Ensure Identity model is configured
+        // Ensure Identity model (with roles) is configured
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.ApplyConfiguration(new TagMap());

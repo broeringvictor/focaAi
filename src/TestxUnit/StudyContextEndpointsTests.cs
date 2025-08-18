@@ -119,7 +119,7 @@ public class StudyContextEndpointsTests
     public async Task GetAllFlashCardEndpoint_ReturnsOk_WhenSuccess()
     {
         var mediator = new Mock<IMediator>();
-        var userId = Guid.NewGuid();
+        var userId = 123L;
 
         var data = new System.Collections.Generic.List<FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard.ResponseData>
         {

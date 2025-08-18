@@ -16,7 +16,9 @@ public class User : IdentityUser<long>
     /// </summary>
     public User() { }
    
-    public string FullName { get; private set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+
+    public string? PictureUrl { get; set; }
 
     // As propriedades Email, PasswordHash, Roles e IsActive (via LockoutEnabled)
     // são agora gerenciadas pela classe base IdentityUser.
@@ -24,7 +26,7 @@ public class User : IdentityUser<long>
     public ICollection<UserQuestionProgress> UserQuestionProgresses { get; private set; } = new List<UserQuestionProgress>();
 
     
-    private PersonalInformation? PersonalInformation { get; set; }
+   
 
     public static string FormatName(string fullName)
     {

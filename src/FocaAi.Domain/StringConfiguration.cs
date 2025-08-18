@@ -12,6 +12,8 @@ public static class StringConfiguration
     public static OpenAiConfiguration OpenAi { get; set; } = new();
     
     public static PaginedConfiguration Pagined { get; set; } = new();
+    
+    public static GoogleAuthConfiguration Google { get; set; } = new();
 
     public class DatabaseConfiguration
     {
@@ -55,6 +57,12 @@ public static class StringConfiguration
     {
         public int DefaultPageSize { get; set; } = 1;
         public int MaxPageSize { get; set; } = 50;
+    }
+    
+    public class GoogleAuthConfiguration
+    {
+        public string ClientId { get; set; } = string.Empty;
+        public string ClientSecret { get; set; } = string.Empty;
     }
 
 }

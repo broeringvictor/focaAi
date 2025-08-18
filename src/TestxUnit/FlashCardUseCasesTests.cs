@@ -11,13 +11,14 @@ namespace TestxUnit;
 public class FlashCardUseCasesTests
 {
     // Helpers (sem alterações)
-    private static FocaAi.Domain.IdentityContext.Entities.User MakeUser(Guid? id = null)
+    private static FocaAi.Domain.IdentityContext.Entities.User MakeUser(long id = 1)
     {
-        var user = new FocaAi.Domain.IdentityContext.Entities.User(
-            "John Doe",
-            new FocaAi.Domain.IdentityContext.ValueObjects.Email("john@doe.com"),
-            new FocaAi.Domain.IdentityContext.ValueObjects.Password("secret123")
-        );
+        var user = new FocaAi.Domain.IdentityContext.Entities.User
+        {
+            Id = id,
+            Email = "john@doe.com",
+            UserName = "john@doe.com"
+        };
         return user;
     }
 
@@ -32,9 +33,9 @@ public class FlashCardUseCasesTests
     public async Task CreateFlashCard_HappyPath_Returns201AndData()
     {
         var repo = new Mock<IRepository>();
-        var userId = Guid.NewGuid();
+        var userId = 42L;
         repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(MakeUser());
+            .ReturnsAsync(MakeUser(userId));
         repo.Setup(r => r.SaveAsync(It.IsAny<FocaAi.Domain.StudyContext.Entities.FlashCard>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
@@ -61,7 +62,7 @@ public class FlashCardUseCasesTests
     public async Task CreateFlashCard_UserNotFound_Returns404()
     {
         var repo = new Mock<IRepository>();
-        var userId = Guid.NewGuid();
+        var userId = 99L;
         repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync((FocaAi.Domain.IdentityContext.Entities.User?)null);
 
         var handler = new Handler(repo.Object);
@@ -82,8 +83,8 @@ public class FlashCardUseCasesTests
     public async Task CreateFlashCard_InvalidStatement_Returns400()
     {
         var repo = new Mock<IRepository>();
-        var userId = Guid.NewGuid();
-        repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser());
+        var userId = 5L;
+        repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(userId));
 
         var handler = new Handler(repo.Object);
         
@@ -102,8 +103,8 @@ public class FlashCardUseCasesTests
     public async Task CreateFlashCard_SaveFailure_Returns500()
     {
         var repo = new Mock<IRepository>();
-        var userId = Guid.NewGuid();
-        repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser());
+        var userId = 7L;
+        repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(userId));
         repo.Setup(r => r.SaveAsync(It.IsAny<FocaAi.Domain.StudyContext.Entities.FlashCard>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new Exception("db error"));
 
@@ -216,12 +217,13 @@ public class FlashCardUseCasesTests
     {
         var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Contracts.IRepository>();
         var card = MakeCard();
-        repo.Setup(r => r.GetByIdAsync(card.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
+        var id = 123L;
+        repo.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
         repo.Setup(r => r.DeleteAsync(card, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
         var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Handler(repo.Object);
         var response = await handler.Handle(
-            new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Request(card.Id),
+            new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Request(id),
             CancellationToken.None);
 
         Assert.True(response.IsSuccess);
@@ -233,7 +235,7 @@ public class FlashCardUseCasesTests
     public async Task DeleteFlashCard_NotFound_Returns404()
     {
         var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Contracts.IRepository>();
-        var id = Guid.NewGuid();
+        var id = 456L;
         repo.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync((FocaAi.Domain.StudyContext.Entities.FlashCard?)null);
 
         var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Handler(repo.Object);
@@ -250,12 +252,13 @@ public class FlashCardUseCasesTests
     {
         var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Contracts.IRepository>();
         var card = MakeCard();
-        repo.Setup(r => r.GetByIdAsync(card.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
+        var id = 789L;
+        repo.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
         repo.Setup(r => r.DeleteAsync(card, It.IsAny<CancellationToken>())).ThrowsAsync(new Exception("db error"));
 
         var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Handler(repo.Object);
         var response = await handler.Handle(
-            new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Request(card.Id),
+            new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Request(id),
             CancellationToken.None);
 
         Assert.False(response.IsSuccess);

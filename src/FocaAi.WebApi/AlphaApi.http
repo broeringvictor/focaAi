@@ -4,67 +4,65 @@
 
 # @name auth
 # 1. Realiza a autenticação para obter o token de acesso.
-POST {{AlphaApi_HostAddress}}/api/v1/identity/authenticate
+POST {{AlphaApi_HostAddress}}/api/v1/identity/login
 Content-Type: application/json
 
 {
-  "email": "x@gmail.com",
-  "password": "**xkuyYWN5Sk"
+  "email": "victorbroerings@gmail.com",
+  "password": "I8sgbf8f@@"
 }
 > {%
     client.test("A requisição de autenticação foi bem-sucedida", function() {
         client.assert(response.status === 200, "A resposta deve ser 200 OK");
+        client.assert(response.body.accessToken, "Deve retornar accessToken");
     });
-    // Salva o token em uma variável de ambiente para ser usado por outras requisições.
-    client.global.set("token", response.body.data.token);
+    // Salva accessToken e refreshToken para uso nas próximas requisições
+    client.global.set("token", response.body.accessToken);
+    client.global.set("refreshToken", response.body.refreshToken);
 %}
 
 ###
 
 # @name checkAuth
-# 2. Verifica se o token obtido na etapa anterior é válido.
+# 2. Obtém informações do usuário autenticado para validar o token.
 # A variável 'token' abaixo é preenchida automaticamente pela requisição 'auth'.
-GET {{AlphaApi_HostAddress}}/api/v1/identity/check-auth
-Authorization: Bearer {{token}}
+GET {{AlphaApi_HostAddress}}/api/v1/identity/login/google
 Accept: application/json
 
 > {%
+
     client.test("A verificação de autorização foi bem-sucedida", function() {
         client.assert(response.status === 200, "A resposta deve ser 200 OK");
     });
-
 %}
 
-
 ### ---------------------------------------------------------
-### Identity - Create User
+### Identity - Register
 ### ---------------------------------------------------------
-# @name createUser
-POST {{AlphaApi_HostAddress}}/api/v1/identity/users
+# @name register
+POST {{AlphaApi_HostAddress}}/api/v1/identity/register
 Content-Type: application/json
 
 {
-    "fullName": "Teste da Silva",
     "email": "novo.usuario+{{$timestamp}}@email.com",
     "password": "Str0ngP@ss!"
 }
 
 ### (Exemplo de tentativa com e-mail inválido)
-# @name createUserInvalid
-POST {{AlphaApi_HostAddress}}/api/v1/identity/users
+# @name registerInvalid
+POST {{AlphaApi_HostAddress}}/api/v1/identity/register
 Content-Type: application/json
 
 {
-    "fullName": "Nome Curto",
     "email": "email-invalido",
     "password": "123"
 }
 
 ### ---------------------------------------------------------
-### Identity - Resend Verification
+### Identity - Resend Confirmation Email
 ### ---------------------------------------------------------
-# @name resendVerification
-POST {{AlphaApi_HostAddress}}/api/v1/identity/users/resend-verification
+# @name resendConfirmationEmail
+POST {{AlphaApi_HostAddress}}/api/v1/identity/resendConfirmationEmail
 Content-Type: application/json
 
 {
@@ -72,10 +70,16 @@ Content-Type: application/json
 }
 
 ### ---------------------------------------------------------
-### Identity - Send Reset Password Code
+### Identity - Confirm Email (troque os parâmetros reais)
 ### ---------------------------------------------------------
-# @name sendResetPasswordCode
-POST {{AlphaApi_HostAddress}}/api/v1/identity/users/send-reset-password-code
+# @name confirmEmail
+GET {{AlphaApi_HostAddress}}/api/v1/identity/confirmEmail?userId={{userId}}&code={{code}}
+
+### ---------------------------------------------------------
+### Identity - Forgot Password (envia código de reset)
+### ---------------------------------------------------------
+# @name forgotPassword
+POST {{AlphaApi_HostAddress}}/api/v1/identity/forgotPassword
 Content-Type: application/json
 
 {
@@ -83,16 +87,58 @@ Content-Type: application/json
 }
 
 ### ---------------------------------------------------------
-### Identity - Set New Password (após receber código)
+### Identity - Reset Password (após receber resetCode por e-mail)
 ### ---------------------------------------------------------
-# @name setNewPassword
-POST {{AlphaApi_HostAddress}}/api/v1/identity/users/set-new-password
+# @name resetPassword
+POST {{AlphaApi_HostAddress}}/api/v1/identity/resetPassword
 Content-Type: application/json
 
 {
     "email": "victorbroerings@gmail.com",
-    "verificationCode": "123456",
-    "password": "N0vaSenha!123"
+    "resetCode": "COLOQUE_O_CODIGO_AQUI",
+    "newPassword": "N0vaSenha!123"
+}
+
+### ---------------------------------------------------------
+### Identity - Refresh Token
+### ---------------------------------------------------------
+# @name refresh
+POST {{AlphaApi_HostAddress}}/api/v1/identity/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+> {%
+    client.test("Refresh retornou novo accessToken", function() {
+        client.assert(response.status === 200, "A resposta deve ser 200 OK");
+        client.assert(response.body.accessToken, "Deve retornar accessToken");
+    });
+    client.global.set("token", response.body.accessToken);
+    if (response.body.refreshToken) client.global.set("refreshToken", response.body.refreshToken);
+%}
+
+### ---------------------------------------------------------
+### Identity - Manage 2FA (exemplo de payload; ajuste conforme seu fluxo)
+### ---------------------------------------------------------
+# @name manage2fa
+POST {{AlphaApi_HostAddress}}/api/v1/identity/manage/2fa
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "enable": false
+}
+
+### ---------------------------------------------------------
+### Identity - Google Login (ID Token)
+### ---------------------------------------------------------
+# @name googleLogin
+POST {{AlphaApi_HostAddress}}/api/v1/identity/auth/google
+Content-Type: application/json
+
+{
+  "idToken": "COLE_AQUI_UM_ID_TOKEN_VÁLIDO_DO_GOOGLE"
 }
 
 ### ---------------------------------------------------------
@@ -166,5 +212,3 @@ Idempotency-Key: autosave-{{$uuid}}
 ### - O campo If-Match ainda não é validado no backend (planejado para controle de concorrência futuramente).
 ### - Variáveis \n usam sintaxe REST Client do VSCode.
 ### ---------------------------------------------------------
-
-
