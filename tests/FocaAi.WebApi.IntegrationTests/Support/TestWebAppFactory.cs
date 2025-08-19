@@ -40,33 +40,36 @@ public class TestWebAppFactory : WebApplicationFactory<Program>
 
         builder.ConfigureServices(services =>
         {
-            // Replace SQL Server DbContext with InMemory for tests
-            var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
-            if (descriptor != null)
-            {
-                services.Remove(descriptor);
-            }
+            // Remove DbContext registrations (AppDbContext and its options)
+            var toRemoveDb = services.Where(d =>
+                d.ServiceType == typeof(DbContextOptions<AppDbContext>) ||
+                d.ServiceType == typeof(AppDbContext) ||
+                (d.ServiceType.IsGenericType && d.ServiceType.GetGenericTypeDefinition() == typeof(DbContextOptions<>))
+            ).ToList();
+            foreach (var d in toRemoveDb) services.Remove(d);
 
-            // Aggressively remove SqlServer provider services to avoid dual-provider conflicts
-            var toRemove = services.Where(d =>
-                (d.ImplementationType != null && d.ImplementationType.Assembly.GetName().Name.Contains("Microsoft.EntityFrameworkCore.SqlServer")) ||
-                (d.ServiceType != null && d.ServiceType.Assembly.GetName().Name.Contains("Microsoft.EntityFrameworkCore.SqlServer")) ||
+            // Remove EF Core SQL Server provider services if present
+            var providerRemovals = services.Where(d =>
+                (d.ImplementationType != null && (d.ImplementationType.Namespace?.Contains("Microsoft.EntityFrameworkCore.SqlServer") == true || d.ImplementationType.Assembly.GetName().Name.Contains("Microsoft.EntityFrameworkCore.SqlServer"))) ||
+                (d.ServiceType != null && (d.ServiceType.Namespace?.Contains("Microsoft.EntityFrameworkCore.SqlServer") == true || d.ServiceType.Assembly.GetName().Name.Contains("Microsoft.EntityFrameworkCore.SqlServer"))) ||
                 (d.ImplementationInstance != null && d.ImplementationInstance.GetType().Assembly.GetName().Name.Contains("Microsoft.EntityFrameworkCore.SqlServer"))
             ).ToList();
-            foreach (var r in toRemove)
-                services.Remove(r);
+            foreach (var d in providerRemovals) services.Remove(d);
 
-            services.AddEntityFrameworkInMemoryDatabase();
+            // Re-add AppDbContext using InMemory provider only
             services.AddDbContext<AppDbContext>(options =>
             {
                 options.UseInMemoryDatabase("TestDb");
+                var efSp = new ServiceCollection()
+                    .AddEntityFrameworkInMemoryDatabase()
+                    .BuildServiceProvider();
+                options.UseInternalServiceProvider(efSp);
             });
 
             // If Mailosaur is NOT enabled, replace IEmailSender with TestEmailSender to avoid real network
             var enabled = Environment.GetEnvironmentVariable("MAILOSAUR_API_KEY");
             if (string.IsNullOrWhiteSpace(enabled))
             {
-                // Remove any existing IEmailSender registrations
                 var emailSenderDescriptors = services.Where(s => s.ServiceType == typeof(IEmailSender) ||
                                                                  s.ServiceType == typeof(Microsoft.AspNetCore.Identity.IEmailSender<ExtendIdentityUser>))
                                                      .ToList();

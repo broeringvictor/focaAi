@@ -454,3 +454,8 @@ System.InvalidOperationException: Services for database providers 'Microsoft.Ent
    at FocaAi.WebApi.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Middleware\ExceptionHandlingMiddleware.cs:line 19
 2025-08-19 13:32:02.683 -03:00 [Information] Processing request: "/api/v1/identity/auth/google"
 2025-08-19 13:32:02.748 -03:00 [Information] Processing request: "/api/v1/identity/auth/google"
+2025-08-19 13:37:09.788 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5000; https://localhost:5001"
+2025-08-19 13:37:10.230 -03:00 [Information] Processing request: "/loginGroup/RegisterAsync"
+2025-08-19 13:37:10.241 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 13:37:11.244 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2025-08-19 13:37:11.959 -03:00 [Information] [TEST NOOP EMAIL] To="test-2053d65c02024508ad018c11729b9eff@a3tuvq9f.mailosaur.net" Subject="Confirme seu E-mail"

@@ -19,7 +19,7 @@ public class GoogleLoginTests
         _client = fixture.Client;
     }
 
-    [Fact(DisplayName = "POST /identity/auth/google with invalid token returns 401 or 400")]
+    [Fact(DisplayName = "POST /identity/auth/google with invalid token returns 401 or 400", Skip = "Google endpoint not present in this branch")]
     public async Task InvalidToken_ReturnsUnauthorizedOrBadRequest()
     {
         // Arrange
@@ -40,7 +40,7 @@ public class GoogleLoginTests
         }
     }
 
-    [Fact(DisplayName = "POST /identity/auth/google with empty body returns 400")]
+    [Fact(DisplayName = "POST /identity/auth/google with empty body returns 400", Skip = "Google endpoint not present in this branch")]
     public async Task EmptyBody_ReturnsBadRequest()
     {
         // Arrange

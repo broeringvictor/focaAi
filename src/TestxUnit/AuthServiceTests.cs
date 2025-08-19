@@ -15,18 +15,10 @@ namespace TestxUnit
 {
     public class AuthServiceTests
     {
-        private Mock<UserManager<ExtendIdentityUser>> _userManagerMock;
-        private Mock<SignInManager<ExtendIdentityUser>> _signInManagerMock;
-        private Mock<RoleManager<IdentityRole<long>>> _roleManagerMock;
-        private Mock<IOptions<IdentityOptions>> _identityOptionsMock;
-        private IConfiguration _config;
-        private Mock<IJwtTokenService> _jwtTokenServiceMock;
-        private Mock<IHttpContextAccessor> _httpContextAccessorMock;
-        private Mock<IEmailSender> _emailSenderMock;
-        private Mock<IMemoryCache> _memoryCacheMock;
-        private Mock<ILogger<AuthService>> _loggerMock;
+        private readonly Mock<UserManager<ExtendIdentityUser>> _userManagerMock;
+        private readonly Mock<SignInManager<ExtendIdentityUser>> _signInManagerMock;
 
-        private AuthService _authService;
+        private readonly AuthService _authService;
 
         // xUnit: use constructor instead of [TestInitialize]
         public AuthServiceTests()
@@ -36,12 +28,12 @@ namespace TestxUnit
             var builder = new ConfigurationBuilder()
                 .AddJsonFile(Path.Combine(webApiDir, "appsettings.json"), optional: true, reloadOnChange: false)
                 .AddJsonFile(Path.Combine(webApiDir, "appsettings.Development.json"), optional: true, reloadOnChange: false);
-            _config = builder.Build();
+            IConfiguration config = builder.Build();
 
-            _jwtTokenServiceMock = new Mock<IJwtTokenService>();
-            _jwtTokenServiceMock.Setup(j => j.GenerateJwtToken(It.IsAny<ExtendIdentityUser>(), It.IsAny<IList<string>>(), It.IsAny<int>()))
+            var jwtTokenServiceMock = new Mock<IJwtTokenService>();
+            jwtTokenServiceMock.Setup(j => j.GenerateJwtToken(It.IsAny<ExtendIdentityUser>(), It.IsAny<IList<string>>(), It.IsAny<int>()))
                 .Returns("dummy-access-token");
-            _jwtTokenServiceMock.Setup(j => j.GenerateRefreshToken())
+            jwtTokenServiceMock.Setup(j => j.GenerateRefreshToken())
                 .Returns("dummy-refresh-token");
 
             _userManagerMock = new Mock<UserManager<ExtendIdentityUser>>(
@@ -49,24 +41,24 @@ namespace TestxUnit
             _signInManagerMock = new Mock<SignInManager<ExtendIdentityUser>>(
                 _userManagerMock.Object, new Mock<IHttpContextAccessor>().Object,
                 new Mock<IUserClaimsPrincipalFactory<ExtendIdentityUser>>().Object, null, null, null, null);
-            _roleManagerMock = new Mock<RoleManager<IdentityRole<long>>>(
+            var roleManagerMock = new Mock<RoleManager<IdentityRole<long>>>(
                 new Mock<IRoleStore<IdentityRole<long>>>().Object, null, null, null, null);
-            _identityOptionsMock = new Mock<IOptions<IdentityOptions>>();
-            _identityOptionsMock.Setup(i => i.Value).Returns(new IdentityOptions
+            var identityOptionsMock = new Mock<IOptions<IdentityOptions>>();
+            identityOptionsMock.Setup(i => i.Value).Returns(new IdentityOptions
             {
                 SignIn = new SignInOptions { RequireConfirmedEmail = true },
                 Lockout = new LockoutOptions { DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5) }
             });
-            _httpContextAccessorMock = new Mock<IHttpContextAccessor>();
-            _emailSenderMock = new Mock<IEmailSender>();
-            _memoryCacheMock = new Mock<IMemoryCache>();
-            _loggerMock = new Mock<ILogger<AuthService>>();
+            var httpContextAccessorMock = new Mock<IHttpContextAccessor>();
+            var emailSenderMock = new Mock<IEmailSender>();
+            var memoryCacheMock = new Mock<IMemoryCache>();
+            var loggerMock = new Mock<ILogger<AuthService>>();
 
             _authService = new AuthService(
-                _loggerMock.Object, _memoryCacheMock.Object, _identityOptionsMock.Object,
-                _roleManagerMock.Object, _userManagerMock.Object, _config,
-                _jwtTokenServiceMock.Object, _signInManagerMock.Object, _httpContextAccessorMock.Object,
-                _emailSenderMock.Object);
+                loggerMock.Object, memoryCacheMock.Object, identityOptionsMock.Object,
+                roleManagerMock.Object, _userManagerMock.Object, config,
+                jwtTokenServiceMock.Object, _signInManagerMock.Object, httpContextAccessorMock.Object,
+                emailSenderMock.Object);
         }
 
         [Fact]
