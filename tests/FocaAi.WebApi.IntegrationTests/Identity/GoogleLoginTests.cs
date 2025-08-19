@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using FluentAssertions;
@@ -9,10 +8,7 @@ using Xunit;
 
 namespace FocaAi.WebApi.IntegrationTests.Identity;
 
-[CollectionDefinition(nameof(ApiCollection))]
-public class ApiCollection : ICollectionFixture<HttpClientFixture> { }
-
-[Collection(nameof(ApiCollection))]
+[Collection(nameof(IntegrationCollection))]
 public class GoogleLoginTests
 {
     private readonly HttpClient _client;
@@ -59,27 +55,3 @@ public class GoogleLoginTests
         resp.Content.Headers.ContentType?.MediaType.Should().BeOneOf("application/problem+json", "application/json");
     }
 }
-using System;
-using System.Net.Http;
-
-namespace FocaAi.WebApi.IntegrationTests.Support;
-
-// Provides a single HttpClient per test collection.
-// Set API_BASE_URL env var to override the default http://localhost:5227.
-public class HttpClientFixture : IDisposable
-{
-    public HttpClient Client { get; }
-
-    public HttpClientFixture()
-    {
-        var baseUrl = Environment.GetEnvironmentVariable("API_BASE_URL")?.Trim().TrimEnd('/')
-                      ?? "http://localhost:5227";
-        Client = new HttpClient { BaseAddress = new Uri(baseUrl) };
-    }
-
-    public void Dispose()
-    {
-        Client.Dispose();
-    }
-}
-

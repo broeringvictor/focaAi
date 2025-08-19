@@ -22,7 +22,7 @@ public class JwtTokenService(IOptions<JwtOptions> jwtOptionsAccessor) : IJwtToke
 {
     private readonly JwtOptions _jwtOptions = jwtOptionsAccessor.Value;
 
-    public string CreateToken(ExtendIdentityUser extendIdentityUser, IEnumerable<Claim> extraClaims)
+    public string CreateToken(ExtendIdentityUser extendIdentityUser, IEnumerable<Claim>? extraClaims)
     {
         // Fallback para Secrets.JwtPrivateKey se não houver chave em JwtOptions
         var privateKey = !string.IsNullOrWhiteSpace(_jwtOptions.PrivateKey)

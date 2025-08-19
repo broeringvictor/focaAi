@@ -260,19 +260,118 @@ namespace FocaAi.Infrastructure.IdentityContext.InternalServices
             return response;
         }
 
-        public Task<RefrashTokenResponse> Verify2FactorAuthenticationAsync(string userName, string verificationCode)
+        public async Task<RefrashTokenResponse> Verify2FactorAuthenticationAsync(string userName, string verificationCode)
         {
-            throw new NotImplementedException();
+            Guard.Against.NullOrEmpty(userName, nameof(userName));
+            Guard.Against.NullOrEmpty(verificationCode, nameof(verificationCode));
+
+            var response = new RefrashTokenResponse();
+            var identityUser = await _userManager.FindByNameAsync(userName);
+
+            if (identityUser == null)
+            {
+                response.Message = "Invalid credentials supplied.";
+                return response;
+            }
+
+            var provider = TokenOptions.DefaultEmailProvider;
+            var isValid = await _userManager.VerifyTwoFactorTokenAsync(identityUser, provider, verificationCode);
+
+            if (!isValid)
+            {
+                response.Message = "Invalid or expired verification code.";
+                return response;
+            }
+
+            var enableResult = await _userManager.SetTwoFactorEnabledAsync(identityUser, true);
+            if (!enableResult.Succeeded)
+            {
+                var errors = new StringBuilder();
+                enableResult.Errors.ToList().ForEach(err => errors.AppendLine(err.Description));
+                response.Message = errors.ToString();
+                return response;
+            }
+
+            identityUser.LastUpdated = DateTime.UtcNow;
+            await _userManager.UpdateAsync(identityUser);
+
+            response.IsStatus = true;
+            response.Message = "Two-factor authentication has been enabled.";
+            return response;
         }
 
-        public Task<RefrashTokenResponse> Disable2FactorAuthenticationForUserAsync(string userName)
+        public async Task<RefrashTokenResponse> Disable2FactorAuthenticationForUserAsync(string userName)
         {
-            throw new NotImplementedException();
+            Guard.Against.NullOrEmpty(userName, nameof(userName));
+
+            var response = new RefrashTokenResponse();
+            var identityUser = await _userManager.FindByNameAsync(userName);
+
+            if (identityUser == null)
+            {
+                response.Message = "Invalid credentials supplied.";
+                return response;
+            }
+
+            if (!identityUser.TwoFactorEnabled)
+            {
+                response.IsStatus = true;
+                response.Message = "Two-factor authentication is already disabled.";
+                return response;
+            }
+
+            var result = await _userManager.SetTwoFactorEnabledAsync(identityUser, false);
+            if (!result.Succeeded)
+            {
+                var errors = new StringBuilder();
+                result.Errors.ToList().ForEach(err => errors.AppendLine(err.Description));
+                response.Message = errors.ToString();
+                return response;
+            }
+
+            identityUser.LastUpdated = DateTime.UtcNow;
+            await _userManager.UpdateAsync(identityUser);
+
+            response.IsStatus = true;
+            response.Message = "Two-factor authentication has been disabled.";
+            return response;
         }
 
-        public Task<RefrashTokenResponse> Enable2FactorAuthenticationForUserAsync(string userName)
+        public async Task<RefrashTokenResponse> Enable2FactorAuthenticationForUserAsync(string userName)
         {
-            throw new NotImplementedException();
+            Guard.Against.NullOrEmpty(userName, nameof(userName));
+
+            var response = new RefrashTokenResponse();
+            var identityUser = await _userManager.FindByNameAsync(userName);
+
+            if (identityUser == null)
+            {
+                response.Message = "Invalid credentials supplied.";
+                return response;
+            }
+
+            if (_identityOptions.Value.SignIn.RequireConfirmedEmail && !await _userManager.IsEmailConfirmedAsync(identityUser))
+            {
+                response.Message = "Email must be confirmed before enabling two-factor authentication.";
+                return response;
+            }
+
+            if (identityUser.TwoFactorEnabled)
+            {
+                response.IsStatus = true;
+                response.Message = "Two-factor authentication is already enabled.";
+                return response;
+            }
+
+            var provider = TokenOptions.DefaultEmailProvider;
+            var code = await _userManager.GenerateTwoFactorTokenAsync(identityUser, provider);
+
+            // Send 2FA verification code via email
+            await _emailSender.SendEmailAsync(identityUser.Email!, "2FA verification code", $"Your verification code is: {code}");
+
+            response.IsStatus = true;
+            response.Message = "A two-factor verification code has been sent to your email.";
+            return response;
         }
 
         #endregion
@@ -772,3 +871,4 @@ namespace FocaAi.Infrastructure.IdentityContext.InternalServices
         #endregion
     }
 }
+

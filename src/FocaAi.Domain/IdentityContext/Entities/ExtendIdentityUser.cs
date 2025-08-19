@@ -15,7 +15,7 @@ public class ExtendIdentityUser : IdentityUser<long>
     public string? RefreshToken { get; set; }
     public DateTime? RefreshTokenExpiry { get; set; }
     public DateTime? LastUpdated { get; set; }
-    public DateTime? CreatedDate { get; set; } = DateTime.Now;
+    public DateTime? CreatedDate { get; set; }
     
     // As propriedades Email, PasswordHash, Roles etc. são gerenciadas pela classe base.
     

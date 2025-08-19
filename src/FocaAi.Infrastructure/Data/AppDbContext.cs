@@ -20,7 +20,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         IdentityUserToken<long>
       >(options)
 {
-    public DbSet<ExtendIdentityUser> ExtendedIdentityUsers { get; set; }
+
     public DbSet<FlashCard> FlashCards { get; set; } = null!;
     public DbSet<Question> Questions { get; set; } = null!;
     public DbSet<Exam> Exams { get; set; } = null!;
@@ -32,21 +32,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Ensure Identity model (with roles) is configured
+        // Garante que o modelo do Identity seja configurado primeiro
         base.OnModelCreating(modelBuilder);
+
+        // Aplica TODAS as suas configurações de mapeamento (TagMap, QuestionMap, IdentityUserMap, etc.)
+        // de uma só vez, de forma automática.
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
-        // Apply seed data for roles and users
+        // Aplica os dados iniciais (seed) após o modelo estar totalmente configurado.
         SeedData.SeedRolesAndUsers(modelBuilder);
-
-        modelBuilder.ApplyConfiguration(new TagMap());
-        modelBuilder.ApplyConfiguration(new FlashCardMap());
-        modelBuilder.ApplyConfiguration(new QuestionMap());
-        modelBuilder.ApplyConfiguration(new ExamMap());
-        modelBuilder.ApplyConfiguration(new SubjectsMap());
-        modelBuilder.ApplyConfiguration(new UserQuestionProgressMap());
-        modelBuilder.ApplyConfiguration(new TopicClusterMap());
-        modelBuilder.ApplyConfiguration(new LegalCitationMap());
-        modelBuilder.ApplyConfiguration(new QuestionCitationMap());
     }
 }

@@ -41,24 +41,11 @@ public class IdentityUserMap : IEntityTypeConfiguration<ExtendIdentityUser>
         builder.Property(u => u.RefreshToken).HasColumnName("RefreshToken").HasMaxLength(500);
         builder.Property(u => u.RefreshTokenExpiry).HasColumnName("RefreshTokenExpiry");
         builder.Property(u => u.LastUpdated).HasColumnName("LastUpdated");
-        builder.Property(u => u.CreatedDate).HasColumnName("CreatedDate").HasDefaultValueSql("GETDATE()");
+        builder.Property(u => u.CreatedDate)
+               .HasColumnName("CreatedDate")
+               .HasDefaultValueSql("GETDATE()")
+               .ValueGeneratedOnAdd();
 
-        builder.OwnsOne<PersonalInformation>("PersonalInformation", pi =>
-        {
-            pi.Property(p => p.BirthDate).HasColumnName("BirthDate");
-            pi.Property(p => p.Nationality).HasColumnName("Nationality").HasMaxLength(50);
-            pi.Property(p => p.Cpf).HasColumnName("Cpf").HasMaxLength(14);
-            pi.Property(p => p.Occupation).HasColumnName("Occupation").HasMaxLength(100);
-
-            pi.OwnsOne(p => p.Adress, adr =>
-            {
-                adr.Property(a => a.Street).HasColumnName("Street").HasMaxLength(180);
-                adr.Property(a => a.Number).HasColumnName("Number").HasMaxLength(10);
-                adr.Property(a => a.Complement).HasColumnName("Complement").HasMaxLength(100);
-                adr.Property(a => a.City).HasColumnName("City").HasMaxLength(100);
-                adr.Property(a => a.State).HasColumnName("State").HasMaxLength(2);
-                adr.Property(a => a.ZipCode).HasColumnName("ZipCode").HasMaxLength(8);
-            });
-        });
+        ;
     }
 }

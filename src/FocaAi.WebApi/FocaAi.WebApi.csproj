@@ -46,6 +46,7 @@
 
     <ItemGroup>
       <Folder Include="Endpoints\" />
+      <Folder Include="Migrations\" />
     </ItemGroup>
 
 </Project>

@@ -10,6 +10,12 @@ namespace FocaAi.WebApi.Extensions.AppBuilder
     {
         public static void ConfigureMiddleware(this IApplicationBuilder app, IHostEnvironment env)
         {
+            // Em desenvolvimento, mostre detalhes de exceções
+            if (env.IsDevelopment())
+            {
+                app.UseDeveloperExceptionPage();
+            }
+
             // add middleware for global (API) error handling
             app.UseMiddleware<ExceptionHandlingMiddleware>();
 
@@ -30,6 +36,8 @@ namespace FocaAi.WebApi.Extensions.AppBuilder
 
         public static void ConfigureEndpoints(this WebApplication app)
         {
+            // Endpoint de health para verificar rapidamente se está respondendo
+            app.MapGet("/health", () => Results.Ok("OK"));
                       
             app.MapAdminEndpoints();
             app.MapLockoutEndpoints();

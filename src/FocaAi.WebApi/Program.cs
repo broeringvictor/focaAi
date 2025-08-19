@@ -10,6 +10,7 @@
 using FocaAi.WebApi.Extensions;
 using FocaAi.WebApi.Extensions.AppBuilder;
 using FocaAi.WebApi.Extensions.ServiceBuilder;
+using Microsoft.AspNetCore.Identity.UI.Services;
 
 
 
@@ -36,11 +37,28 @@ builder.Services.AddEmailSender(builder.Configuration); //
 builder.Services.AddStudyContext(); // Registra repositórios e serviços do domínio 'Study'
 builder.Services.AddInternalContext(); // Registra serviços para endpoints internos de desenvolvimento
 
+// Required for AuthService (revoked-token cache) and email helpers using HttpContext
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpContextAccessor();
+
+// Output Caching (required by app.UseOutputCache())
+builder.Services.AddOutputCache();
+
+
+
 #endregion
 
 #region 2. Construção da Aplicação
 
 var app = builder.Build();
+
+// Loga quando a aplicação iniciar (útil pois CreateSlimBuilder não mostra "Now listening on...")
+app.Lifetime.ApplicationStarted.Register(() =>
+{
+    var urls = app.Urls?.Any() == true ? string.Join(", ", app.Urls) : "http://localhost:5000; https://localhost:5001";
+    app.Logger.LogInformation("FocaAi.WebApi iniciado. Ambiente: {Env}. Escutando em: {Urls}", app.Environment.EnvironmentName, urls);
+    Console.WriteLine($"FocaAi.WebApi iniciado. Acesse {urls} (ex.: /scalar ou /health)");
+});
 
 #endregion
 
