@@ -10,7 +10,7 @@ namespace FocaAi.Infrastructure.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<
-        User,
+        ExtendIdentityUser,
         IdentityRole<long>,
         long,
         IdentityUserClaim<long>,
@@ -20,6 +20,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         IdentityUserToken<long>
       >(options)
 {
+    public DbSet<ExtendIdentityUser> ExtendedIdentityUsers { get; set; }
     public DbSet<FlashCard> FlashCards { get; set; } = null!;
     public DbSet<Question> Questions { get; set; } = null!;
     public DbSet<Exam> Exams { get; set; } = null!;
@@ -33,6 +34,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     {
         // Ensure Identity model (with roles) is configured
         base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
+        // Apply seed data for roles and users
+        SeedData.SeedRolesAndUsers(modelBuilder);
 
         modelBuilder.ApplyConfiguration(new TagMap());
         modelBuilder.ApplyConfiguration(new FlashCardMap());

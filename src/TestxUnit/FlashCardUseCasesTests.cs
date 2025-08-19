@@ -11,9 +11,9 @@ namespace TestxUnit;
 public class FlashCardUseCasesTests
 {
     // Helpers (sem alterações)
-    private static FocaAi.Domain.IdentityContext.Entities.User MakeUser(long id = 1)
+    private static FocaAi.Domain.IdentityContext.Entities.ExtendIdentityUser MakeUser(long id = 1)
     {
-        var user = new FocaAi.Domain.IdentityContext.Entities.User
+        var user = new FocaAi.Domain.IdentityContext.Entities.ExtendIdentityUser
         {
             Id = id,
             Email = "john@doe.com",
@@ -63,7 +63,7 @@ public class FlashCardUseCasesTests
     {
         var repo = new Mock<IRepository>();
         var userId = 99L;
-        repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync((FocaAi.Domain.IdentityContext.Entities.User?)null);
+        repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync((FocaAi.Domain.IdentityContext.Entities.ExtendIdentityUser?)null);
 
         var handler = new Handler(repo.Object);
         

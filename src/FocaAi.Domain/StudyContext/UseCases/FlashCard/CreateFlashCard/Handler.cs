@@ -12,7 +12,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
             return new Response("Dados inválidos", 400);
 
 
-        IdentityContext.Entities.User? user;
+        IdentityContext.Entities.ExtendIdentityUser? user;
         try
         {
             user = await repository.GetUserByIdAsync(request.UserId, cancellationToken);

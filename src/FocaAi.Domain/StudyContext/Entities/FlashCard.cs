@@ -28,7 +28,7 @@ public class FlashCard : Entity
     /// <summary>
     /// Obtém o usuário proprietário deste FlashCard.
     /// </summary>
-    public User User { get; private set; }
+    public ExtendIdentityUser ExtendIdentityUser { get; private set; }
     public long UserId { get; private set; }
 
     public string Statement { get; set; }
@@ -51,19 +51,19 @@ public class FlashCard : Entity
     {
         // Garantir que o objeto esteja sempre em um estado válido. ---
         _images = new List<Image>();
-        User = null!; 
+        ExtendIdentityUser = null!; 
         Statement = string.Empty; 
     }
 
     /// <summary>
     /// Cria uma nova instância de um FlashCard.
     /// </summary>
-    /// <param name="user">O usuário proprietário do FlashCard.</param>
+    /// <param name="extendIdentityUser">O usuário proprietário do FlashCard.</param>
     /// <param name="statement">O enunciado/pergunta do FlashCard.</param>
-    public FlashCard(User user, string statement, string? title = null, FocaAi.Domain.StudyContext.Enums.LawSubject? subjectsId = null)
+    public FlashCard(ExtendIdentityUser extendIdentityUser, string statement, string? title = null, FocaAi.Domain.StudyContext.Enums.LawSubject? subjectsId = null)
     {
-        User = user;
-        UserId = user.Id;
+        ExtendIdentityUser = extendIdentityUser;
+        UserId = extendIdentityUser.Id;
         Statement = statement;
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
         SubjectsId = subjectsId;

@@ -12,17 +12,17 @@ namespace FocaAi.WebApi.Services;
 public interface IJwtTokenService
 {
     // A interface não precisa de mudanças
-    string CreateToken(User user, IEnumerable<Claim> extraClaims);
+    string CreateToken(ExtendIdentityUser extendIdentityUser, IEnumerable<Claim> extraClaims);
 
     // New: create a refresh token (long-lived)
-    string CreateRefreshToken(User user, IEnumerable<Claim> extraClaims);
+    string CreateRefreshToken(ExtendIdentityUser extendIdentityUser, IEnumerable<Claim> extraClaims);
 }
 
 public class JwtTokenService(IOptions<JwtOptions> jwtOptionsAccessor) : IJwtTokenService
 {
     private readonly JwtOptions _jwtOptions = jwtOptionsAccessor.Value;
 
-    public string CreateToken(User user, IEnumerable<Claim> extraClaims)
+    public string CreateToken(ExtendIdentityUser extendIdentityUser, IEnumerable<Claim> extraClaims)
     {
         // Fallback para Secrets.JwtPrivateKey se não houver chave em JwtOptions
         var privateKey = !string.IsNullOrWhiteSpace(_jwtOptions.PrivateKey)
@@ -35,9 +35,9 @@ public class JwtTokenService(IOptions<JwtOptions> jwtOptionsAccessor) : IJwtToke
 
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
-            new(JwtRegisteredClaimNames.Name, string.IsNullOrWhiteSpace(user.FullName) ? (user.UserName ?? string.Empty) : user.FullName),
+            new(JwtRegisteredClaimNames.Sub, extendIdentityUser.Id.ToString()),
+            new(JwtRegisteredClaimNames.Email, extendIdentityUser.Email ?? string.Empty),
+            new(JwtRegisteredClaimNames.Name, string.IsNullOrWhiteSpace(extendIdentityUser.FullName) ? (extendIdentityUser.UserName ?? string.Empty) : extendIdentityUser.FullName),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("n"))
         };
 
@@ -58,7 +58,7 @@ public class JwtTokenService(IOptions<JwtOptions> jwtOptionsAccessor) : IJwtToke
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    public string CreateRefreshToken(User user, IEnumerable<Claim> extraClaims)
+    public string CreateRefreshToken(ExtendIdentityUser extendIdentityUser, IEnumerable<Claim> extraClaims)
     {
         // Fallback for key
         var privateKey = !string.IsNullOrWhiteSpace(_jwtOptions.PrivateKey)
@@ -71,9 +71,9 @@ public class JwtTokenService(IOptions<JwtOptions> jwtOptionsAccessor) : IJwtToke
 
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
-            new(JwtRegisteredClaimNames.Name, string.IsNullOrWhiteSpace(user.FullName) ? (user.UserName ?? string.Empty) : user.FullName),
+            new(JwtRegisteredClaimNames.Sub, extendIdentityUser.Id.ToString()),
+            new(JwtRegisteredClaimNames.Email, extendIdentityUser.Email ?? string.Empty),
+            new(JwtRegisteredClaimNames.Name, string.IsNullOrWhiteSpace(extendIdentityUser.FullName) ? (extendIdentityUser.UserName ?? string.Empty) : extendIdentityUser.FullName),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("n")),
             new("type", "refresh")
         };

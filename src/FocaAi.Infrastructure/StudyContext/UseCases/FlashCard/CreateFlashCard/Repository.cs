@@ -7,7 +7,7 @@ namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.CreateFlashCard;
 
 public class Repository(AppDbContext context) : IRepository
 {
-    public Task<Domain.IdentityContext.Entities.User?> GetUserByIdAsync(long userId, CancellationToken cancellationToken)
+    public Task<Domain.IdentityContext.Entities.ExtendIdentityUser?> GetUserByIdAsync(long userId, CancellationToken cancellationToken)
         => context.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
 
     public async Task SaveAsync(Domain.StudyContext.Entities.FlashCard card, CancellationToken cancellationToken)

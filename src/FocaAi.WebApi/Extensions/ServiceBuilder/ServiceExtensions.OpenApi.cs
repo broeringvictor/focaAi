@@ -1,14 +1,14 @@
-using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi.Models;
 using Microsoft.OpenApi.Models.Interfaces;
 using Scalar.AspNetCore;
 
-namespace FocaAi.WebApi.Extensions;
+namespace FocaAi.WebApi.Extensions.ServiceBuilder;
 
 public static class OpenApiExtensions
 {
     public static IServiceCollection OpenApiServices(this IServiceCollection services)
     {
+        
         services.AddEndpointsApiExplorer();
         services.AddOpenApi(options =>
         {
@@ -16,7 +16,7 @@ public static class OpenApiExtensions
             {
                 document.Components ??= new OpenApiComponents();
                 document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
-                const string schemeName = "BearerAuth";
+                const string schemeName = "Bearer";
                 if (!document.Components.SecuritySchemes.ContainsKey(schemeName))
                 {
                     document.Components.SecuritySchemes[schemeName] = new OpenApiSecurityScheme
@@ -35,24 +35,5 @@ public static class OpenApiExtensions
         return services;
     }
 
-    public static IApplicationBuilder AppOpenApiConfig(this IEndpointRouteBuilder app)
-    {
-        app.MapOpenApi();
 
-        app.MapScalarApiReference(options =>
-        {
-            options
-                .AddDocument("v1")
-                .WithTheme(ScalarTheme.Moon)
-                .WithDarkMode(true)
-                .AddPreferredSecuritySchemes("BearerAuth")
-                .AddHttpAuthentication("BearerAuth", auth => auth.Token = "")
-                .WithTitle("FocaAi API")
-                .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient)
-                .WithPersistentAuthentication();
-        });
-
-        app.MapGet("/", () => Results.Redirect("/scalar"));
-        return (IApplicationBuilder)app;
-    }
 }

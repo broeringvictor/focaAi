@@ -31,7 +31,7 @@ public class UserQuestionProgressMap : IEntityTypeConfiguration<UserQuestionProg
             .IsRequired();
             
         // --- Relacionamento com User ---
-        builder.HasOne(x => x.User)
+        builder.HasOne(x => x.ExtendIdentityUser)
             .WithMany(u => u.UserQuestionProgresses) 
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);

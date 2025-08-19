@@ -10,14 +10,14 @@ public class UserQuestionProgress : Entity
     // Construtor para EF Core
     protected UserQuestionProgress() { }
 
-    public UserQuestionProgress(User user, Question question)
+    public UserQuestionProgress(ExtendIdentityUser extendIdentityUser, Question question)
     {
         // Validações
-        ArgumentNullException.ThrowIfNull(user, nameof(user));
+        ArgumentNullException.ThrowIfNull(extendIdentityUser, nameof(extendIdentityUser));
         ArgumentNullException.ThrowIfNull(question, nameof(question));
 
-        User = user;
-        UserId = user.Id; // Atribui o ID
+        ExtendIdentityUser = extendIdentityUser;
+        UserId = extendIdentityUser.Id; // Atribui o ID
         Question = question;
         QuestionId = question.Id; // Atribui o ID
 
@@ -31,7 +31,7 @@ public class UserQuestionProgress : Entity
 
     // --- Chaves Estrangeiras e Navegação ---
     public long UserId { get; private set; } // CHAVE ADICIONADA
-    public User User { get; private set; }
+    public ExtendIdentityUser ExtendIdentityUser { get; private set; }
     
     public Guid QuestionId { get; private set; } // CHAVE ADICIONADA
     public Question Question { get; private set; }

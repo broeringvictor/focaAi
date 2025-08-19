@@ -15,14 +15,11 @@ public static class BuilderExtension
     public static void AddBuilderHandler(this WebApplicationBuilder builder)
     {
         builder.AddConfiguration();
-        // Data Annotations
         builder.Services.AddValidation();
-       
         builder.AddMediator();
         builder.AddDatabase();
         builder.AddOpenAi();
-    builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
-        // removed AddSingleton(builder.Environment) (environment already registered by framework)
+
     }
     private static void AddConfiguration(this WebApplicationBuilder builder)
     {

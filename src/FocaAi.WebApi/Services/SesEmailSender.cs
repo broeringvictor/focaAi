@@ -10,10 +10,10 @@ namespace FocaAi.WebApi.Services;
 public class SesEmailSender(
     IAmazonSimpleEmailService ses,
     ILogger<SesEmailSender> logger)
-    : Microsoft.AspNetCore.Identity.IEmailSender<User>, IEmailSender
+    : Microsoft.AspNetCore.Identity.IEmailSender<ExtendIdentityUser>, IEmailSender
 {
     // Generic Identity (used by Identity API endpoints)
-    public async Task SendConfirmationLinkAsync(User user, string email, string confirmationLink)
+    public async Task SendConfirmationLinkAsync(ExtendIdentityUser extendIdentityUser, string email, string confirmationLink)
     {
         var subject = "FocaAi - Confirme seu e-mail";
         var text = $"Confirme seu e-mail acessando: {confirmationLink}";
@@ -21,7 +21,7 @@ public class SesEmailSender(
         await SendAsync(email, subject, text, html);
     }
 
-    public async Task SendPasswordResetLinkAsync(User user, string email, string resetLink)
+    public async Task SendPasswordResetLinkAsync(ExtendIdentityUser extendIdentityUser, string email, string resetLink)
     {
         var subject = "FocaAi - Redefinição de senha";
         var text = $"Redefina sua senha acessando: {resetLink}";
@@ -29,7 +29,7 @@ public class SesEmailSender(
         await SendAsync(email, subject, text, html);
     }
 
-    public async Task SendPasswordResetCodeAsync(User user, string email, string resetCode)
+    public async Task SendPasswordResetCodeAsync(ExtendIdentityUser extendIdentityUser, string email, string resetCode)
     {
         var subject = "FocaAi - Código de redefinição de senha";
         var text = $"Seu código de redefinição é: {resetCode}";

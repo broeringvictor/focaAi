@@ -22,7 +22,7 @@ public class FlashCardMap : IEntityTypeConfiguration<FlashCard>
             .HasColumnType("NVARCHAR(MAX)")
             .IsRequired();
 
-        builder.HasOne(x => x.User)
+        builder.HasOne(x => x.ExtendIdentityUser)
             .WithMany()
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade)
