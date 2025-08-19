@@ -68,14 +68,15 @@ public class SesEmailSender(
             };
 
             var response = await ses.SendEmailAsync(request);
-            if (!response.HttpStatusCode.ToString().StartsWith("2"))
-                logger.LogWarning("SES email send failed: {Status} - {MessageId}", response.HttpStatusCode, response.MessageId);
+            var statusCode = (int)response.HttpStatusCode;
+            if (statusCode >= 200 && statusCode < 300)
+                logger.LogInformation("SES email queued to {To}. MessageId={MessageId}", toEmail, response.MessageId);
             else
-                logger.LogInformation("SES email queued to {To}", toEmail);
+                logger.LogWarning("SES email send failed: {Status} - {MessageId}", response.HttpStatusCode, response.MessageId);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "SES email send threw");
+            logger.LogError(ex, "SES email send threw for {To}", toEmail);
             throw;
         }
     }

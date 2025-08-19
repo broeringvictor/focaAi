@@ -459,3 +459,105 @@ System.InvalidOperationException: Services for database providers 'Microsoft.Ent
 2025-08-19 13:37:10.241 -03:00 [Warning] Failed to determine the https port for redirect.
 2025-08-19 13:37:11.244 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
 2025-08-19 13:37:11.959 -03:00 [Information] [TEST NOOP EMAIL] To="test-2053d65c02024508ad018c11729b9eff@a3tuvq9f.mailosaur.net" Subject="Confirme seu E-mail"
+2025-08-19 13:39:37.674 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5000; https://localhost:5001"
+2025-08-19 13:39:37.821 -03:00 [Information] Processing request: "/loginGroup/RegisterAsync"
+2025-08-19 13:39:37.828 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 13:39:38.375 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2025-08-19 13:39:38.994 -03:00 [Information] [TEST NOOP EMAIL] To="test-fbe41a2349e247b6a2b4a8eeffc57e61@a3tuvq9f.mailosaur.net" Subject="Confirme seu E-mail"
+2025-08-19 14:23:34.279 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5000; https://localhost:5001"
+2025-08-19 14:23:34.530 -03:00 [Information] Processing request: "/loginGroup/RegisterAsync"
+2025-08-19 14:23:34.537 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 14:23:35.092 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2025-08-19 14:23:38.759 -03:00 [Information] Mailosaur SMTP email queued to "test-0c76e671c4e34c838d6341ce81b6c8f8@kdoajiqk.mailosaur.net"
+2025-08-19 14:51:50.514 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5000; https://localhost:5001"
+2025-08-19 14:51:50.664 -03:00 [Information] Processing request: "/loginGroup/RegisterAsync"
+2025-08-19 14:51:50.674 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 14:51:51.677 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2025-08-19 14:52:03.694 -03:00 [Error] Mailosaur SMTP send failed
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.IO.IOException: Unable to read data from the transport connection: The connection was closed.
+   at System.Net.Mail.SmtpReplyReaderFactory.ReadLinesAsync[TIOAdapter](SmtpReplyReader caller, Boolean oneLine, CancellationToken cancellationToken)
+   at System.Net.Mail.SmtpReplyReaderFactory.ReadLineAsync[TIOAdapter](SmtpReplyReader caller, CancellationToken cancellationToken)
+   at System.Threading.Tasks.TaskToAsyncResult.End[TResult](IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.HandshakeCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at FocaAi.WebApi.Services.MailosaurSmtpEmailSender.SendAsync(String toEmail, String subject, String text, String html) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Services\MailosaurSmtpEmailSender.cs:line 85
+2025-08-19 14:52:03.717 -03:00 [Error] Failure sending mail.
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.IO.IOException: Unable to read data from the transport connection: The connection was closed.
+   at System.Net.Mail.SmtpReplyReaderFactory.ReadLinesAsync[TIOAdapter](SmtpReplyReader caller, Boolean oneLine, CancellationToken cancellationToken)
+   at System.Net.Mail.SmtpReplyReaderFactory.ReadLineAsync[TIOAdapter](SmtpReplyReader caller, CancellationToken cancellationToken)
+   at System.Threading.Tasks.TaskToAsyncResult.End[TResult](IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.HandshakeCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at FocaAi.WebApi.Services.MailosaurSmtpEmailSender.SendAsync(String toEmail, String subject, String text, String html) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Services\MailosaurSmtpEmailSender.cs:line 85
+   at FocaAi.WebApi.Endpoints.Auth.LoginRegisterEndpoints.SendEmailAsync(ExtendIdentityUser user, String token, EmailType emailType, IHttpContextAccessor httpContextAccessor, IConfiguration config, IEmailSender emailSender) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Endpoints\Auth\LoginRegisterEndpoints.cs:line 584
+   at FocaAi.WebApi.Endpoints.Auth.LoginRegisterEndpoints.<>c.<<MapLoginRegisterEndpoints>b__3_0>d.MoveNext() in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Endpoints\Auth\LoginRegisterEndpoints.cs:line 72
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.ExecuteTaskResult[T](Task`1 task, HttpContext httpContext)
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at ShareMemories.API.Middleware.TokenRevocationMiddleware.InvokeAsync(HttpContext context) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Middleware\TokenRevocationMiddleware.cs:line 42
+   at FocaAi.WebApi.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Middleware\ExceptionHandlingMiddleware.cs:line 19
+2025-08-19 14:59:08.912 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5000; https://localhost:5001"
+2025-08-19 14:59:09.075 -03:00 [Information] Processing request: "/loginGroup/RegisterAsync"
+2025-08-19 14:59:09.085 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 14:59:09.614 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2025-08-19 14:59:10.209 -03:00 [Information] [TEST NOOP EMAIL] To="test-9565ab278fb045a591d0fe0cea531429@a3tuvq9f.mailosaur.net" Subject="Confirme seu E-mail"
+2025-08-19 15:02:25.892 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 15:02:28.438 -03:00 [Information] Processing request: "/"
+2025-08-19 15:02:28.454 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 15:02:28.480 -03:00 [Information] Processing request: "/scalar"
+2025-08-19 15:02:28.494 -03:00 [Information] Processing request: "/scalar/"
+2025-08-19 15:02:28.630 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 15:02:28.634 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 15:02:28.662 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 15:02:28.702 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 15:02:28.749 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 15:02:29.193 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 15:02:29.722 -03:00 [Information] Processing request: "/favicon.ico"
+2025-08-19 15:03:00.080 -03:00 [Information] Processing request: "/loginGroup/ViewUserDetailsAsync/%7BuserName%7D"
+2025-08-19 15:03:00.096 -03:00 [Information] Processing request: "/LoginAsync"
+2025-08-19 15:08:25.944 -03:00 [Information] Processing request: "/adminGroup/UnlockAccountAsync"
+2025-08-19 15:08:25.964 -03:00 [Error] Each parameter in the deserialization constructor on type 'Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityDbContext' must bind to an object property or field on deserialization. Each parameter name and type must match with a property or field on the object. Fields are only considered when 'JsonSerializerOptions.IncludeFields' is enabled. The name match can be case-insensitive.
+System.InvalidOperationException: Each parameter in the deserialization constructor on type 'Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityDbContext' must bind to an object property or field on deserialization. Each parameter name and type must match with a property or field on the object. Fields are only considered when 'JsonSerializerOptions.IncludeFields' is enabled. The name match can be case-insensitive.
+   at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ConstructorParameterIncompleteBinding(Type parentType)
+   at System.Text.Json.Serialization.Converters.ObjectWithParameterizedConstructorConverter`1.OnTryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, T& value)
+   at System.Text.Json.Serialization.JsonConverter`1.TryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, T& value, Boolean& isPopulatedValue)
+   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.ContinueDeserialize(ReadBufferState& bufferState, JsonReaderState& jsonReaderState, ReadStack& readStack, T& value)
+   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.DeserializeAsync(Stream utf8Json, CancellationToken cancellationToken)
+   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.DeserializeAsObjectAsync(Stream utf8Json, CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Http.HttpRequestJsonExtensions.ReadFromJsonAsync(HttpRequest request, JsonTypeInfo jsonTypeInfo, CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Http.HttpRequestJsonExtensions.ReadFromJsonAsync(HttpRequest request, JsonTypeInfo jsonTypeInfo, CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<HandleRequestBodyAndCompileRequestDelegateForJson>g__TryReadBodyAsync|102_0(HttpContext httpContext, Type bodyType, String parameterTypeName, String parameterName, Boolean allowEmptyRequestBody, Boolean throwOnBadRequest, JsonTypeInfo jsonTypeInfo)
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at ShareMemories.API.Middleware.TokenRevocationMiddleware.InvokeAsync(HttpContext context) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Middleware\TokenRevocationMiddleware.cs:line 42
+   at FocaAi.WebApi.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Middleware\ExceptionHandlingMiddleware.cs:line 19
+2025-08-19 15:09:15.859 -03:00 [Information] Processing request: "/loginGroup/RegisterAsync"
+2025-08-19 15:09:17.440 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2025-08-19 15:09:22.883 -03:00 [Information] Mailosaur SMTP email queued to "victorbroeringsilva@gmail.com"
+2025-08-19 15:12:29.593 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 15:12:55.522 -03:00 [Information] Processing request: "/loginGroup/RegisterAsync"
+2025-08-19 15:12:55.537 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 15:12:56.982 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2025-08-19 15:13:00.012 -03:00 [Warning] SES email send failed: OK - "010f0198c388ce3f-031a7fe3-d45d-475c-9d58-33724ca20396-000000"
+2025-08-19 15:15:49.651 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 15:16:00.850 -03:00 [Information] Processing request: "/loginGroup/RegisterAsync"
+2025-08-19 15:16:00.862 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 15:16:02.434 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2025-08-19 15:16:05.688 -03:00 [Information] SES email queued to "victorbroerings@gmail.com". MessageId="010f0198c38ba38c-10c5a67b-f346-4cf6-978f-7bf94955f723-000000"
+2025-08-19 15:16:33.355 -03:00 [Information] Processing request: "/loginGroup/ConfirmRegisteredEmailAsync"
+2025-08-19 15:18:03.048 -03:00 [Information] Processing request: "/loginGroup/LoginAsync"
+2025-08-19 15:18:06.844 -03:00 [Information] Processing request: "/.well-known/appspecific/com.chrome.devtools.json"
+2025-08-19 15:19:08.227 -03:00 [Information] Processing request: "/loginGroup/LoginAsync"
+2025-08-19 15:20:20.263 -03:00 [Information] Processing request: "/loginGroup/ViewUserDetailsAsync/%7BuserName%7D"

@@ -9,6 +9,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using FocaAi.Domain.IdentityContext.Entities;
+using System.IO;
 
 namespace FocaAi.WebApi.IntegrationTests.Support;
 
@@ -18,24 +19,25 @@ public class TestWebAppFactory : WebApplicationFactory<Program>
     {
         builder.ConfigureAppConfiguration((ctx, cfg) =>
         {
-            var mailosaurApiKey = Environment.GetEnvironmentVariable("MAILOSAUR_API_KEY");
-            var mailosaurServerId = Environment.GetEnvironmentVariable("MAILOSAUR_SERVER_ID") ?? "a3tuvq9f";
-            var mailosaurDomain = Environment.GetEnvironmentVariable("MAILOSAUR_SERVER_DOMAIN") ?? "a3tuvq9f.mailosaur.net";
+            // Build a temporary configuration including WebApi appsettings to read Mailosaur settings
+            var solutionRoot = Directory.GetParent(AppContext.BaseDirectory)!.Parent!.Parent!.Parent!.FullName; // project root
+            var webApiPath = Path.Combine(solutionRoot, "src", "FocaAi.WebApi");
+            var tempConfig = new ConfigurationBuilder()
+                .AddJsonFile(Path.Combine(webApiPath, "appsettings.json"), optional: true)
+                .AddJsonFile(Path.Combine(webApiPath, "appsettings.Development.json"), optional: true)
+                .AddEnvironmentVariables()
+                .Build();
 
-            var inMemory = new Dictionary<string, string?>
-            {
-                ["Mailosaur:Enabled"] = string.IsNullOrWhiteSpace(mailosaurApiKey) ? "false" : "true",
-                ["Mailosaur:SmtpHost"] = "smtp.mailosaur.net",
-                ["Mailosaur:SmtpPort"] = "587",
-                ["Mailosaur:SmtpUsername"] = mailosaurApiKey,
-                ["Mailosaur:SmtpPassword"] = mailosaurApiKey,
-                ["Mailosaur:ServerId"] = mailosaurServerId,
-                ["Mailosaur:ServerDomain"] = mailosaurDomain,
+            var apiKey = tempConfig["Mailosaur:ApiKey"];
+            var serverId = tempConfig["Mailosaur:ServerId"];
+            var serverDomain = tempConfig["Mailosaur:ServerDomain"];
 
-                // Provide a dummy OpenAI key so service registration factories don't throw if resolved.
-                ["OpenAiConfiguration:ApiKey"] = Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? "dummy-openai-key"
-            };
-            cfg.AddInMemoryCollection(inMemory!);
+            if (!string.IsNullOrWhiteSpace(apiKey))
+                Environment.SetEnvironmentVariable("MAILOSAUR_API_KEY", apiKey);
+            if (!string.IsNullOrWhiteSpace(serverId))
+                Environment.SetEnvironmentVariable("MAILOSAUR_SERVER_ID", serverId);
+            if (!string.IsNullOrWhiteSpace(serverDomain))
+                Environment.SetEnvironmentVariable("MAILOSAUR_SERVER_DOMAIN", serverDomain);
         });
 
         builder.ConfigureServices(services =>
