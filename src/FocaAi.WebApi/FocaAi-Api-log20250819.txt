@@ -561,3 +561,23 @@ System.InvalidOperationException: Each parameter in the deserialization construc
 2025-08-19 15:18:06.844 -03:00 [Information] Processing request: "/.well-known/appspecific/com.chrome.devtools.json"
 2025-08-19 15:19:08.227 -03:00 [Information] Processing request: "/loginGroup/LoginAsync"
 2025-08-19 15:20:20.263 -03:00 [Information] Processing request: "/loginGroup/ViewUserDetailsAsync/%7BuserName%7D"
+2025-08-19 15:27:55.647 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 15:27:58.548 -03:00 [Information] Processing request: "/scalar/"
+2025-08-19 15:27:58.616 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 15:27:58.987 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 15:27:58.987 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 15:27:59.125 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 15:27:59.451 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 15:28:23.491 -03:00 [Information] Processing request: "/loginGroup/ViewUserDetailsAsync"
+2025-08-19 15:28:23.508 -03:00 [Error] No service for type 'System.Security.Claims.ClaimsPrincipal' has been registered.
+System.InvalidOperationException: No service for type 'System.Security.Claims.ClaimsPrincipal' has been registered.
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at lambda_method61(Closure, Object, HttpContext)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at ShareMemories.API.Middleware.TokenRevocationMiddleware.InvokeAsync(HttpContext context) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Middleware\TokenRevocationMiddleware.cs:line 42
+   at FocaAi.WebApi.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Middleware\ExceptionHandlingMiddleware.cs:line 19
+2025-08-19 15:31:39.218 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 15:31:43.457 -03:00 [Information] Processing request: "/loginGroup/ViewUserDetailsAsync"
+2025-08-19 15:31:43.527 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 15:31:44.720 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.

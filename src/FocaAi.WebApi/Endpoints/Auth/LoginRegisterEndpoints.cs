@@ -1,4 +1,5 @@
-﻿using Ardalis.GuardClauses;
+﻿using System.Security.Claims;
+using Ardalis.GuardClauses;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.Enums;
 using FocaAi.Domain.IdentityContext.UseCases.Contracts;
@@ -236,15 +237,15 @@ namespace FocaAi.WebApi.Endpoints.Auth
             .WithName("UpdateUserDetailsAsync")
             .WithSummary("Atualiza os detalhes do usuário.");
 
-            // GET: /loginGroup/ViewUserDetailsAsync/{userName}
-            loginRegisterGroup.MapGet("/ViewUserDetailsAsync/{userName}",
-                async Task<Results<Ok<string>, NotFound<string>>> (
-                    [FromRoute] string userName,
+            // GET: /loginGroup/ViewUserDetailsAsync
+            loginRegisterGroup.MapGet("/ViewUserDetailsAsync",
+                async Task<Results<Ok<string>, NotFound<string>>>(
+                    ClaimsPrincipal claimsPrincipal,
                     [FromServices] UserManager<ExtendIdentityUser> userManager) =>
                 {
-                    var user = await userManager.FindByNameAsync(userName);
+                    var user = await userManager.GetUserAsync(claimsPrincipal);
                     if (user is null)
-                        return TypedResults.NotFound("Usuário não encontrado.");
+                        return TypedResults.NotFound("Usuário não encontrado ou não autenticado.");
 
                     var roles = await userManager.GetRolesAsync(user);
                     var userDetails = new StringBuilder()
