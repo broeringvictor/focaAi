@@ -1,4 +1,5 @@
-using FocaAi.Domain.IdentityContext.UseCases.Contracts;
+using FocaAi.Domain.IdentityContext.UseCases.Email.ConfirmEmail;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Email
@@ -11,13 +12,10 @@ namespace FocaAi.WebApi.Endpoints.Identity.Email
                 async (
                     [FromQuery] string userName,
                     [FromQuery] string token,
-                    [FromServices] IAuthService authService) =>
+                    [FromServices] IMediator mediator) =>
                 {
-                    if (string.IsNullOrWhiteSpace(userName)) return Results.BadRequest("Nome de usuário é obrigatório.");
-                    if (string.IsNullOrWhiteSpace(token)) return Results.BadRequest("Token é obrigatório.");
-
-                    var resp = await authService.VerifyEmailConfirmationAsync(userName, token);
-                    return resp.IsStatus ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
+                    var resp = await mediator.Send(new Request(userName, token));
+                    return resp.IsSuccess ? Results.Ok(resp.Message) : Results.Problem(statusCode: resp.StatusCode, detail: resp.Message);
                 })
             .WithName("IdentityEmailConfirm")
             .WithSummary("Confirma o e-mail de um novo usuário.");

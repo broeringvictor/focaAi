@@ -5,6 +5,6 @@ namespace FocaAi.Domain.IdentityContext.UseCases.Email.RequestConfirmation.Contr
 public interface IRepository
 {
     Task<ExtendIdentityUser?> FindByNameAsync(string userName);
-    Task<string> GeneratePasswordResetTokenAsync(ExtendIdentityUser user);
+    Task<bool> IsEmailConfirmedAsync(ExtendIdentityUser user);
+    Task<string> GenerateEmailConfirmationTokenAsync(ExtendIdentityUser user);
 }
-

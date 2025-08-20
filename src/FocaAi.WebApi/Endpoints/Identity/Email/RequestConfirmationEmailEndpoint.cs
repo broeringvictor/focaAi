@@ -1,4 +1,5 @@
-using FocaAi.Domain.IdentityContext.UseCases.Contracts;
+using FocaAi.Domain.IdentityContext.UseCases.Email.RequestConfirmation;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Email
@@ -10,13 +11,13 @@ namespace FocaAi.WebApi.Endpoints.Identity.Email
             identity.MapPost("/request-confirmation",
                 async (
                     [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.UserNameDto dto,
-                    [FromServices] IAuthService authService) =>
+                    [FromServices] IMediator mediator) =>
                 {
                     if (string.IsNullOrWhiteSpace(dto.UserName))
                         return Results.BadRequest("Usuário não encontrado.");
 
-                    var resp = await authService.RequestConfirmationEmailAsync(dto.UserName);
-                    return resp.IsStatus ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
+                    var resp = await mediator.Send(new Request(dto.UserName));
+                    return resp.IsSuccess ? Results.Ok(resp.Message) : Results.Problem(statusCode: resp.StatusCode, detail: resp.Message);
                 })
             .WithName("IdentityEmailRequestConfirmation")
             .WithSummary("Solicita novo e-mail de confirmação (alias do reenvio).");

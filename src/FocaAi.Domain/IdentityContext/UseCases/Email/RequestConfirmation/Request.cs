@@ -4,5 +4,4 @@ using MediatR;
 
 namespace FocaAi.Domain.IdentityContext.UseCases.Email.RequestConfirmation;
 
-public readonly record struct Request(string JwtToken) : IRequest<Response>;
-
+public readonly record struct Request(string UserName) : IRequest<Response>;
