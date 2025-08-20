@@ -1,5 +1,4 @@
 using FocaAi.Domain.IdentityContext.Enums;
-using FocaAi.Domain.IdentityContext.UseCases.TwoFactor.RequestCode.Contracts;
 using FocaAi.Domain.SharedContext.UseCases.Contracts;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -8,10 +7,10 @@ namespace FocaAi.Domain.IdentityContext.UseCases.TwoFactor.RequestCode;
 
 public class Handler : IRequestHandler<Request, Response>
 {
-    private readonly IRepository _repository;
+    private readonly FocaAi.Domain.IdentityContext.UseCases.TwoFactor.RequestCode.Contracts.IRepository _repository;
     private readonly IEmailService _emailService;
 
-    public Handler(IRepository repository, IEmailService emailService)
+    public Handler(FocaAi.Domain.IdentityContext.UseCases.TwoFactor.RequestCode.Contracts.IRepository repository, IEmailService emailService)
     {
         _repository = repository;
         _emailService = emailService;
