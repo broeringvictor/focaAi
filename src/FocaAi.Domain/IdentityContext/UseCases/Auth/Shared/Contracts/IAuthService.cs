@@ -1,13 +1,14 @@
 ﻿using FocaAi.Domain.IdentityContext.UseCases.Requests;
-using FocaAi.Domain.IdentityContext.UseCases.Responses;
+using userRegister = FocaAi.Domain.IdentityContext.UseCases.Auth.Register;
+using userLogin = FocaAi.Domain.IdentityContext.UseCases.Auth.Login;
 
 namespace FocaAi.Domain.IdentityContext.UseCases.Contracts
 {
     public interface IAuthService
     {
-        Task<RefrashTokenResponse> LoginAsync(LoginUserModel user);
+        Task<RefrashTokenResponse> LoginAsync(userLogin.Request user);
         Task<RefrashTokenResponse> RefreshTokenAsync(string jwtToken, string refreshToken);
-        Task<RefrashTokenResponse> RegisterUserAsync(RegisterUserModel user);
+        Task<userRegister.Response> RegisterUserAsync(userRegister.Request user);
         Task<RefrashTokenResponse> LogoutAsync(string jwtToken);
         Task<RefrashTokenResponse> RevokeTokenLogoutAsync(string jwtToken);
         Task<RefrashTokenResponse> VerifyEmailConfirmationAsync(string userName, string token);
