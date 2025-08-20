@@ -1,4 +1,5 @@
-using FocaAi.Domain.IdentityContext.UseCases.Contracts;
+using MediatR;
+using RequestUnlock = FocaAi.Domain.IdentityContext.UseCases.Account.RequestUnlock;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Account
@@ -10,10 +11,10 @@ namespace FocaAi.WebApi.Endpoints.Identity.Account
             account.MapPost("/unlock/request",
                 async (
                     [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.UserNameDto dto,
-                    [FromServices] IAuthService authService) =>
+                    [FromServices] IMediator mediator) =>
                 {
-                    var resp = await authService.RequestUnlockAsync(dto.UserName);
-                    return resp.IsStatus ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
+                    var resp = await mediator.Send(new RequestUnlock.Request(dto.UserName));
+                    return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
             .WithName("Account.UnlockRequest")
             .WithSummary("User request to unlock their account (email sent).");

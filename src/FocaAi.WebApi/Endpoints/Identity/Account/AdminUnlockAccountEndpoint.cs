@@ -1,4 +1,6 @@
 using FocaAi.Domain.IdentityContext.UseCases.Contracts;
+using MediatR;
+using AdminUnlock = FocaAi.Domain.IdentityContext.UseCases.Account.AdminUnlock;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Account
@@ -10,10 +12,10 @@ namespace FocaAi.WebApi.Endpoints.Identity.Account
             account.MapPost("/unlock/by-admin",
                 async (
                     [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.UserNameDto dto,
-                    [FromServices] IAuthService authService) =>
+                    [FromServices] IMediator mediator) =>
                 {
-                    var resp = await authService.UnlockAccountVerifiedByAdminAsync(dto.UserName);
-                    return resp.IsStatus ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
+                    var resp = await mediator.Send(new AdminUnlock.Request(dto.UserName));
+                    return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
             .WithName("Account.UnlockByAdmin")
             .RequireAuthorization()

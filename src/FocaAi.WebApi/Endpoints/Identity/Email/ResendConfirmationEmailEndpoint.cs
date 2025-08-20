@@ -1,8 +1,4 @@
-using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.Enums;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
+using FocaAi.Domain.IdentityContext.UseCases.Contracts;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Email
@@ -11,26 +7,16 @@ namespace FocaAi.WebApi.Endpoints.Identity.Email
     {
         internal static void MapEmailResendConfirmationEndpoint(RouteGroupBuilder identity)
         {
-            identity.MapPost("/email/resend-confirmation",
-                async Task<Results<Ok<string>, BadRequest<string>>> (
+            identity.MapPost("/resend-confirmation",
+                async (
                     [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.UserNameDto dto,
-                    [FromServices] UserManager<ExtendIdentityUser> userManager,
-                    [FromServices] IEmailSender emailSender,
-                    [FromServices] IConfiguration config,
-                    [FromServices] IHttpContextAccessor httpContextAccessor) =>
+                    [FromServices] IAuthService authService) =>
                 {
-                    var user = await userManager.FindByNameAsync(dto.UserName);
-                    if (user is null)
-                        return TypedResults.BadRequest("Usuário não encontrado.");
+                    if (string.IsNullOrWhiteSpace(dto.UserName))
+                        return Results.BadRequest("Usuário não encontrado.");
 
-                    if (user.EmailConfirmed)
-                        return TypedResults.BadRequest("Este e-mail já foi confirmado.");
-
-                    var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
-                    await global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.SendEmailAsync(
-                        user, token, EmailType.ConfirmationEmail, httpContextAccessor, config, emailSender);
-
-                    return TypedResults.Ok("Um novo e-mail de confirmação foi enviado.");
+                    var resp = await authService.RequestConfirmationEmailAsync(dto.UserName);
+                    return resp.IsStatus ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
             .WithName("IdentityEmailResendConfirmation")
             .WithSummary("Reenvia o e-mail de confirmação.");

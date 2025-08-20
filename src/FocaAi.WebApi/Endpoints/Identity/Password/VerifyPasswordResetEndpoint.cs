@@ -1,4 +1,5 @@
-using FocaAi.Domain.IdentityContext.UseCases.Contracts;
+using FocaAi.Domain.IdentityContext.UseCases.Password.PasswordVerifyReset;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Password
@@ -10,15 +11,17 @@ namespace FocaAi.WebApi.Endpoints.Identity.Password
             password.MapPost("/verify-reset",
                 async (
                     [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.VerifyPasswordResetDto dto,
-                    [FromServices] IAuthService authService,
+                    [FromServices] IMediator mediator,
                     HttpContext context) =>
                 {
                     var jwt = context.Request.Cookies["jwtToken"];
                     if (string.IsNullOrWhiteSpace(jwt))
                         return Results.BadRequest("JWT não encontrado nos cookies.");
 
-                    var resp = await authService.VerifyPasswordResetAsync(jwt, dto.Token, dto.NewPassword, dto.OldPassword);
-                    return resp.IsStatus ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
+                    var response = await mediator.Send(new Request(jwt, dto.Token, dto.NewPassword, dto.OldPassword));
+                    return response.IsSuccess
+                        ? Results.Ok(response.Message)
+                        : Results.Problem(statusCode: response.StatusCode, detail: response.Message);
                 })
             .WithName("Identity.Password.VerifyReset")
             .RequireAuthorization()

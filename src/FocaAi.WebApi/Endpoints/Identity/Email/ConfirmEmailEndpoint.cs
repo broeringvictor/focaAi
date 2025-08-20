@@ -1,6 +1,4 @@
-using FocaAi.Domain.IdentityContext.Entities;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Identity;
+using FocaAi.Domain.IdentityContext.UseCases.Contracts;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Email
@@ -10,27 +8,19 @@ namespace FocaAi.WebApi.Endpoints.Identity.Email
         internal static void MapEmailConfirmEndpoint(RouteGroupBuilder identity)
         {
             identity.MapGet("/confirm",
-                async Task<Results<Ok<string>, BadRequest<string>>> (
+                async (
                     [FromQuery] string userName,
                     [FromQuery] string token,
-                    [FromServices] UserManager<ExtendIdentityUser> userManager) =>
+                    [FromServices] IAuthService authService) =>
                 {
-                    if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(token))
-                        return TypedResults.BadRequest("Nome de usuário e token são obrigatórios.");
+                    if (string.IsNullOrWhiteSpace(userName)) return Results.BadRequest("Nome de usuário é obrigatório.");
+                    if (string.IsNullOrWhiteSpace(token)) return Results.BadRequest("Token é obrigatório.");
 
-                    var user = await userManager.FindByNameAsync(userName);
-                    if (user is null)
-                        return TypedResults.BadRequest("Usuário não encontrado.");
-
-                    var result = await userManager.ConfirmEmailAsync(user, token);
-                    if (result.Succeeded)
-                        return TypedResults.Ok("E-mail confirmado com sucesso. Você já pode fazer o login.");
-
-                    return TypedResults.BadRequest($"Falha ao confirmar o e-mail: {string.Join("\n", result.Errors.Select(e => e.Description))}");
+                    var resp = await authService.VerifyEmailConfirmationAsync(userName, token);
+                    return resp.IsStatus ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
             .WithName("IdentityEmailConfirm")
             .WithSummary("Confirma o e-mail de um novo usuário.");
         }
     }
 }
-

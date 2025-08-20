@@ -1,4 +1,6 @@
 using FocaAi.Domain.IdentityContext.UseCases.Contracts;
+using MediatR;
+using VerifyUnlock = FocaAi.Domain.IdentityContext.UseCases.Account.VerifyUnlock;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Account
@@ -11,13 +13,13 @@ namespace FocaAi.WebApi.Endpoints.Identity.Account
                 async (
                     [FromQuery] string userName,
                     [FromQuery] string token,
-                    [FromServices] IAuthService authService) =>
+                    [FromServices] IMediator mediator) =>
                 {
                     if (string.IsNullOrWhiteSpace(userName)) return Results.BadRequest("Username is missing");
                     if (string.IsNullOrWhiteSpace(token)) return Results.BadRequest("Token is missing");
 
-                    var resp = await authService.UnlockAccountVerifiedByEmailAsync(userName, token);
-                    return resp.IsStatus ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
+                    var resp = await mediator.Send(new VerifyUnlock.Request(userName, token));
+                    return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
             .WithName("Account.UnlockVerify")
             .WithSummary("Verify unlock account by email link.");
