@@ -1,6 +1,7 @@
 using System.Text;
 using FocaAi.Domain;
 using FocaAi.Domain.IdentityContext.Entities;
+using FocaAi.Infrastructure.Configuration;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using OpenAI;
@@ -30,6 +31,7 @@ public static class BuilderExtension
         builder.Configuration.GetSection("WebApp").Bind(StringConfiguration.WebApp);
         builder.Configuration.GetSection("Google").Bind(StringConfiguration.Google);
         builder.Configuration.GetSection("Database").Bind(StringConfiguration.Database);
+        builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
     }
 
     private static void AddDatabase(this WebApplicationBuilder builder)

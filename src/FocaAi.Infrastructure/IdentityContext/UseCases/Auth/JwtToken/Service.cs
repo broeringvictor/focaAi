@@ -4,18 +4,21 @@ using System.Security.Cryptography;
 using System.Text;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
-using Microsoft.Extensions.Configuration;
+using FocaAi.Infrastructure.Configuration;
+// Adicionado
+using Microsoft.Extensions.Options; // Adicionado
 using Microsoft.IdentityModel.Tokens;
 
 namespace FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken
 {
     public class Service : IJwtTokenService
     {
-        private readonly IConfiguration _configuration;
+        // CORRIGIDO: Injeta IOptions<JwtOptions> em vez de IConfiguration
+        private readonly JwtOptions _jwtOptions;
 
-        public Service(IConfiguration configuration)
+        public Service(IOptions<JwtOptions> jwtOptions)
         {
-            _configuration = configuration;
+            _jwtOptions = jwtOptions.Value;
         }
 
         public string GenerateJwtToken(ExtendIdentityUser user, IList<string> roles, int refreshExpire)
@@ -32,12 +35,13 @@ namespace FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken
                 claims.Add(new Claim(ClaimTypes.Role, role));
             }
 
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
+            // CORRIGIDO: Usa as propriedades da classe JwtOptions
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.PrivateKey));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
             var token = new JwtSecurityToken(
-                issuer: _configuration["Jwt:Issuer"],
-                audience: _configuration["Jwt:Audience"],
+                issuer: _jwtOptions.Issuers,
+                audience: _jwtOptions.Audience,
                 claims: claims,
                 expires: DateTime.UtcNow.AddMinutes(refreshExpire),                                
                 signingCredentials: creds);
@@ -52,17 +56,16 @@ namespace FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken
 
         public ClaimsPrincipal GetPrincipalFromExpiredToken(string token)
         {
-            // for the claim principal we are not interested in ValidateAudience, ValidateIssuer or ValidateLifetime
             var tokenValidationParameters = new TokenValidationParameters
             {
-                ValidateActor = true,
                 ValidateIssuer = true,
                 ValidateAudience = true,
-                RequireExpirationTime = true,
                 ValidateIssuerSigningKey = true,
-                ValidIssuer = _configuration.GetSection("Jwt:Issuer").Value,
-                ValidAudience = _configuration.GetSection("Jwt:Audience").Value,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration.GetSection("Jwt:Key").Value!)),
+                // CORRIGIDO: Usa as propriedades da classe JwtOptions
+                ValidIssuer = _jwtOptions.Issuers,
+                ValidAudience = _jwtOptions.Audience,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.PrivateKey)),
+                ValidateLifetime = false // Essencial para validar tokens expirados
             };
 
             var tokenHandler = new JwtSecurityTokenHandler();
