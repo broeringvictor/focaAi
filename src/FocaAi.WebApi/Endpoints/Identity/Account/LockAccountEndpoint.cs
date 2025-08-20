@@ -1,4 +1,4 @@
-using FocaAi.Domain.IdentityContext.UseCases.Contracts;
+
 using MediatR;
 using LockAccount = FocaAi.Domain.IdentityContext.UseCases.Account.Lock;
 using Microsoft.AspNetCore.Mvc;

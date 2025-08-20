@@ -8,7 +8,7 @@ using FocaAi.Infrastructure.IdentityContext.InternalServices;
 using FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken;
 // Usings para os contratos do domínio
 
-using FocaAi.Domain.IdentityContext.UseCases.Contracts;
+
 using FocaAi.Domain.SharedContext.UseCases.Contracts;
 // Usings para os serviços de envio de e-mail da WebApi
 using FocaAi.WebApi.Services;
