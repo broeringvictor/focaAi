@@ -1,8 +1,5 @@
 using System.Security.Claims;
-using System.Text;
-using FocaAi.Domain.IdentityContext.Entities;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Identity;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Profile
@@ -12,23 +9,18 @@ namespace FocaAi.WebApi.Endpoints.Identity.Profile
         public static void MapProfileGetEndpoint(RouteGroupBuilder profile)
         {
             profile.MapGet("/",
-                async Task<Results<Ok<string>, NotFound<string>>>(
+                async (
                     ClaimsPrincipal claimsPrincipal,
-                    [FromServices] UserManager<ExtendIdentityUser> userManager) =>
+                    [FromServices] IMediator mediator) =>
                 {
-                    var user = await userManager.GetUserAsync(claimsPrincipal);
-                    if (user is null)
-                        return TypedResults.NotFound("Usuário não encontrado ou não autenticado.");
+                    var userName = claimsPrincipal.Identity?.Name;
+                    if (string.IsNullOrWhiteSpace(userName))
+                        return Results.Problem(statusCode: 401, detail: "Usuário não autenticado.");
 
-                    var roles = await userManager.GetRolesAsync(user);
-                    var userDetails = new StringBuilder()
-                        .AppendLine($"Nome de Usuário: {user.UserName}")
-                        .AppendLine($"Nome Completo: {user.FullName}")
-                        .AppendLine($"Email: {user.Email}")
-                        .AppendLine($"Perfis: {string.Join(", ", roles)}")
-                        .ToString();
-
-                    return TypedResults.Ok(userDetails);
+                    var resp = await mediator.Send(new FocaAi.Domain.IdentityContext.UseCases.Profile.Get.Request(userName));
+                    return resp.IsSuccess
+                        ? Results.Ok(resp.Data)
+                        : Results.Problem(statusCode: resp.StatusCode, detail: resp.Message);
                 })
             .RequireAuthorization()
             .WithName("Identity.Profile.Get")

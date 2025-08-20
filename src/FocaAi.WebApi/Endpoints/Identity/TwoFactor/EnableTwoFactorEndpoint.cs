@@ -1,4 +1,4 @@
-using FocaAi.Domain.IdentityContext.UseCases.Contracts;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FocaAi.WebApi.Endpoints.Identity.TwoFactor
@@ -11,10 +11,10 @@ namespace FocaAi.WebApi.Endpoints.Identity.TwoFactor
             twofa.MapPost("/enable",
                 async (
                     [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.UserNameDto dto,
-                    [FromServices] IAuthService authService) =>
+                    [FromServices] IMediator mediator) =>
                 {
-                    var resp = await authService.Enable2FactorAuthenticationForUserAsync(dto.UserName);
-                    return resp.IsStatus ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
+                    var resp = await mediator.Send(new FocaAi.Domain.IdentityContext.UseCases.TwoFactor.RequestCode.Request(dto.UserName));
+                    return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
             .WithName("Identity.TwoFactor.Enable")
             .WithSummary("Envia o código e inicia a habilitação do 2FA por e-mail.")

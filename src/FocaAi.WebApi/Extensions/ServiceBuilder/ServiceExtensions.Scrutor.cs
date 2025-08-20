@@ -96,8 +96,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IJwtTokenService, FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken.Service>();
 
         services.AddScoped<IJwtWebTokenService, JwtWebTokenService>();
-        // Sobrescreve IAuthService para Scoped.
-        services.AddScoped<IAuthService, AuthService>();
+        // Removido: IAuthService e AuthService (arquitetura migrada para MediatR por caso de uso)
         
         // Sobrescreve IEmailService para Scoped.
         services.AddScoped<IEmailService, EmailService>();

@@ -1,8 +1,7 @@
 ﻿using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.Enums;
 using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
-using FocaAi.Domain.IdentityContext.UseCases.Contracts;
-using FocaAi.Domain.IdentityContext.UseCases.Requests;
+using FocaAi.Domain.IdentityContext.DTOs; // added
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.WebUtilities;
@@ -18,7 +17,7 @@ namespace FocaAi.WebApi.Endpoints.Identity.Auth
 
         #region Private Helpers (unchanged)
 
-        public static async Task<RefrashTokenResponse> CreateTokensAndCookies(
+        public static async Task<LoginRegisterRefreshResponseDto> CreateTokensAndCookies(
             ExtendIdentityUser user,
             UserManager<ExtendIdentityUser> userManager,
             IJwtTokenService jwtTokenService,
@@ -29,7 +28,7 @@ namespace FocaAi.WebApi.Endpoints.Identity.Auth
             var jwtExpireMins = config.GetValue<int>("Jwt:JWT_TOKEN_EXPIRE_MINS", 30);
             var refreshExpireDays = config.GetValue<int>("Jwt:REFRESH_TOKEN_EXPIRE_DAYS", 7);
 
-            var response = new RefrashTokenResponse
+            var response = new LoginRegisterRefreshResponseDto
             {
                 IsStatus = true,
                 JwtToken = jwtTokenService.GenerateJwtToken(user, roles, jwtExpireMins),
