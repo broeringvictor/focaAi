@@ -5,7 +5,8 @@
 src/foca-ai-app/*
 # dotenv files
 .env
-
+*.txt
+*.log
 # User-specific files
 *.rsuser
 *.suo
