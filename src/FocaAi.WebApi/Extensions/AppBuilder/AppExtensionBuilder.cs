@@ -1,4 +1,5 @@
-﻿using FocaAi.WebApi.Endpoints.Auth;
+﻿using FocaAi.WebApi.Endpoints.Identity;
+using FocaAi.WebApi.Endpoints.Identity.Auth;
 using FocaAi.WebApi.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Scalar.AspNetCore;
@@ -38,14 +39,11 @@ namespace FocaAi.WebApi.Extensions.AppBuilder
         {
             // Endpoint de health para verificar rapidamente se está respondendo
             app.MapGet("/health", () => Results.Ok("OK"));
-                      
-            app.MapAdminEndpoints();
-            app.MapLockoutEndpoints();
-            app.MapLoginRegisterEndpoints();
-            app.MapPasswordEndpoints();
-            app.MapTokenEndpoints();
 
+            // Map all identity-related endpoints through IdentityApiV1
+            app.MapIdentityApiV1();
         }
+
         public static IApplicationBuilder AppOpenApiConfig(this IEndpointRouteBuilder app)
         {
             app.MapOpenApi();

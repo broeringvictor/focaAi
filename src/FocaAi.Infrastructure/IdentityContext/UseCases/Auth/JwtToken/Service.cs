@@ -3,17 +3,17 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.UseCases.Contracts;
+using FocaAi.Domain.IdentityContext.UseCases.Auth.Contracts;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
-namespace FocaAi.Infrastructure.IdentityContext.InternalServices
+namespace FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken
 {
-    public class JwtTokenService : IJwtTokenService
+    public class Service : IJwtTokenService
     {
         private readonly IConfiguration _configuration;
 
-        public JwtTokenService(IConfiguration configuration)
+        public Service(IConfiguration configuration)
         {
             _configuration = configuration;
         }

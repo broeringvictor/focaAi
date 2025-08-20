@@ -8,7 +8,8 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace ShareMemories.Application.Resources {
+// 1. NAMESPACE CORRIGIDO para corresponder ao seu projeto atual.
+namespace FocaAi.Infrastructure.IdentityContext.Resources {
     using System;
     
     
@@ -39,7 +40,8 @@ namespace ShareMemories.Application.Resources {
         internal static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
-                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("ShareMemories.Application.Resources.ApplicationText", typeof(ApplicationText).Assembly);
+                    // 2. CAMINHO DO RECURSO CORRIGIDO para o nome que o compilador usa no seu projeto.
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("FocaAi.Infrastructure.IdentityContext.Resources.ApplicationText", typeof(ApplicationText).Assembly);
                     resourceMan = temp;
                 }
                 return resourceMan;

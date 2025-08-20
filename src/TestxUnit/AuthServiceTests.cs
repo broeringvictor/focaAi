@@ -1,4 +1,5 @@
 using FocaAi.Domain.IdentityContext.Entities;
+using FocaAi.Domain.IdentityContext.UseCases.Auth.Contracts;
 using FocaAi.Domain.IdentityContext.UseCases.Contracts;
 using FocaAi.Domain.IdentityContext.UseCases.Requests;
 using FocaAi.Infrastructure.IdentityContext.InternalServices;

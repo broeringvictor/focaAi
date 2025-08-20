@@ -3,11 +3,11 @@ using Amazon.SimpleEmail;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.UseCases.Contracts;
 using FocaAi.Infrastructure.IdentityContext.InternalServices;
+using FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken;
 using FocaAi.WebApi.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
-using IJwtTokenService = FocaAi.Domain.IdentityContext.UseCases.Contracts.IJwtTokenService;
-using JwtTokenService = FocaAi.Infrastructure.IdentityContext.InternalServices.JwtTokenService;
+using IJwtTokenService = FocaAi.Domain.IdentityContext.UseCases.Auth.Contracts.IJwtTokenService;
 
 namespace FocaAi.WebApi.Extensions.ServiceBuilder;
 
@@ -36,7 +36,7 @@ public static class ServiceExtensionsEmail
         }
 
         // JWT token service required by AuthService
-        services.AddScoped<IJwtTokenService, JwtTokenService>();
+        services.AddScoped<IJwtTokenService, Service>();
 
         // Register AuthService for endpoints
         services.AddScoped<IAuthService, AuthService>();

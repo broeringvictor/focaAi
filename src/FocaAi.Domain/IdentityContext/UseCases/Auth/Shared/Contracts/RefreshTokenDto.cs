@@ -1,6 +1,6 @@
-﻿namespace FocaAi.Domain.IdentityContext.UseCases.Requests
+﻿namespace FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts
 {
-    public class RefreshTokenModel
+    public class RefreshTokenDto
     {
         public string JwtToken { get; set; } = string.Empty;    
         public string JwtRefreshToken { get; set; } = string.Empty;

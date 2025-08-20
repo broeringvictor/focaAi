@@ -581,3 +581,163 @@ System.InvalidOperationException: No service for type 'System.Security.Claims.Cl
 2025-08-19 15:31:43.457 -03:00 [Information] Processing request: "/loginGroup/ViewUserDetailsAsync"
 2025-08-19 15:31:43.527 -03:00 [Warning] Failed to determine the https port for redirect.
 2025-08-19 15:31:44.720 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2025-08-19 17:13:39.666 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 17:14:04.037 -03:00 [Information] Processing request: "/"
+2025-08-19 17:14:04.065 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 17:14:06.109 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2025-08-19 17:14:08.357 -03:00 [Information] Processing request: "/scalar"
+2025-08-19 17:14:08.389 -03:00 [Information] Processing request: "/scalar/"
+2025-08-19 17:14:08.598 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:14:08.599 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:14:08.720 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:14:08.864 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:14:09.377 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:14:09.575 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:16:22.943 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 17:18:18.421 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 17:18:47.090 -03:00 [Information] Processing request: "/"
+2025-08-19 17:18:47.114 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 17:18:47.466 -03:00 [Information] Processing request: "/scalar"
+2025-08-19 17:18:47.517 -03:00 [Information] Processing request: "/scalar/"
+2025-08-19 17:18:48.146 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:18:48.154 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:18:48.398 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:18:49.153 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:18:55.794 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:18:55.795 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:28:33.372 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 17:29:37.401 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 17:29:37.997 -03:00 [Information] Processing request: "/scalar/"
+2025-08-19 17:29:38.046 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 17:29:38.487 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:29:38.487 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:29:38.561 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:29:38.563 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:29:38.654 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:29:39.142 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:40:01.525 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 17:40:04.367 -03:00 [Information] Processing request: "/scalar/"
+2025-08-19 17:40:04.390 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 17:40:05.138 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:40:05.152 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:40:05.395 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:40:05.711 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:40:05.712 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:40:05.974 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:42:26.330 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 17:42:30.254 -03:00 [Information] Processing request: "/scalar/"
+2025-08-19 17:42:30.269 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 17:42:30.884 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:42:30.884 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:42:31.030 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:42:31.035 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:42:31.030 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:42:31.921 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:44:07.786 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 17:44:08.324 -03:00 [Information] Processing request: "/scalar/"
+2025-08-19 17:44:08.349 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 17:44:09.756 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2025-08-19 17:44:12.680 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:44:12.680 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:44:12.710 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:44:12.711 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:44:12.787 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:44:13.208 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:44:52.910 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 17:46:18.574 -03:00 [Information] Processing request: "/scalar/"
+2025-08-19 17:46:18.608 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 17:46:19.252 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:46:19.252 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:46:19.312 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:46:19.315 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:46:19.381 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:46:19.996 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:46:26.585 -03:00 [Information] Processing request: "/"
+2025-08-19 17:46:26.602 -03:00 [Information] Processing request: "/scalar"
+2025-08-19 17:46:26.624 -03:00 [Information] Processing request: "/scalar/"
+2025-08-19 17:46:26.645 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:46:26.645 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:46:26.662 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:46:26.701 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:46:27.104 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:46:27.250 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:57:13.813 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 17:57:18.665 -03:00 [Information] Processing request: "/scalar/"
+2025-08-19 17:57:18.683 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 17:57:19.279 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:57:19.291 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:57:19.347 -03:00 [Information] Processing request: "/scalar/scalar.aspnetcore.js"
+2025-08-19 17:57:19.347 -03:00 [Information] Processing request: "/scalar/scalar.js"
+2025-08-19 17:57:19.601 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:57:20.043 -03:00 [Information] Processing request: "/openapi/v1.json"
+2025-08-19 17:57:54.713 -03:00 [Information] Processing request: "/api/v1/identity/auth/register"
+2025-08-19 17:57:56.504 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+2025-08-19 17:58:23.437 -03:00 [Information] Processing request: "/api/v1/identity/auth/register"
+2025-08-19 17:58:46.193 -03:00 [Information] Processing request: "/api/v1/identity/auth/register"
+2025-08-19 17:58:48.007 -03:00 [Error] SES email send threw for "victor@victorbroering.adv.br"
+Amazon.SimpleEmail.Model.MessageRejectedException: Email address is not verified. The following identities failed the check in region US-EAST-2: victor@victorbroering.adv.br
+ ---> Amazon.Runtime.Internal.HttpErrorResponseException: Exception of type 'Amazon.Runtime.Internal.HttpErrorResponseException' was thrown.
+   at Amazon.Runtime.HttpWebRequestMessage.ProcessHttpResponseMessage(HttpResponseMessage responseMessage)
+   at Amazon.Runtime.HttpWebRequestMessage.GetResponseAsync(CancellationToken cancellationToken)
+   at Amazon.Runtime.Internal.HttpHandler`1.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.Unmarshaller.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.ErrorHandler.InvokeAsync[T](IExecutionContext executionContext)
+   --- End of inner exception stack trace ---
+   at Amazon.Runtime.Internal.HttpErrorResponseExceptionHandler.HandleExceptionStream(IRequestContext requestContext, IWebResponseData httpErrorResponse, HttpErrorResponseException exception, Stream responseStream)
+   at Amazon.Runtime.Internal.HttpErrorResponseExceptionHandler.HandleExceptionAsync(IExecutionContext executionContext, HttpErrorResponseException exception)
+   at Amazon.Runtime.Internal.ExceptionHandler`1.HandleAsync(IExecutionContext executionContext, Exception exception)
+   at Amazon.Runtime.Internal.ErrorHandler.ProcessExceptionAsync(IExecutionContext executionContext, Exception exception)
+   at Amazon.Runtime.Internal.ErrorHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.CallbackHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.Signer.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.EndpointDiscoveryHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.EndpointDiscoveryHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.RetryHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.RetryHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.CallbackHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.BaseAuthResolverHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.CallbackHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.ErrorCallbackHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.MetricsHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at FocaAi.WebApi.Services.SesEmailSender.SendAsync(String toEmail, String subject, String text, String html) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Services\SesEmailSender.cs:line 70
+2025-08-19 17:58:48.389 -03:00 [Error] Email address is not verified. The following identities failed the check in region US-EAST-2: victor@victorbroering.adv.br
+Amazon.SimpleEmail.Model.MessageRejectedException: Email address is not verified. The following identities failed the check in region US-EAST-2: victor@victorbroering.adv.br
+ ---> Amazon.Runtime.Internal.HttpErrorResponseException: Exception of type 'Amazon.Runtime.Internal.HttpErrorResponseException' was thrown.
+   at Amazon.Runtime.HttpWebRequestMessage.ProcessHttpResponseMessage(HttpResponseMessage responseMessage)
+   at Amazon.Runtime.HttpWebRequestMessage.GetResponseAsync(CancellationToken cancellationToken)
+   at Amazon.Runtime.Internal.HttpHandler`1.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.Unmarshaller.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.ErrorHandler.InvokeAsync[T](IExecutionContext executionContext)
+   --- End of inner exception stack trace ---
+   at Amazon.Runtime.Internal.HttpErrorResponseExceptionHandler.HandleExceptionStream(IRequestContext requestContext, IWebResponseData httpErrorResponse, HttpErrorResponseException exception, Stream responseStream)
+   at Amazon.Runtime.Internal.HttpErrorResponseExceptionHandler.HandleExceptionAsync(IExecutionContext executionContext, HttpErrorResponseException exception)
+   at Amazon.Runtime.Internal.ExceptionHandler`1.HandleAsync(IExecutionContext executionContext, Exception exception)
+   at Amazon.Runtime.Internal.ErrorHandler.ProcessExceptionAsync(IExecutionContext executionContext, Exception exception)
+   at Amazon.Runtime.Internal.ErrorHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.CallbackHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.Signer.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.EndpointDiscoveryHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.EndpointDiscoveryHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.RetryHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.RetryHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.CallbackHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.BaseAuthResolverHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.CallbackHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.ErrorCallbackHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at Amazon.Runtime.Internal.MetricsHandler.InvokeAsync[T](IExecutionContext executionContext)
+   at FocaAi.WebApi.Services.SesEmailSender.SendAsync(String toEmail, String subject, String text, String html) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Services\SesEmailSender.cs:line 70
+   at FocaAi.WebApi.Services.SesEmailSender.SendEmailAsync(String email, String subject, String htmlMessage) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Services\SesEmailSender.cs:line 44
+   at FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.SendEmailAsync(ExtendIdentityUser user, String token, EmailType emailType, IHttpContextAccessor httpContextAccessor, IConfiguration config, IEmailSender emailSender) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Endpoints\Identity\Auth\LoginRegisterEndpoints.cs:line 164
+   at FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.<>c.<<MapRegisterEndpoint>b__7_0>d.MoveNext() in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Endpoints\Identity\Auth\RegisterEndpoint.cs:line 51
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.ExecuteTaskResult[T](Task`1 task, HttpContext httpContext)
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at ShareMemories.API.Middleware.TokenRevocationMiddleware.InvokeAsync(HttpContext context) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Middleware\TokenRevocationMiddleware.cs:line 42
+   at FocaAi.WebApi.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in C:\Users\User\RiderProjects\project\src\FocaAi.WebApi\Middleware\ExceptionHandlingMiddleware.cs:line 19
+2025-08-19 17:59:11.591 -03:00 [Information] FocaAi.WebApi iniciado. Ambiente: "Development". Escutando em: "http://localhost:5227"
+2025-08-19 17:59:13.717 -03:00 [Information] Processing request: "/api/v1/identity/auth/register"
+2025-08-19 17:59:13.751 -03:00 [Warning] Failed to determine the https port for redirect.
+2025-08-19 17:59:16.920 -03:00 [Warning] Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.

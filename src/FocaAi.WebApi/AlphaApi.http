@@ -21,6 +21,8 @@ Content-Type: application/json
     client.global.set("refreshToken", response.body.refreshToken);
 %}
 
+
+
 ###
 
 # @name checkAuth
@@ -40,13 +42,31 @@ Accept: application/json
 ### Identity - Register
 ### ---------------------------------------------------------
 # @name register
-POST {{AlphaApi_HostAddress}}/api/v1/identity/register
+# @name register
+POST {{AlphaApi_HostAddress}}/api/v1/identity/auth/register
 Content-Type: application/json
 
 {
-    "email": "novo.usuario+{{$timestamp}}@email.com",
-    "password": "Str0ngP@ss!"
+  "fullName": "Usuario Teste Dinamico",
+  "userName": "victorbroeringsilva@gmail.com",
+  "email": "victorbroeringsilva@gmail.com",
+  "password": "I8sgbf8f@@",
+  "confirmPassword": "I8sgbf8f@@",
+  "isPersistent": false
 }
+> {%
+    client.test("Registro retornou status esperado", function() {
+        client.assert(
+            response.status === 200 || response.status === 400,
+            "A resposta deve ser 200 (sucesso) ou 400 (usuário já existe)"
+        );
+    });
+
+    if (response.status === 200) {
+        // Exemplo de como você poderia capturar dados da resposta
+        // client.global.set("userId", response.body.userId);
+    }
+%}
 
 ### (Exemplo de tentativa com e-mail inválido)
 # @name registerInvalid

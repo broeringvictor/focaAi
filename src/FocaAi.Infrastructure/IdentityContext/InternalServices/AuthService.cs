@@ -1,12 +1,13 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
+using System.Net.Mime;
 using System.Security.Claims;
 using System.Text;
 using Ardalis.GuardClauses;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.Enums;
+using FocaAi.Domain.IdentityContext.UseCases.Auth.Contracts;
 using FocaAi.Domain.IdentityContext.UseCases.Contracts;
 using FocaAi.Domain.IdentityContext.UseCases.Requests;
-using FocaAi.Domain.IdentityContext.UseCases.Responses;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -16,8 +17,9 @@ using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
-using ShareMemories.Application.Resources;
-
+using FocaAi.Infrastructure.IdentityContext.Resources;
+using userRegister = FocaAi.Domain.IdentityContext.UseCases.Auth.Register;
+using userLogin = FocaAi.Domain.IdentityContext.UseCases.Auth.Login
 namespace FocaAi.Infrastructure.IdentityContext.InternalServices
 {
     #region Summary
@@ -75,107 +77,60 @@ namespace FocaAi.Infrastructure.IdentityContext.InternalServices
 
         #region Core Authentication APIs
 
-        public async Task<RefrashTokenResponse> RegisterUserAsync(RegisterUserModel user)
+// 1. A assinatura do método foi atualizada para usar seu novo 'Request'.
+    public async Task<userRegister.Response> RegisterUserAsync(userRegister.Request userRequest) 
+    {
+        // Usando a cláusula de guarda para validar o DTO interno
+        Guard.Against.Null(userRequest.Data, nameof(userRequest.Data), "User credentials are not valid");
+
+        const string defaultRole = "User";
+        
+        // Verificamos se o e-mail (que também será o username) já existe
+        if (await IsUsernameOrEmailTakenAsync(userRequest.Data.Email, userRequest.Data.Email))
         {
-            Guard.Against.Null(user, nameof(user), "User credentials are not valid");
-
-            const string defaultRole = "User";
-            var registerResponse = new RefrashTokenResponse { Message = $"Username: {user.UserName} registered successfully. You can now login" };
-
-            if (await IsUsernameOrEmailTakenAsync(user.UserName, user.Email))
-            {
-                registerResponse.Message = $"Username {user.UserName} or Email {user.Email}, already exists within the system";
-                return registerResponse;
-            }
-
-            var identityUser = new ExtendIdentityUser
-            {
-                UserName = user.UserName,
-                Email = user.Email,
-                FullName = user.FullName,
-                LastUpdated = DateTime.UtcNow,
-                EmailConfirmed = !_identityOptions.Value.SignIn.RequireConfirmedEmail,
-            };
-
-            if (!await _roleManager.RoleExistsAsync(defaultRole))
-            {
-                registerResponse.Message = $"Role: {defaultRole} - doesn't exist.";
-                return registerResponse;
-            }
-
-            var result = await _userManager.CreateAsync(identityUser, user.Password);
-            if (!result.Succeeded)
-            {
-                var errors = new StringBuilder();
-                result.Errors.ToList().ForEach(err => errors.AppendLine(err.Description));
-                registerResponse.Message = errors.ToString();
-                return registerResponse;
-            }
-
-            var roleAssignResult = await _userManager.AddToRoleAsync(identityUser, "User");
-            if (!roleAssignResult.Succeeded)
-            {
-                var roleErrors = new StringBuilder();
-                roleAssignResult.Errors.ToList().ForEach(err => roleErrors.AppendLine(err.Description));
-                registerResponse.Message = $"Username: {user.UserName} registered, but there was an issue assigning roles: {roleErrors}";
-                return registerResponse;
-            }
-
-            if (_identityOptions.Value.SignIn.RequireConfirmedEmail)
-            {
-                string verificationCode = await _userManager.GenerateEmailConfirmationTokenAsync(identityUser);
-                await SendEmailTaskAsync(identityUser, verificationCode, EmailType.ConfirmationEmail);
-                registerResponse.Message = $"Username: {user.UserName} registered successfully. A confirmation email has been sent to {identityUser.Email}.";
-            }
-
-            registerResponse.IsStatus = true;
-            return registerResponse;
+            // 2. A resposta agora usa a sua nova classe 'Response'
+            return new userRegister.Response($"O e-mail '{userRequest.Data.Email}' já está em uso.", 400);
         }
 
-        public async Task<RefrashTokenResponse> LoginAsync(LoginUserModel user)
+        var identityUser = new ExtendIdentityUser
         {
-            Guard.Against.Null(user, nameof(user), "User credentials are not valid");
+            // 3. AQUI ESTÁ A MUDANÇA: UserName e Email recebem o mesmo valor!
+            UserName = userRequest.Data.Email,
+            Email = userRequest.Data.Email,
+            FullName = userRequest.Data.FullName,
+            LastUpdated = DateTime.UtcNow,
+            EmailConfirmed = !_identityOptions.Value.SignIn.RequireConfirmedEmail,
+        };
 
-            var response = new RefrashTokenResponse();
-            var identityUser = await _userManager.FindByNameAsync(user.UserName);
-
-            if (identityUser is null)
-            {
-                response.Message = "Credentials are not valid";
-                return response;
-            }
-
-            if (_identityOptions.Value.SignIn.RequireConfirmedEmail && !await _userManager.IsEmailConfirmedAsync(identityUser))
-            {
-                response.Message = "User has not yet confirmed their email address. Check your Spam folder";
-                return response;
-            }
-
-            if (await _userManager.IsLockedOutAsync(identityUser))
-            {
-                response.Message = $"Account is locked. Please wait {_identityOptions.Value.Lockout.DefaultLockoutTimeSpan.TotalMinutes} minutes before trying again.";
-                return response;
-            }
-
-            await _signInManager.SignOutAsync();
-            var loginResult = await _signInManager.PasswordSignInAsync(identityUser, user.Password, user.IsPersistent, lockoutOnFailure: true);
-
-            if (loginResult.Succeeded)
-            {
-                IList<string> roles = await VerifyUserRolesAsync(identityUser);
-                await AssignJwtTokensResponse(response, identityUser, roles);
-            }
-            else if (loginResult.IsLockedOut || loginResult.IsNotAllowed)
-            {
-                response.Message = $"Account is either locked (wait {_identityOptions.Value.Lockout.DefaultLockoutTimeSpan} minutes) or you are not allowed to sign-in.";
-            }
-            else
-            {
-                response.Message = "Invalid login attempt. Please check your username and password.";
-            }
-
-            return response;
+        if (!await _roleManager.RoleExistsAsync(defaultRole))
+        {
+            return new userRegister.Response($"A role padrão '{defaultRole}' não existe.", 500);
         }
+
+        var result = await _userManager.CreateAsync(identityUser, userRequest.Data.Password);
+        if (!result.Succeeded)
+        {
+            var errors = new StringBuilder();
+            result.Errors.ToList().ForEach(err => errors.AppendLine(err.Description));
+            return new userRegister.Response(errors.ToString(), 400);
+        }
+
+        await _userManager.AddToRoleAsync(identityUser, defaultRole);
+        
+        var message = $"Usuário {identityUser.UserName} registrado com sucesso.";
+
+        if (_identityOptions.Value.SignIn.RequireConfirmedEmail)
+        {
+            string verificationCode = await _userManager.GenerateEmailConfirmationTokenAsync(identityUser);
+            await SendEmailTaskAsync(identityUser, verificationCode, EmailType.ConfirmationEmail);
+            message += " Um e-mail de confirmação foi enviado.";
+        }
+        
+        // Retorna uma resposta de sucesso
+        return new userRegister.Response(message, 201);
+    }
+
+
 
         public async Task<RefrashTokenResponse> LogoutAsync(string jwtToken)
         {
