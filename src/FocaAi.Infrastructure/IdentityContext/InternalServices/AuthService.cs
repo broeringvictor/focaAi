@@ -5,7 +5,7 @@ using System.Text;
 using Ardalis.GuardClauses;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.Enums;
-using FocaAi.Domain.IdentityContext.UseCases.Auth.Contracts;
+using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
 using FocaAi.Domain.IdentityContext.UseCases.Contracts;
 using FocaAi.Domain.IdentityContext.UseCases.Requests;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -19,7 +19,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using FocaAi.Infrastructure.IdentityContext.Resources;
 using userRegister = FocaAi.Domain.IdentityContext.UseCases.Auth.Register;
-using userLogin = FocaAi.Domain.IdentityContext.UseCases.Auth.Login
+using userLogin = FocaAi.Domain.IdentityContext.UseCases.Auth.Login;
 namespace FocaAi.Infrastructure.IdentityContext.InternalServices
 {
     #region Summary
@@ -408,6 +408,11 @@ namespace FocaAi.Infrastructure.IdentityContext.InternalServices
         #endregion
 
         #region Token Management APIs
+
+        public Task<RefrashTokenResponse> LoginAsync(userLogin.Request user)
+        {
+            throw new NotImplementedException();
+        }
 
         public async Task<RefrashTokenResponse> RefreshTokenAsync(string jwtToken, string refreshToken)
         {

@@ -9,7 +9,7 @@ namespace FocaAi.WebApi.Endpoints.Identity.Email
     {
         internal static void MapEmailConfirmEndpoint(RouteGroupBuilder identity)
         {
-            identity.MapGet("/email/confirm",
+            identity.MapGet("/confirm",
                 async Task<Results<Ok<string>, BadRequest<string>>> (
                     [FromQuery] string userName,
                     [FromQuery] string token,

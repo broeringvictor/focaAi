@@ -1,6 +1,6 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.Enums;
-using FocaAi.Domain.IdentityContext.UseCases.Auth.Contracts;
+using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
 using FocaAi.Domain.IdentityContext.UseCases.Contracts;
 using FocaAi.Domain.IdentityContext.UseCases.Requests;
 using Microsoft.AspNetCore.Identity;
@@ -52,13 +52,10 @@ namespace FocaAi.WebApi.Endpoints.Identity.Auth
                     }
 
                     if (result.Succeeded)
-                    {
-                        var response = await IdentityEndpoints.CreateTokensAndCookies(user, userManager, jwtTokenService, config, httpContext);
-                        #if DEBUG
+                    { 
+                        var response = await CreateTokensAndCookies(user, userManager, jwtTokenService, config, httpContext);
+                       
                         return Results.Ok(response);
-                        #else
-                        return Results.Ok(new { message = "Login realizado com sucesso." });
-                        #endif
                     }
 
                     return Results.BadRequest("Credenciais inválidas.");

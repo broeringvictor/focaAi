@@ -1,6 +1,6 @@
 ﻿using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.Enums;
-using FocaAi.Domain.IdentityContext.UseCases.Auth.Contracts;
+using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
 using FocaAi.Domain.IdentityContext.UseCases.Contracts;
 using FocaAi.Domain.IdentityContext.UseCases.Requests;
 using Microsoft.AspNetCore.Identity;

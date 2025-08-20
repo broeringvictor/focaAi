@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using System;
 using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Request;
 using System.Security.Claims;
+using Response = FocaAi.Domain.IdentityContext.UseCases.Auth.Login.Response;
 
 namespace TestxUnit;
 

@@ -3,7 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.UseCases.Auth.Contracts;
+using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
@@ -23,7 +23,7 @@ namespace FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken
             var claims = new List<Claim>
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()), // used to make a token unique (later used in Revoking a token)
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()), 
                 new Claim(ClaimTypes.Name, user.UserName!)
             };
 

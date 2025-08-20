@@ -1,4 +1,5 @@
 using FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard;
+using ResponseData = FocaAi.Domain.IdentityContext.UseCases.Auth.Login.ResponseData;
 
 namespace FocaAi.Domain.IdentityContext.UseCases.Auth.Register;
 
