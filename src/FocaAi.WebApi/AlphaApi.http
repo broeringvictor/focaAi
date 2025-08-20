@@ -48,11 +48,9 @@ Content-Type: application/json
 
 {
   "fullName": "Usuario Teste Dinamico",
-  "userName": "victorbroeringsilva@gmail.com",
-  "email": "victorbroeringsilva@gmail.com",
+  "email": "victorbroerings@gmail.com",
   "password": "I8sgbf8f@@",
-  "confirmPassword": "I8sgbf8f@@",
-  "isPersistent": false
+  "confirmPassword": "I8sgbf8f@@"
 }
 > {%
     client.test("Registro retornou status esperado", function() {

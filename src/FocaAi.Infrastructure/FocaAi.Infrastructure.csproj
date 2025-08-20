@@ -18,11 +18,9 @@
       <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.0-alpha.1.24416.8" />
       <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.0-alpha.1.24416.8" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.0-rtm.24514.19" />
-      <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.8" />
-      <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="9.0.8" />
-      <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.8" />
-  <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="9.0.8" />
-  <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
+
+  <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0-preview.6.25358.103" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0-preview.6.25358.103" />
   <PackageReference Include="Microsoft.ML.Tokenizers" Version="2.0.0-preview.25373.1" />
   <PackageReference Include="Microsoft.ML.Tokenizers.Data.Cl100kBase" Version="2.0.0-preview.25373.1" />
   <PackageReference Include="OpenAI" Version="2.3.0" />

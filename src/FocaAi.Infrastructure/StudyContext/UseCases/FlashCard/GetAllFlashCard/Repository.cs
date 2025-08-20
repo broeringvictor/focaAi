@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FocaAi.Domain.SharedContext.ValueObjects;
 
+
 namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.GetAllFlashCard;
 
 public class Repository(AppDbContext context) : IRepository

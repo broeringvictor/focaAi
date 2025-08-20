@@ -38,48 +38,6 @@ namespace FocaAi.WebApi.Extensions;
 
 public static class StudyContextEndpoints
 {
-    public static void AddStudyContext(this IServiceCollection services)
-    {
-        #region Vector Search and Generate Embeddings
-        services.AddTransient<
-            VectorSearchDomain.Contracts.IRepository,
-            VectorSearchInfrastructure.Repository>();
-
-        services.AddTransient<
-            GenerateEmbeddingsDomain.Contracts.IRepository,
-            GenerateEmbeddingsInfrastructure.Repository>();
-        services.AddTransient<
-            GenerateEmbeddingsDomain.Contracts.IService,
-            GenerateEmbeddingsInfrastructure.Service>();
-        #endregion
-
-        #region FlashCard Use Cases
-        services.AddTransient<
-            CreateFlashCardDomain.Contracts.IRepository,
-            CreateFlashCardInfrastructure.Repository>();
-
-        services.AddTransient<
-            UpdateFlashCardDomain.Contracts.IRepository,
-            UpdateFlashCardInfrastructure.Repository>();
-
-        services.AddTransient<
-            DeleteFlashCardDomain.Contracts.IRepository,
-            DeleteFlashCardInfrastructure.DeleteFlashCard.Repository>();
-
-        services.AddTransient<GetAllFlashCardDomain.Contracts.IRepository, 
-            GetAllFlashCardInfrastructure.Repository>();
-        
-        #endregion
-
-        #region Question Use Case
-        services.AddTransient<
-            ClassifySubjectsDomain.Contracts.IRepository,
-            ClassifySubjectsInfrastructure.Repository>();
-        services.AddTransient<
-            ClassifySubjectsDomain.Contracts.IService,
-            ClassifySubjectsInfrastructure.Service>();
-        #endregion
-    }
 
     public static IEndpointRouteBuilder MapStudyApiV1(this IEndpointRouteBuilder routes)
     {

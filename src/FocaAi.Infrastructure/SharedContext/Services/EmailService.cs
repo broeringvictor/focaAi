@@ -1,13 +1,10 @@
-// FocaAi.Infrastructure/SharedContext/Services/EmailService.cs
-
 using FocaAi.Domain.IdentityContext.Enums;
 using FocaAi.Domain.SharedContext.UseCases.Contracts;
+using FocaAi.Infrastructure.IdentityContext.Resources;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
-
-// ... outras importações
 
 namespace FocaAi.Infrastructure.SharedContext.Services;
 
@@ -29,7 +26,6 @@ public class EmailService : IEmailService
 
     public async Task SendTransactionalEmailAsync(EmailRequest request)
     {
-        // TODA A LÓGICA DO SEU MÉTODO ESTÁTICO VEM PARA CÁ
         var http = _httpContextAccessor.HttpContext;
         var baseDomain = http is not null
             ? $"{http.Request.Scheme}://{http.Request.Host}"
@@ -45,6 +41,7 @@ public class EmailService : IEmailService
         string subject = "";
         string message = "";
 
+        // --- LÓGICA ATUALIZADA PARA USAR SEMPRE OS TEMPLATES DO .RESX ---
         switch (request.EmailType)
         {
             case EmailType.ConfirmationEmail:
@@ -53,14 +50,58 @@ public class EmailService : IEmailService
                 var link = QueryHelpers.AddQueryString(baseUrl, "userName", request.User.UserName!);
                 link = QueryHelpers.AddQueryString(link, "token", request.Token);
                 subject = "Confirme seu E-mail";
-                message = $"Olá {request.User.FullName}, por favor confirme seu e-mail clicando neste link: {link}";
+                message = string.Format(ApplicationText.ConfirmEmailTemplate, request.User.FullName, link);
                 break;
             }
-            
+            case EmailType.PasswordReset:
+            {
+                subject = "Redefinição de Senha";
+                message = string.Format(ApplicationText.ResetPasswordTemplate, request.User.FullName, request.Token);
+                break;
+            }
             case EmailType.TwoFactorAuthenticationLogin:
             {
                 subject = "Seu código de 2FA";
-                message = $"Olá {request.User.FullName}, seu código de autenticação é: {request.Token}";
+                message = string.Format(ApplicationText.TwoFactorAuthenticationTemplate, request.User.FullName, request.Token);
+                break;
+            }
+            case EmailType.TwoFactorAuthenticationEnabled:
+            {
+                subject = "2FA Habilitado";
+                message = string.Format(ApplicationText.EnableTwoFactorAuthenticationTemplate, request.User.FullName);
+                break;
+            }
+            case EmailType.TwoFactorAuthenticationDisabled:
+            {
+                subject = "2FA Desabilitado";
+                message = string.Format(ApplicationText.DisableTwoFactorAuthenticationTemplate, request.User.FullName);
+                break;
+            }
+            case EmailType.UnlocKAccountRequested:
+            {
+                var baseUrl = MakeAbsolute(_config["EnvironmentUnlockVerifyApiUrl"]);
+                var link = QueryHelpers.AddQueryString(baseUrl, "userName", request.User.UserName!);
+                link = QueryHelpers.AddQueryString(link, "token", request.Token);
+                subject = "Solicitação de Desbloqueio de Conta";
+                message = string.Format(ApplicationText.UnlockAccountTemplate, request.User.FullName, link);
+                break;
+            }
+            case EmailType.DetailsUpdated:
+            {
+                subject = "Dados da Conta Atualizados";
+                message = string.Format(ApplicationText.UserDetailsUpdatedTemplate, request.User.FullName);
+                break;
+            }
+            case EmailType.AccountLocked:
+            {
+                subject = "Conta Bloqueada";
+                message = string.Format(ApplicationText.LockoutTemplate, request.User.FullName);
+                break;
+            }
+            case EmailType.AdminUnlockAccount:
+            {
+                subject = "Conta Desbloqueada";
+                message = string.Format(ApplicationText.AdminUnlockedTemplate, request.User.FullName);
                 break;
             }
         }

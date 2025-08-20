@@ -1,5 +1,5 @@
-using FocaAi.Domain.IdentityContext.UseCases.Auth.Contracts;
 using FocaAi.Domain.IdentityContext.UseCases.Auth.Login.Contracts;
+using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
 using MediatR;
 using Microsoft.Extensions.Configuration;
 
@@ -9,12 +9,12 @@ public class Handler : IRequestHandler<Request, Response>
 {
     private readonly IRepository _authRepository;
     private readonly IJwtTokenService _jwtTokenService;
-    private readonly IConfiguration _configuration; // Adicionar esta dependência
+    private readonly IConfiguration _configuration; 
 
     public Handler(
         IRepository authRepository,
         IJwtTokenService jwtTokenService,
-        IConfiguration configuration) // Adicionar esta dependência
+        IConfiguration configuration)
     {
         _authRepository = authRepository;
         _jwtTokenService = jwtTokenService;
@@ -41,12 +41,14 @@ public class Handler : IRequestHandler<Request, Response>
 
         if (loginResult.Succeeded)
         {
-            // **INÍCIO DAS MUDANÇAS**
             var roles = await _authRepository.GetRolesAsync(identityUser);
 
-            // 1. Obter tempos de expiração da configuração
-            var accessTokenExpireMins = _configuration.GetValue<int>("Jwt:JWT_TOKEN_EXPIRE_MINS", 30);
-            var refreshTokenExpireDays = _configuration.GetValue<int>("Jwt:REFRESH_TOKEN_EXPIRE_DAYS", 7);
+            // **INÍCIO DA REATORAÇÃO (ESTILO FAIL-FAST)**
+            // Se as chaves não existirem no appsettings.json, o .Value será nulo,
+            // e o int.Parse() lançará uma exceção (ArgumentNullException), interrompendo a execução.
+            int accessTokenExpireMins = int.Parse(_configuration.GetSection("Jwt:JWT_TOKEN_EXPIRE_MINS").Value!);
+            int refreshTokenExpireDays = int.Parse(_configuration.GetSection("Jwt:REFRESH_TOKEN_EXPIRE_DAYS").Value!);
+            // **FIM DA REATORAÇÃO**
 
             // 2. Gerar ambos os tokens
             var accessToken = _jwtTokenService.GenerateJwtToken(identityUser, roles, accessTokenExpireMins); 
@@ -59,7 +61,7 @@ public class Handler : IRequestHandler<Request, Response>
             await _authRepository.UpdateUserRefreshTokenAsync(identityUser.Id.ToString(), refreshToken, refreshTokenExpires);
 
             // 4. Montar a nova ResponseData com todas as informações
-            var responseData = new Response.ResponseData(
+            var responseData = new ResponseData(
                 Roles: roles.ToArray(),
                 AccessToken: accessToken,
                 RefreshToken: refreshToken,
@@ -68,10 +70,8 @@ public class Handler : IRequestHandler<Request, Response>
             );
 
             return new Response(message: "Login realizado com sucesso.", responseData);
-            // **FIM DAS MUDANÇAS**
         }
 
-        // ... tratamento de erros de login ...
         if (loginResult.IsLockedOut)
             return new Response("Conta bloqueada devido a múltiplas tentativas inválidas.", 403);
         

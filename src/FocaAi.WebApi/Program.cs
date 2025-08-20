@@ -27,15 +27,15 @@ builder.Services.AddCORsServices(builder.Configuration); // Adiciona a política
 builder.Services.OpenApiServices(); // Configura o OpenAPI/Scalar
 
 // Adiciona os handlers principais da aplicação (Banco de Dados, MediatR, OpenAI, etc.)
-builder.AddBuilderHandler(); // Método que agrupa várias configurações
+builder.AddBuilderHandler(); 
 
 // Adiciona o contexto de Identidade, Autenticação JWT e E-mail
 builder.Services.AddServicesJwtIdentity(builder.Configuration);
-builder.Services.AddEmailSender(builder.Configuration); //
+
 
 // Adiciona os contextos de domínio específicos
-builder.Services.AddStudyContext(); // Registra repositórios e serviços do domínio 'Study'
-builder.Services.AddInternalContext(); // Registra serviços para endpoints internos de desenvolvimento
+builder.Services.AddApplicationServices(builder.Configuration);
+builder.Services.AddInternalContext(); 
 
 // Required for AuthService (revoked-token cache) and email helpers using HttpContext
 builder.Services.AddMemoryCache();

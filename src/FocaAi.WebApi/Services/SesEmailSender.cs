@@ -69,10 +69,13 @@ public class SesEmailSender(
 
             var response = await ses.SendEmailAsync(request);
             var statusCode = (int)response.HttpStatusCode;
+            // Log all details of the SES response for troubleshooting
+            logger.LogInformation("SES response: StatusCode={StatusCode}, MessageId={MessageId}, ResponseMetadata={ResponseMetadata}, To={To}",
+                statusCode, response.MessageId, response.ResponseMetadata?.RequestId, toEmail);
             if (statusCode >= 200 && statusCode < 300)
                 logger.LogInformation("SES email queued to {To}. MessageId={MessageId}", toEmail, response.MessageId);
             else
-                logger.LogWarning("SES email send failed: {Status} - {MessageId}", response.HttpStatusCode, response.MessageId);
+                logger.LogWarning("SES email send failed: {Status} - {MessageId}. Full response: {@Response}", response.HttpStatusCode, response.MessageId, response);
         }
         catch (Exception ex)
         {

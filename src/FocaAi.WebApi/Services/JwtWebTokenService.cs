@@ -9,7 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace FocaAi.WebApi.Services;
 
-public interface IJwtTokenService
+public interface IJwtWebTokenService
 {
     // A interface não precisa de mudanças
     string CreateToken(ExtendIdentityUser extendIdentityUser, IEnumerable<Claim> extraClaims);
@@ -18,7 +18,7 @@ public interface IJwtTokenService
     string CreateRefreshToken(ExtendIdentityUser extendIdentityUser, IEnumerable<Claim> extraClaims);
 }
 
-public class JwtTokenService(IOptions<JwtOptions> jwtOptionsAccessor) : IJwtTokenService
+public class JwtWebTokenService(IOptions<JwtOptions> jwtOptionsAccessor) : IJwtWebTokenService
 {
     private readonly JwtOptions _jwtOptions = jwtOptionsAccessor.Value;
 
