@@ -46,9 +46,22 @@ public class EmailService : IEmailService
         {
             case EmailType.ConfirmationEmail:
             {
-                var baseUrl = MakeAbsolute(_config["EnvironmentConfirmApiUrl"]);
-                var link = QueryHelpers.AddQueryString(baseUrl, "userName", request.User.UserName!);
-                link = QueryHelpers.AddQueryString(link, "token", request.Token);
+                // Preferir link do Frontend: {WebApp:DefaultUrl}/confirmar-email/{email}/{code}
+                var webAppBase = _config["WebApp:DefaultUrl"] ?? "http://localhost:3000/";
+                var frontendBase = MakeAbsolute(webAppBase).TrimEnd('/');
+
+                var email = Uri.EscapeDataString(request.User.UserName!);
+                var code = Uri.EscapeDataString(request.Token);
+                var link = $"{frontendBase}/confirmar-email/{email}/{code}";
+
+                // Fallback: se por qualquer motivo ficar vazio, usa URL da API com querystring
+                if (string.IsNullOrWhiteSpace(link))
+                {
+                    var apiBaseUrl = MakeAbsolute(_config["EnvironmentConfirmApiUrl"]);
+                    link = QueryHelpers.AddQueryString(apiBaseUrl, "userName", request.User.UserName!);
+                    link = QueryHelpers.AddQueryString(link, "token", request.Token);
+                }
+
                 subject = "Confirme seu E-mail";
                 message = string.Format(ApplicationText.ConfirmEmailTemplate, request.User.FullName, link);
                 break;

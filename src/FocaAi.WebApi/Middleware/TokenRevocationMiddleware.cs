@@ -1,8 +1,7 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using System.IdentityModel.Tokens.Jwt;
 using Microsoft.Extensions.Caching.Memory;
-using System.IdentityModel.Tokens.Jwt;
 
-namespace ShareMemories.API.Middleware
+namespace FocaAi.WebApi.Middleware
 {
     public class TokenRevocationMiddleware
     {

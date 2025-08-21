@@ -1,4 +1,4 @@
-﻿namespace ShareMemories.API.Middleware
+﻿namespace FocaAi.WebApi.Middleware
 {
     public class MethodLoggingMiddleware
     {

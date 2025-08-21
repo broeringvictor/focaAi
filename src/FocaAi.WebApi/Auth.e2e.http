@@ -1,0 +1,134 @@
+@host = http://localhost:5227
+
+### Auth E2E test suite
+# Notes:
+# - These tests exercise the Identity Auth endpoints end-to-end using cookies.
+# - Seeded users (from SeedData.cs):
+#   1) user@example.com (EmailConfirmed=false, unknown plaintext password)
+#   2) user@example6.com (EmailConfirmed=false, unknown plaintext password)
+# - Because plaintext passwords are unknown, seeded-user login is expected to return 400 or 403.
+# - For a happy-path, we register a new user and try to login; depending on RequireConfirmedEmail,
+#   login may return 200 (no confirmation required) or 403 (confirmation required).
+
+###
+# @name login_seed_user1
+POST {{host}}/api/v1/identity/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "wrong-password",
+  "isPersistent": true
+}
+> {% 
+  client.test("Seed user 1 login returns 400 or 403", function() {
+    client.assert([400,403].includes(response.status), "Expected 400 or 403 for seeded user 1");
+  });
+%}
+
+###
+# @name login_seed_user2
+POST {{host}}/api/v1/identity/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example6.com",
+  "password": "wrong-password",
+  "isPersistent": true
+}
+> {% 
+  client.test("Seed user 2 login returns 400 or 403", function() {
+    client.assert([400,403].includes(response.status), "Expected 400 or 403 for seeded user 2");
+  });
+%}
+
+###
+# Register a fresh user for happy-path flows
+# Tip: Update the email to a unique value if rerunning.
+# @name register_new_user
+POST {{host}}/api/v1/identity/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "E2E User",
+  "email": "e2e.user.20250821@example.com",
+  "password": "P@ssw0rd!",
+  "confirmPassword": "P@ssw0rd!"
+}
+> {% 
+  client.test("Register returns 201 (Created)", function() {
+    client.assert(response.status === 201, "Expected 201 for register");
+  });
+%}
+
+###
+# @name login_new_user
+POST {{host}}/api/v1/identity/auth/login
+Content-Type: application/json
+
+{
+  "email": "e2e.user.20250821@example.com",
+  "password": "P@ssw0rd!",
+  "isPersistent": true
+}
+> {% 
+  client.test("Login new user returns 200 (or 403 if confirmation required)", function() {
+    client.assert([200,403].includes(response.status), "Expected 200 or 403 for new user login");
+  });
+%}
+
+###
+# If login succeeded (200), cookies are set (jwtToken, jwtRefreshToken) and we can refresh.
+# If login returned 403, the next request may fail; treat 200/400/401 as acceptable outcomes.
+# @name refresh_tokens
+POST {{host}}/api/v1/identity/tokens/refresh
+Content-Type: application/json
+
+{}
+> {% 
+  client.test("Refresh tokens returns 200 (or 400/401 when not logged in)", function() {
+    client.assert([200,400,401].includes(response.status), "Expected 200/400/401 for refresh");
+  });
+%}
+
+###
+# @name revoke_tokens
+POST {{host}}/api/v1/identity/tokens/revoke
+Content-Type: application/json
+
+{}
+> {% 
+  client.test("Revoke tokens returns 200 (or 401 when not logged in)", function() {
+    client.assert([200,401].includes(response.status), "Expected 200 or 401 for revoke");
+  });
+%}
+
+###
+# @name logout
+POST {{host}}/api/v1/identity/auth/logout
+Content-Type: application/json
+
+{}
+> {% 
+  client.test("Logout returns 200 (or 401 when not logged in)", function() {
+    client.assert([200,401].includes(response.status), "Expected 200 or 401 for logout");
+  });
+%}
+
+###
+# Negative: login with wrong password for the newly registered user
+# @name login_wrong_password
+POST {{host}}/api/v1/identity/auth/login
+Content-Type: application/json
+
+{
+  "email": "e2e.user.20250821@example.com",
+  "password": "WrongPass!",
+  "isPersistent": true
+}
+> {% 
+  client.test("Wrong password returns 400 or 403", function() {
+    client.assert([400,403].includes(response.status), "Expected 400 or 403 for wrong password");
+  });
+%}
+

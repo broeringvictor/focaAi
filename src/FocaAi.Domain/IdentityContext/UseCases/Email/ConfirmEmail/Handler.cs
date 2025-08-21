@@ -21,7 +21,8 @@ public class Handler : IRequestHandler<Request, Response>
         var user = await _repository.FindByNameAsync(request.UserName);
         if (user is null)
             return new Response("Invalid credentials supplied.", 400);
-
+        if (user.EmailConfirmed)
+            return new Response("Email já confirmado.", 400);
         var result = await _repository.ConfirmEmailAsync(user, request.Token);
         if (result.Succeeded)
             return new Response("Email confirmation successful, you can now login.", 200);

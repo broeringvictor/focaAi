@@ -21,8 +21,6 @@
                                 .AllowCredentials(); // Allow credentials (cookies)
                     });
             });
-
-            services.AddCors();
         }
     }
 }

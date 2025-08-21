@@ -3,7 +3,7 @@ using FocaAi.WebApi.Endpoints.Identity.Auth;
 using FocaAi.WebApi.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Scalar.AspNetCore;
-using ShareMemories.API.Middleware;
+
 
 namespace FocaAi.WebApi.Extensions.AppBuilder
 {
@@ -17,6 +17,9 @@ namespace FocaAi.WebApi.Extensions.AppBuilder
                 app.UseDeveloperExceptionPage();
             }
 
+            // Apply CORS as early as possible so headers are present even if later middleware short-circuits
+            app.UseCors("AllowSpecificOrigins");
+
             // add middleware for global (API) error handling
             app.UseMiddleware<ExceptionHandlingMiddleware>();
 
@@ -25,8 +28,6 @@ namespace FocaAi.WebApi.Extensions.AppBuilder
 
             // add API Output Caching
             app.UseOutputCache();
-
-            app.UseCors("AllowSpecificOrigins"); // apply our custom CORS policy
 
             app.UseHttpsRedirection();
 

@@ -3,6 +3,7 @@ using FocaAi.Domain.IdentityContext.Enums;
 using FocaAi.Domain.IdentityContext.UseCases.Profile.Update; // added for UpdateDto and Request
 using FocaAi.Domain.SharedContext.UseCases.Contracts; // IEmailService
 using MediatR;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Profile
@@ -16,23 +17,22 @@ namespace FocaAi.WebApi.Endpoints.Identity.Profile
                     [FromBody] UpdateDto userUpdateDetails,
                     [FromServices] IMediator mediator,
                     [FromServices] IEmailService emailService,
+                    [FromServices] UserManager<ExtendIdentityUser> userManager,
                     HttpContext context) =>
                 {
                     var userName = context.User.Identity?.Name;
                     if (string.IsNullOrWhiteSpace(userName))
                         return TypedResults.BadRequest("Usuário não autenticado.");
 
-                    var updateResp = await mediator.Send(new FocaAi.Domain.IdentityContext.UseCases.Profile.Update.Request(userName, userUpdateDetails));
+                    var updateResp = await mediator.Send(new Request(userName, userUpdateDetails));
                     if (!updateResp.IsSuccess)
                         return TypedResults.BadRequest(updateResp.Message);
 
-                    // Opcional: enviar e-mail de notificação
-                    var user = context.User.Identity?.Name;
-                    if (!string.IsNullOrWhiteSpace(user))
+                    // Send notification email using EmailService
+                    var user = await userManager.FindByNameAsync(userName);
+                    if (user is not null)
                     {
-                        // Se necessário, você pode obter o usuário via outro endpoint/serviço.
-                        // Aqui apenas demonstramos o envio sem token.
-                        // Em cenários reais, resolva o ExtendIdentityUser conforme necessário.
+                        await emailService.SendTransactionalEmailAsync(new EmailRequest(user, EmailType.DetailsUpdated));
                     }
 
                     return TypedResults.Ok(updateResp.Message);

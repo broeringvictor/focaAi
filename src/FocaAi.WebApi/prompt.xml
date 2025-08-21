@@ -52,7 +52,16 @@
     </Workflow>
 
     <ExampleUsage>
-        <Task>GPT-5, refatore o endpoint do Identity para a nova arquitetura e os iniciei a remoçao dos antigos, maas me ajude a descobrir o que está bugando a aplicaçao. Use o arquivo `arquitetura.xml` como guia e o `Login` como exemplo. Os testes estao ultrapassados, entao vamos deixar eles de lado</Task>
+        <Task>GPT-5, Preciso que voce teste unitariamente os arquivos que eu solicitar. 
+        </Task>       
+        <Task> Ao planejar um teste unitario pense: O Handler é o coração do seu caso de uso (Use Case). Ele orquestra as dependências e contém toda a lógica de negócio e as regras de decisão. As outras classes que você mostrou (Request, Response, LoginDto, IRepository) são, em sua maioria, contratos (interfaces) ou DTOs (Data Transfer Objects) com pouca ou nenhuma lógica a ser testada unitariamente.
+
+            Ao focar no Handler, você testa o comportamento do sistema em um nível de isolamento ideal:
+
+            Isolamento: Você pode "mockar" (simular) as dependências (IRepository, IJwtTokenService, IConfiguration) para forçar o Handler a passar por todos os caminhos possíveis de execução.
+
+            Valor: Cada teste no Handler valida uma regra de negócio específica (ex: "o que acontece se a senha for inválida?", "o que acontece se o e-mail não for confirmado?"). </Task>        
+        <Task>Apos executar a conclusao do teste, volte para a task 1 e repasse todos os pontos.  </Task>
        
     </ExampleUsage>
 
