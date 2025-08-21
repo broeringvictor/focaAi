@@ -8,9 +8,14 @@ namespace FocaAi.Infrastructure.StudyContext.UseCases.Questions.GenerateEmbeddin
 public class Repository : IRepository
 {
     private readonly AppDbContext _context;
-    public Repository(AppDbContext context) => _context = context;
 
-    public async Task<IEnumerable<Question>> GetQuestionsWithEmbeddingsAsync(int input, CancellationToken cancellationToken)
+    public Repository(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<IEnumerable<Question>> GetQuestionsWithEmbeddingsAsync(int input,
+        CancellationToken cancellationToken)
     {
         var batchSize = input is <= 0 or > 200 ? 50 : input;
         var questions = await _context.Questions

@@ -1,3 +1,4 @@
+using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard.Contracts;
 using MediatR;
 
@@ -12,7 +13,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
             return new Response("Dados inválidos", 400);
 
 
-        IdentityContext.Entities.ExtendIdentityUser? user;
+        ExtendIdentityUser? user;
         try
         {
             user = await repository.GetUserByIdAsync(request.UserId, cancellationToken);
@@ -25,13 +26,13 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         }
 
         // 2) Cria entidade FlashCard (apenas markdown por enquanto)
-        StudyContext.Entities.FlashCard card;
+        Entities.FlashCard card;
         try
         {
             if (string.IsNullOrWhiteSpace(dto.Statement))
                 return new Response("O statement é obrigatório", 400);
 
-            card = new StudyContext.Entities.FlashCard(
+            card = new Entities.FlashCard(
                 user,
                 dto.Statement.Trim(),
                 dto.Title,

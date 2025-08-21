@@ -1,10 +1,10 @@
-using FocaAi.Domain.SharedContext.Entities;
-
 namespace FocaAi.Domain.StudyContext.Entities;
 
 public class Exam
 {
-    protected Exam(){}
+    protected Exam()
+    {
+    }
 
     public Exam(string name, DateOnly year)
     {

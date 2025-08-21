@@ -1,11 +1,13 @@
 namespace FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch;
 
 /// <summary>
-/// Resposta da busca vetorial de questões.
+///     Resposta da busca vetorial de questões.
 /// </summary>
 public class Response : SharedContext.UseCases.Response
 {
-    public Response(string message, int statusCode) : base(message, statusCode) { }
+    public Response(string message, int statusCode) : base(message, statusCode)
+    {
+    }
 
     public Response(List<QuestionResult> items, string? message = null)
     {
@@ -18,7 +20,7 @@ public class Response : SharedContext.UseCases.Response
 }
 
 /// <summary>
-/// Item de resultado contendo questão e score de similaridade.
+///     Item de resultado contendo questão e score de similaridade.
 /// </summary>
 /// <param name="Id">Id da questão.</param>
 /// <param name="Statement">Enunciado.</param>

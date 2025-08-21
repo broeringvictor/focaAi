@@ -1,5 +1,4 @@
-﻿
-/*
+﻿/*
 namespace FocaAi.Domain.SharedContext.ValueObjects.Documents
 {
     public class Cpf : ValueObject
@@ -41,3 +40,4 @@ namespace FocaAi.Domain.SharedContext.ValueObjects.Documents
     }
 }
 */
+

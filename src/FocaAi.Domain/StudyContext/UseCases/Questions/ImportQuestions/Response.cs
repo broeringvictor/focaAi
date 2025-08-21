@@ -1,13 +1,13 @@
-using System.Collections.Generic;
-
 namespace FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions;
 
 /// <summary>
-/// Resposta da importação de questões.
+///     Resposta da importação de questões.
 /// </summary>
 public class Response : SharedContext.UseCases.Response
 {
-    public Response(string message, int statusCode) : base(message, statusCode) { }
+    public Response(string message, int statusCode) : base(message, statusCode)
+    {
+    }
 
     public Response(
         int imported,
@@ -19,7 +19,7 @@ public class Response : SharedContext.UseCases.Response
         bool ignoreExamIds,
         int? defaultExamId,
         bool createExamIfMissing,
-    bool ignoreInvalidSubjects,
+        bool ignoreInvalidSubjects,
         List<ErrorItem>? errorDetails,
         List<DuplicateItem>? duplicateDetails,
         string? message = null)
@@ -33,9 +33,9 @@ public class Response : SharedContext.UseCases.Response
         IgnoreExamIds = ignoreExamIds;
         DefaultExamId = defaultExamId;
         CreateExamIfMissing = createExamIfMissing;
-    IgnoreInvalidSubjects = ignoreInvalidSubjects;
-        ErrorDetails = errorDetails ?? new();
-        DuplicateDetails = duplicateDetails ?? new();
+        IgnoreInvalidSubjects = ignoreInvalidSubjects;
+        ErrorDetails = errorDetails ?? new List<ErrorItem>();
+        DuplicateDetails = duplicateDetails ?? new List<DuplicateItem>();
         Message = message ?? string.Empty;
         StatusCode = 200;
     }
@@ -55,11 +55,11 @@ public class Response : SharedContext.UseCases.Response
 }
 
 /// <summary>
-/// Item de erro de importação.
+///     Item de erro de importação.
 /// </summary>
 public sealed record ErrorItem(string Statement, string Reason);
 
 /// <summary>
-/// Item duplicado.
+///     Item duplicado.
 /// </summary>
 public sealed record DuplicateItem(string Statement);

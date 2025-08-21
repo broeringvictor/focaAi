@@ -9,4 +9,3 @@ public interface IRepository
     Task<bool> IsEmailInUseByAnotherAsync(string email, string currentUserName);
     Task<IdentityResult> UpdateAsync(ExtendIdentityUser user);
 }
-

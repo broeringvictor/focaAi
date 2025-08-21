@@ -1,7 +1,7 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.UseCases.Auth.Login.Contracts;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 
 namespace FocaAi.Infrastructure.IdentityContext.UseCases.Auth.Login;
 
@@ -11,31 +11,41 @@ public class Repository(
     IOptions<IdentityOptions> identityOptions)
     : IRepository
 {
-    public Task<ExtendIdentityUser?> FindByEmailAsync(string email) 
-        => userManager.FindByEmailAsync(email);
+    public Task<ExtendIdentityUser?> FindByEmailAsync(string email)
+    {
+        return userManager.FindByEmailAsync(email);
+    }
 
-    public Task<bool> IsEmailConfirmedAsync(ExtendIdentityUser user) 
-        => userManager.IsEmailConfirmedAsync(user);
+    public Task<bool> IsEmailConfirmedAsync(ExtendIdentityUser user)
+    {
+        return userManager.IsEmailConfirmedAsync(user);
+    }
 
     public Task<bool> IsLockedOutAsync(ExtendIdentityUser user)
-        => userManager.IsLockedOutAsync(user);
+    {
+        return userManager.IsLockedOutAsync(user);
+    }
 
-    public async Task<SignInResult> CheckPasswordSignInAsync(ExtendIdentityUser user, string password, bool isPersistent)
+    public async Task<SignInResult> CheckPasswordSignInAsync(ExtendIdentityUser user, string password,
+        bool isPersistent)
     {
         // Garante que não há sessões antigas
         await signInManager.SignOutAsync();
-        return await signInManager.PasswordSignInAsync(user, password, isPersistent, lockoutOnFailure: true);
+        return await signInManager.PasswordSignInAsync(user, password, isPersistent, true);
     }
 
     public Task<IList<string>> GetRolesAsync(ExtendIdentityUser user)
-        => userManager.GetRolesAsync(user);
+    {
+        return userManager.GetRolesAsync(user);
+    }
 
     public TimeSpan GetDefaultLockoutTimeSpan()
-        => identityOptions.Value.Lockout.DefaultLockoutTimeSpan;
+    {
+        return identityOptions.Value.Lockout.DefaultLockoutTimeSpan;
+    }
 
     public async Task UpdateUserRefreshTokenAsync(string userId, string refreshToken, DateTime expiry)
     {
-        
         var user = await userManager.FindByIdAsync(userId);
 
         // 2. Verifica se o usuário foi encontrado para evitar erros.
@@ -48,6 +58,5 @@ public class Repository(
             // 4. Persiste as alterações no banco de dados.
             await userManager.UpdateAsync(user);
         }
-        
     }
 }

@@ -7,12 +7,17 @@ namespace FocaAi.Infrastructure.IdentityContext.UseCases.TwoFactor.Verify;
 public class Repository(UserManager<ExtendIdentityUser> userManager) : IRepository
 {
     public Task<ExtendIdentityUser?> FindByNameAsync(string userName)
-        => userManager.FindByNameAsync(userName);
+    {
+        return userManager.FindByNameAsync(userName);
+    }
 
     public Task<bool> VerifyTwoFactorTokenAsync(ExtendIdentityUser user, string provider, string code)
-        => userManager.VerifyTwoFactorTokenAsync(user, provider, code);
+    {
+        return userManager.VerifyTwoFactorTokenAsync(user, provider, code);
+    }
 
     public Task<IdentityResult> SetTwoFactorEnabledAsync(ExtendIdentityUser user, bool enabled)
-        => userManager.SetTwoFactorEnabledAsync(user, enabled);
+    {
+        return userManager.SetTwoFactorEnabledAsync(user, enabled);
+    }
 }
-

@@ -1,14 +1,15 @@
-using FocaAi.Domain.SharedContext.Entities;
 using FocaAi.Domain.IdentityContext.Entities;
+using FocaAi.Domain.SharedContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
-using System;
 
 namespace FocaAi.Domain.StudyContext.Entities;
 
 public class UserQuestionProgress : Entity
 {
     // Construtor para EF Core
-    protected UserQuestionProgress() { }
+    protected UserQuestionProgress()
+    {
+    }
 
     public UserQuestionProgress(ExtendIdentityUser extendIdentityUser, Question question)
     {
@@ -22,7 +23,7 @@ public class UserQuestionProgress : Entity
         QuestionId = question.Id; // Atribui o ID
 
         // Valores padrão do algoritmo SM-2
-        EaseFactor = 2.5; 
+        EaseFactor = 2.5;
         IntervalDays = 1;
         NextReviewDate = DateTime.UtcNow;
         CardStatus = CardStatus.NEW;
@@ -32,7 +33,7 @@ public class UserQuestionProgress : Entity
     // --- Chaves Estrangeiras e Navegação ---
     public long UserId { get; private set; } // CHAVE ADICIONADA
     public ExtendIdentityUser ExtendIdentityUser { get; private set; }
-    
+
     public Guid QuestionId { get; private set; } // CHAVE ADICIONADA
     public Question Question { get; private set; }
 

@@ -2,13 +2,13 @@ using FocaAi.Domain.IdentityContext.UseCases.Password.Forgot.RequestByEmail;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
-namespace FocaAi.WebApi.Endpoints.Identity.Password
+namespace FocaAi.WebApi.Endpoints.Identity.Password;
+
+public static partial class IdentityEndpoints
 {
-    public static partial class IdentityEndpoints
+    public static void MapPasswordForgotRequestByEmailEndpoint(RouteGroupBuilder password)
     {
-        public static void MapPasswordForgotRequestByEmailEndpoint(RouteGroupBuilder password)
-        {
-            password.MapPost("/forgot-request",
+        password.MapPost("/forgot-request",
                 async (
                     [FromBody] ForgotPasswordRequestDto dto,
                     [FromServices] IMediator mediator) =>
@@ -21,6 +21,5 @@ namespace FocaAi.WebApi.Endpoints.Identity.Password
             .WithName("Identity.Password.ForgotRequestByEmail")
             .AllowAnonymous()
             .WithSummary("Solicita o reset de senha por e-mail sem autenticação.");
-        }
     }
 }

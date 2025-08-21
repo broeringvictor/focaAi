@@ -24,17 +24,16 @@ public class Handler : IRequestHandler<Request, Response>
         var roles = await _repository.GetRolesAsync(user);
 
         var data = new ResponseData(
-            UserName: user.UserName!,
-            FullName: user.FullName,
-            Email: user.Email,
-            PictureUrl: user.PictureUrl,
-            EmailConfirmed: user.EmailConfirmed,
-            CreatedDate: user.CreatedDate,
-            LastUpdated: user.LastUpdated,
-            Roles: roles.ToArray()
+            user.UserName!,
+            user.FullName,
+            user.Email,
+            user.PictureUrl,
+            user.EmailConfirmed,
+            user.CreatedDate,
+            user.LastUpdated,
+            roles.ToArray()
         );
 
         return new Response("Perfil obtido com sucesso.", data);
     }
 }
-

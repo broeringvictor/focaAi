@@ -1,43 +1,41 @@
 ﻿using System.Net;
 using Serilog;
 
-namespace FocaAi.WebApi.Middleware
+namespace FocaAi.WebApi.Middleware;
+
+public class ExceptionHandlingMiddleware
 {
-    public class ExceptionHandlingMiddleware
+    private readonly RequestDelegate _next;
+
+    public ExceptionHandlingMiddleware(RequestDelegate next)
     {
-        private readonly RequestDelegate _next;
+        _next = next;
+    }
 
-        public ExceptionHandlingMiddleware(RequestDelegate next)
+    public async Task InvokeAsync(HttpContext context)
+    {
+        try
         {
-            _next = next;
+            await _next(context);
         }
-
-        public async Task InvokeAsync(HttpContext context)
+        catch (Exception ex)
         {
-            try
-            {
-                await _next(context);
-            }
-            catch (Exception ex)
-            {                
-                await HandleExceptionAsync(context, ex);
-            }
+            await HandleExceptionAsync(context, ex);
         }
+    }
 
-        private Task HandleExceptionAsync(HttpContext context, Exception ex)
+    private Task HandleExceptionAsync(HttpContext context, Exception ex)
+    {
+        Log.Error(ex, ex.Message);
+
+        context.Response.ContentType = "application/json";
+        context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
+
+        var response = new
         {
-            Log.Error(ex, ex.Message);
+            Error = ex.GetType().Name, ex.Message
+        };
 
-            context.Response.ContentType = "application/json";
-            context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
-
-            var response = new
-            {
-                Error = ex.GetType().Name,
-                Message = ex.Message
-            };
-
-            return context.Response.WriteAsJsonAsync(response);
-        }
+        return context.Response.WriteAsJsonAsync(response);
     }
 }

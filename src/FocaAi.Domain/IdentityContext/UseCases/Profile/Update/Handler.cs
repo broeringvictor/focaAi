@@ -58,4 +58,3 @@ public class Handler : IRequestHandler<Request, Response>
         return new Response(errors, 400);
     }
 }
-

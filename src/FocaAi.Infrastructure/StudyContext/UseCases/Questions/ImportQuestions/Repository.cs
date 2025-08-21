@@ -1,22 +1,30 @@
+using FocaAi.Domain.StudyContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions.Contracts;
-using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace FocaAi.Infrastructure.StudyContext.UseCases.Questions.ImportQuestions;
 
 public sealed class Repository : IRepository
 {
-    private readonly Data.AppDbContext _db;
+    private readonly AppDbContext _db;
     private readonly Dictionary<string, int> _examNameCache = new(StringComparer.OrdinalIgnoreCase);
-    public Repository(Data.AppDbContext db) => _db = db;
 
-    public Task<bool> ExistsQuestionAsync(string statement, string alternativeA, CancellationToken ct) =>
-        _db.Set<Question>()
+    public Repository(AppDbContext db)
+    {
+        _db = db;
+    }
+
+    public Task<bool> ExistsQuestionAsync(string statement, string alternativeA, CancellationToken ct)
+    {
+        return _db.Set<Question>()
             .AsNoTracking()
             .AnyAsync(q => q.Statement == statement && q.AlternativeA == alternativeA, ct);
+    }
 
-    public async Task<int?> ResolveExamIdAsync(int? incomingExamId, string? examName, int? defaultExamId, bool ignoreExamIds, bool createExamIfMissing, CancellationToken ct)
+    public async Task<int?> ResolveExamIdAsync(int? incomingExamId, string? examName, int? defaultExamId,
+        bool ignoreExamIds, bool createExamIfMissing, CancellationToken ct)
     {
         if (ignoreExamIds)
             return null;
@@ -40,16 +48,21 @@ public sealed class Repository : IRepository
                 await _db.AddAsync(exam, ct);
                 await _db.SaveChangesAsync(ct); // garante Id
             }
+
             if (exam != null)
             {
                 _examNameCache[key] = exam.Id;
                 return exam.Id;
             }
         }
+
         return null;
     }
 
-    public Task AddQuestionAsync(Question question, CancellationToken ct) => _db.AddAsync(question, ct).AsTask();
+    public Task AddQuestionAsync(Question question, CancellationToken ct)
+    {
+        return _db.AddAsync(question, ct).AsTask();
+    }
 
     public async Task<HashSet<LawSubject>> GetExistingSubjectsAsync(List<LawSubject> ids, CancellationToken ct)
     {
@@ -61,5 +74,8 @@ public sealed class Repository : IRepository
         return list.ToHashSet();
     }
 
-    public Task SaveAsync(CancellationToken ct) => _db.SaveChangesAsync(ct);
+    public Task SaveAsync(CancellationToken ct)
+    {
+        return _db.SaveChangesAsync(ct);
+    }
 }

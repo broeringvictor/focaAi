@@ -3,13 +3,17 @@ using FocaAi.Domain.SharedContext.Entities;
 namespace FocaAi.Domain.StudyContext.Entities;
 
 /// <summary>
-/// Junção entre Question e LegalCitation com metadados da menção.
+///     Junção entre Question e LegalCitation com metadados da menção.
 /// </summary>
 public class QuestionCitation : Entity
 {
-    protected QuestionCitation() { /* EF */ }
+    protected QuestionCitation()
+    {
+        /* EF */
+    }
 
-    public QuestionCitation(Guid questionId, Guid legalCitationId, MentionType mentionType, double confidence, string? snapshotText)
+    public QuestionCitation(Guid questionId, Guid legalCitationId, MentionType mentionType, double confidence,
+        string? snapshotText)
     {
         QuestionId = questionId;
         LegalCitationId = legalCitationId;

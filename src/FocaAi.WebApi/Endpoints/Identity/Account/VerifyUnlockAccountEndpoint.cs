@@ -1,15 +1,14 @@
-
 using MediatR;
-using VerifyUnlock = FocaAi.Domain.IdentityContext.UseCases.Account.VerifyUnlock;
 using Microsoft.AspNetCore.Mvc;
+using VerifyUnlock = FocaAi.Domain.IdentityContext.UseCases.Account.VerifyUnlock;
 
-namespace FocaAi.WebApi.Endpoints.Identity.Account
+namespace FocaAi.WebApi.Endpoints.Identity.Account;
+
+public static partial class IdentityEndpoints
 {
-    public static partial class IdentityEndpoints
+    public static void MapAccountUnlockVerifyEndpoint(RouteGroupBuilder account)
     {
-        public static void MapAccountUnlockVerifyEndpoint(RouteGroupBuilder account)
-        {
-            account.MapGet("/unlock/verify",
+        account.MapGet("/unlock/verify",
                 async (
                     [FromQuery] string userName,
                     [FromQuery] string token,
@@ -23,6 +22,5 @@ namespace FocaAi.WebApi.Endpoints.Identity.Account
                 })
             .WithName("Account.UnlockVerify")
             .WithSummary("Verify unlock account by email link.");
-        }
     }
 }

@@ -10,7 +10,7 @@
 /// <remarks>
 /// Modificações em relação ao SM-2 clássico:
 /// - Introduz um estado de "Aprendizagem" explícito para novos cards e para cards após um lapso.
-/// - Utiliza intervalos fixos para respostas "Difícil" (Hard) e "Fácil" (Easy) em cards em revisão, 
+/// - Utiliza intervalos fixos para respostas "Difícil" (Hard) e "Fácil" (Easy) em cards em revisão,
 ///   em vez de sempre calcular com base no Fator de Facilidade.
 /// - Aplica penalidades específicas ao Fator de Facilidade para "Difícil" e "De Novo" (Again).
 /// </remarks>
@@ -58,14 +58,14 @@ public class Sm2InspiredAlgorithm
     /// Define um salto significativo no tempo de revisão para cards considerados muito fáceis.
     /// </summary>
     private const int EasyReviewIntervalDays = 21;
-    
+
     #endregion
 
     #region Algoritmo Principal
 
-    
 
-    
+
+
     /// <summary>
     /// Calcula as novas informações de revisão para um card com base na qualidade da resposta do usuário.
     /// Este é o ponto de entrada principal do algoritmo.
@@ -84,12 +84,12 @@ public class Sm2InspiredAlgorithm
         {
             return HandleLearning(currentInfo, quality);
         }
-        
-        //return HandleReview(currentInfo, quality); 
+
+        //return HandleReview(currentInfo, quality);
         return throw new NotImplementedException("A lógica para Sm2InspiredAlgorithm ainda não foi finalizada.");
-        
+
     }
-    
+
     #endregion
 
         /// <summary>
@@ -116,7 +116,7 @@ public class Sm2InspiredAlgorithm
                     // A resposta "Fácil" também melhora o fator de facilidade para o futuro
                     newEaseFactor = CalculateNewEaseFactor(currentInfo.EaseFactor, quality);
                     break;
-                
+
                 case AnswerQuality.Good:
                 default:
                     // A lógica principal do SM-2 é mantida para "Good"
@@ -124,11 +124,11 @@ public class Sm2InspiredAlgorithm
                     newInterval = (int)Math.Round(currentInfo.IntervalDays * newEaseFactor);
                     break;
             }
-            
+
             var nextReviewDate = DateTime.UtcNow.AddDays(newInterval);
             return currentInfo.CreateUpdated(newEaseFactor, newInterval, nextReviewDate, CardStatus.Review, hasLapsed: false);
         }
-        
+
         /// <summary>
         /// Processa a revisão de um card que é "Novo" ou está em "Aprendizagem".
         /// </summary>
@@ -155,7 +155,7 @@ public class Sm2InspiredAlgorithm
             double newEaseFactor = CalculateNewEaseFactor(currentInfo.EaseFactor, quality);
             return currentInfo.CreateUpdated(newEaseFactor, LearningIntervalDays, graduationDate, CardStatus.Review, hasLapsed: false);
         }
-        
+
         /// <summary>
         /// Processa um lapso de memória, que ocorre quando o usuário responde "Again".
         /// </summary>
@@ -169,10 +169,10 @@ public class Sm2InspiredAlgorithm
         {
             // Reduz o Fator de Facilidade (penalidade máxima por esquecer).
             double newEaseFactor = Math.Max(MinEaseFactor, currentInfo.EaseFactor - EaseFactorPenaltyOnLapse);
-            
+
             // Reinicia o card na fase de aprendizado com um intervalo padrão.
             var nextReviewDate = DateTime.UtcNow.AddDays(LearningIntervalDays);
-            
+
             // O intervalo é definido para o primeiro passo de aprendizado e o status volta para 'Learning'.
             return currentInfo.CreateUpdated(newEaseFactor, LearningIntervalDays, nextReviewDate, CardStatus.Learning, hasLapsed: true);
         }
@@ -197,3 +197,4 @@ public class Sm2InspiredAlgorithm
 
 }
 */
+

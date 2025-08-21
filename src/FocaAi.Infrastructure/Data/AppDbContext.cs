@@ -1,7 +1,6 @@
 using System.Reflection;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.StudyContext.Entities;
-using FocaAi.Infrastructure.StudyContext.Mappings;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -18,9 +17,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         IdentityUserLogin<long>,
         IdentityRoleClaim<long>,
         IdentityUserToken<long>
-      >(options)
+    >(options)
 {
-
     public DbSet<FlashCard> FlashCards { get; set; } = null!;
     public DbSet<Question> Questions { get; set; } = null!;
     public DbSet<Exam> Exams { get; set; } = null!;

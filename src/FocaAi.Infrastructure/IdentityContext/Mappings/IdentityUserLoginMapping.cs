@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace FocaAi.Infrastructure.IdentityContext.Mappings;
 
 public class IdentityUserLoginMapping
-: IEntityTypeConfiguration<IdentityUserLogin<long>>
+    : IEntityTypeConfiguration<IdentityUserLogin<long>>
 {
     public void Configure(EntityTypeBuilder<IdentityUserLogin<long>> builder)
     {

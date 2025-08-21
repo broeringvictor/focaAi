@@ -1,6 +1,4 @@
-using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.UseCases.Questions.ClassifySubjects.Contracts;
-using FocaAi.Domain.StudyContext.Entities;
 using MediatR;
 
 namespace FocaAi.Domain.StudyContext.UseCases.Questions.ClassifySubjects;
@@ -16,10 +14,10 @@ public sealed class Handler(IRepository repository, IService service) : IRequest
         var items = new List<Item>(list.Count);
         var updated = 0;
         foreach (var q in list)
-        {
             try
             {
-                var subject = await service.ClassifyAsync(q.Statement, q.AlternativeA, q.AlternativeB, q.AlternativeC, q.AlternativeD, cancellationToken);
+                var subject = await service.ClassifyAsync(q.Statement, q.AlternativeA, q.AlternativeB, q.AlternativeC,
+                    q.AlternativeD, cancellationToken);
                 if (subject.HasValue)
                 {
                     q.GetType().GetProperty("SubjectsId")!.SetValue(q, subject.Value);
@@ -35,7 +33,6 @@ public sealed class Handler(IRepository repository, IService service) : IRequest
             {
                 items.Add(new Item(q.Id, false, null, ex.Message));
             }
-        }
 
         if (updated > 0)
             await repository.SaveChangesAsync(cancellationToken);

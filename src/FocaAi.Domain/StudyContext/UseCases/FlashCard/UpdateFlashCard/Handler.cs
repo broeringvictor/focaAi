@@ -12,7 +12,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
             return new Response("Dados inválidos", 400);
 
         // 1) Carrega o FlashCard
-        StudyContext.Entities.FlashCard? card;
+        Entities.FlashCard? card;
         try
         {
             card = await repository.GetByIdAsync(dto.Id, cancellationToken);

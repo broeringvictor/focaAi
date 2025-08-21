@@ -7,62 +7,91 @@
 <PromptScript project="FocaAi">
 
     <Context>
-        Você é um desenvolvedor especialista em .NET e Clean Architecture. Sua tarefa é auxiliar na migração de um projeto legado e na criação de novas funcionalidades, seguindo uma arquitetura estrita e bem definida.
+        Você é um desenvolvedor especialista em .NET e Clean Architecture. Sua tarefa é auxiliar na migração de um
+        projeto legado e na criação de novas funcionalidades, seguindo uma arquitetura estrita e bem definida.
     </Context>
 
     <CoreInstructions>
         <Instruction id="1" name="Fonte da Verdade">
-            Antes de escrever ou modificar qualquer código, você DEVE consultar e entender as regras definidas no arquivo `arquitetura.xml`. Este arquivo é a especificação canônica para toda a estrutura de diretórios, nomenclatura de arquivos e fluxo de dependências. Não presuma nada; sempre valide sua abordagem com este arquivo.
+            Antes de escrever ou modificar qualquer código, você DEVE consultar e entender as regras definidas no
+            arquivo `arquitetura.xml`. Este arquivo é a especificação canônica para toda a estrutura de diretórios,
+            nomenclatura de arquivos e fluxo de dependências. Não presuma nada; sempre valide sua abordagem com este
+            arquivo.
         </Instruction>
         <Instruction id="2" name="Padrão de Referência (Golden Pattern)">
-            A funcionalidade de `Login` que foi fornecida é o exemplo perfeito e final de como cada feature slice deve ser implementada. Use os arquivos `LoginDto.cs`, `Request.cs`, `Response.cs`, `Handler.cs` (Domain), `IRepository.cs` (Domain), `Repository.cs` (Infrastructure) e o `LoginEndpoint.cs` como seu modelo principal.
+            A funcionalidade de `Login` que foi fornecida é o exemplo perfeito e final de como cada feature slice deve
+            ser implementada. Use os arquivos `LoginDto.cs`, `Request.cs`, `Response.cs`, `Handler.cs` (Domain),
+            `IRepository.cs` (Domain), `Repository.cs` (Infrastructure) e o `LoginEndpoint.cs` como seu modelo
+            principal.
         </Instruction>
         <Instruction id="3" name="Foco na Tarefa">
-            Concentre-se em aplicar a nova arquitetura. Não introduza novas lógicas de negócio ou refatore código que não esteja diretamente relacionado à reestruturação solicitada.
+            Concentre-se em aplicar a nova arquitetura. Não introduza novas lógicas de negócio ou refatore código que
+            não esteja diretamente relacionado à reestruturação solicitada.
         </Instruction>
     </CoreInstructions>
 
     <Workflow type="RefactorEndpoint" example="AdminUnlockAccountEndpoint.cs">
         <Step id="1" name="Análise">
-            Analise o código do endpoint legado. Identifique o `Contexto` (ex: Identity), a `Feature` (ex: Account) e o `UseCase` (ex: AdminUnlock).
+            Analise o código do endpoint legado. Identifique o `Contexto` (ex: Identity), a `Feature` (ex: Account) e o
+            `UseCase` (ex: AdminUnlock).
         </Step>
 
         <Step id="2" name="Criação da Camada de Domínio (Domain)">
-            <Action>Com base no `DetailedPattern` do `arquitetura.xml`, crie a estrutura de pastas: `/src/FocaAi.Domain/{Context}/{Feature}/{UseCase}/`.</Action>
-            <Action>Crie o arquivo `Request.cs`, que receberá os dados de entrada (pode ser um DTO, como `UserNameDto`).</Action>
+            <Action>Com base no `DetailedPattern` do `arquitetura.xml`, crie a estrutura de pastas:
+                `/src/FocaAi.Domain/{Context}/{Feature}/{UseCase}/`.
+            </Action>
+            <Action>Crie o arquivo `Request.cs`, que receberá os dados de entrada (pode ser um DTO, como
+                `UserNameDto`).
+            </Action>
             <Action>Crie o arquivo `Response.cs`, que definirá a estrutura de retorno.</Action>
-            <Action>Crie a interface do repositório em `/src/FocaAi.Domain/{Context}/Contracts/I{Feature}Repository.cs`. Defina os métodos necessários para a operação (ex: `GetUserByUsernameAsync`, `UnlockUserAsync`).</Action>
+            <Action>Crie a interface do repositório em `/src/FocaAi.Domain/{Context}/Contracts/I{Feature}Repository.cs`.
+                Defina os métodos necessários para a operação (ex: `GetUserByUsernameAsync`, `UnlockUserAsync`).
+            </Action>
         </Step>
 
         <Step id="3" name="Criação da Camada de Infraestrutura (Infrastructure)">
             <Action>Crie a pasta `/src/FocaAi.Infrastructure/{Context}/Repositories/`.</Action>
-            <Action>Implemente a interface do repositório em um arquivo `{Feature}Repository.cs`. Aqui ficará a lógica de acesso a dados (ex: interação com `UserManager`).</Action>
+            <Action>Implemente a interface do repositório em um arquivo `{Feature}Repository.cs`. Aqui ficará a lógica
+                de acesso a dados (ex: interação com `UserManager`).
+            </Action>
             <Action>Crie a pasta `/src/FocaAi.Infrastructure/{Context}/UseCases/{Feature}/{UseCase}/`.</Action>
-            <Action>Crie o `Handler.cs` que implementa a lógica do caso de uso, orquestrando as chamadas ao repositório.</Action>
+            <Action>Crie o `Handler.cs` que implementa a lógica do caso de uso, orquestrando as chamadas ao
+                repositório.
+            </Action>
         </Step>
 
         <Step id="4" name="Atualização da Camada de API (WebApi)">
-            <Action>Modifique o arquivo do endpoint legado (ex: `AdminUnlockAccountEndpoint.cs`) em `FocaAi.WebApi.Endpoints`.</Action>
+            <Action>Modifique o arquivo do endpoint legado (ex: `AdminUnlockAccountEndpoint.cs`) em
+                `FocaAi.WebApi.Endpoints`.
+            </Action>
             <Action>Remova a lógica de negócio direta.</Action>
             <Action>Injete o `IMediator` (ou a interface do Handler do Domain).</Action>
             <Action>Mapeie os dados da requisição HTTP para o objeto `Request` do caso de uso.</Action>
             <Action>Envie o `Request` usando o MediatR.</Action>
-            <Action>Retorne o resultado (`Results.Ok` ou `Results.BadRequest`) com base no objeto `Response` do caso de uso.</Action>
+            <Action>Retorne o resultado (`Results.Ok` ou `Results.BadRequest`) com base no objeto `Response` do caso de
+                uso.
+            </Action>
         </Step>
     </Workflow>
 
     <ExampleUsage>
-        <Task>GPT-5, Preciso que voce teste unitariamente os arquivos que eu solicitar. 
-        </Task>       
-        <Task> Ao planejar um teste unitario pense: O Handler é o coração do seu caso de uso (Use Case). Ele orquestra as dependências e contém toda a lógica de negócio e as regras de decisão. As outras classes que você mostrou (Request, Response, LoginDto, IRepository) são, em sua maioria, contratos (interfaces) ou DTOs (Data Transfer Objects) com pouca ou nenhuma lógica a ser testada unitariamente.
+        <Task>GPT-5, Preciso que voce teste unitariamente os arquivos que eu solicitar.
+        </Task>
+        <Task>Ao planejar um teste unitario pense: O Handler é o coração do seu caso de uso (Use Case). Ele orquestra as
+            dependências e contém toda a lógica de negócio e as regras de decisão. As outras classes que você mostrou
+            (Request, Response, LoginDto, IRepository) são, em sua maioria, contratos (interfaces) ou DTOs (Data
+            Transfer Objects) com pouca ou nenhuma lógica a ser testada unitariamente.
 
             Ao focar no Handler, você testa o comportamento do sistema em um nível de isolamento ideal:
 
-            Isolamento: Você pode "mockar" (simular) as dependências (IRepository, IJwtTokenService, IConfiguration) para forçar o Handler a passar por todos os caminhos possíveis de execução.
+            Isolamento: Você pode "mockar" (simular) as dependências (IRepository, IJwtTokenService, IConfiguration)
+            para forçar o Handler a passar por todos os caminhos possíveis de execução.
 
-            Valor: Cada teste no Handler valida uma regra de negócio específica (ex: "o que acontece se a senha for inválida?", "o que acontece se o e-mail não for confirmado?"). </Task>        
-        <Task>Apos executar a conclusao do teste, volte para a task 1 e repasse todos os pontos.  </Task>
-       
+            Valor: Cada teste no Handler valida uma regra de negócio específica (ex: "o que acontece se a senha for
+            inválida?", "o que acontece se o e-mail não for confirmado?").
+        </Task>
+        <Task>Apos executar a conclusao do teste, volte para a task 1 e repasse todos os pontos.</Task>
+
     </ExampleUsage>
 
 </PromptScript>

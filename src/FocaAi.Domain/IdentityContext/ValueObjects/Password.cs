@@ -20,11 +20,13 @@ public class Password : ValueObject
         Hash = Hashing(text);
     }
 
-    public bool Challenge(string plainTextPassword)
-        => Verify(Hash, plainTextPassword);
-
     public string Hash { get; } = string.Empty;
     public string ResetCode { get; private set; } = Guid.NewGuid().ToString("N")[..8].ToUpper();
+
+    public bool Challenge(string plainTextPassword)
+    {
+        return Verify(Hash, plainTextPassword);
+    }
 
     public void RegenerateResetCode()
     {
@@ -36,7 +38,7 @@ public class Password : ValueObject
         bool includeSpecialChars = true,
         bool upperCase = false)
     {
-        var chars = includeSpecialChars ? (Valid + Special) : Valid;
+        var chars = includeSpecialChars ? Valid + Special : Valid;
         var startRandom = upperCase ? 26 : 0;
         var index = 0;
         var res = new char[length];

@@ -6,10 +6,10 @@ using Microsoft.AspNetCore.Identity;
 
 namespace FocaAi.Domain.IdentityContext.UseCases.TwoFactor.Verify;
 
-public class Handler : IRequestHandler<FocaAi.Domain.IdentityContext.UseCases.TwoFactor.Verify.Request, FocaAi.Domain.IdentityContext.UseCases.TwoFactor.Verify.Response>
+public class Handler : IRequestHandler<Request, Response>
 {
-    private readonly IRepository _repository;
     private readonly IEmailService _emailService;
+    private readonly IRepository _repository;
 
     public Handler(IRepository repository, IEmailService emailService)
     {
@@ -28,7 +28,9 @@ public class Handler : IRequestHandler<FocaAi.Domain.IdentityContext.UseCases.Tw
         if (user is null)
             return new Response("Usuário não encontrado.", 404);
 
-        var isValid = await _repository.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider, request.VerificationCode);
+        var isValid =
+            await _repository.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider,
+                request.VerificationCode);
         if (!isValid)
             return new Response("Código inválido ou expirado.", 400);
 
@@ -36,7 +38,8 @@ public class Handler : IRequestHandler<FocaAi.Domain.IdentityContext.UseCases.Tw
         if (!result.Succeeded)
             return new Response(string.Join("\n", result.Errors.Select(e => e.Description)), 400);
 
-        await _emailService.SendTransactionalEmailAsync(new EmailRequest(user, EmailType.TwoFactorAuthenticationEnabled));
+        await _emailService.SendTransactionalEmailAsync(
+            new EmailRequest(user, EmailType.TwoFactorAuthenticationEnabled));
         return new Response("Autenticação de dois fatores habilitada.", 200);
     }
 }

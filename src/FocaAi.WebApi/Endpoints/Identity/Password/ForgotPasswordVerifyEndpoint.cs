@@ -2,13 +2,13 @@ using FocaAi.Domain.IdentityContext.UseCases.Password.Forgot.VerifyByEmail;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
-namespace FocaAi.WebApi.Endpoints.Identity.Password
+namespace FocaAi.WebApi.Endpoints.Identity.Password;
+
+public static partial class IdentityEndpoints
 {
-    public static partial class IdentityEndpoints
+    public static void MapPasswordForgotVerifyEndpoint(RouteGroupBuilder password)
     {
-        public static void MapPasswordForgotVerifyEndpoint(RouteGroupBuilder password)
-        {
-            password.MapPost("/forgot-verify",
+        password.MapPost("/forgot-verify",
                 async (
                     [FromBody] ForgotPasswordVerifyDto dto,
                     [FromServices] IMediator mediator) =>
@@ -21,6 +21,5 @@ namespace FocaAi.WebApi.Endpoints.Identity.Password
             .WithName("Identity.Password.ForgotVerify")
             .AllowAnonymous()
             .WithSummary("Confirma o reset de senha por e-mail usando o token recebido.");
-        }
     }
 }

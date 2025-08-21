@@ -1,5 +1,4 @@
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.ValueObjects;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -42,9 +41,9 @@ public class IdentityUserMap : IEntityTypeConfiguration<ExtendIdentityUser>
         builder.Property(u => u.RefreshTokenExpiry).HasColumnName("RefreshTokenExpiry");
         builder.Property(u => u.LastUpdated).HasColumnName("LastUpdated");
         builder.Property(u => u.CreatedDate)
-               .HasColumnName("CreatedDate")
-               .HasDefaultValueSql("GETDATE()")
-               .ValueGeneratedOnAdd();
+            .HasColumnName("CreatedDate")
+            .HasDefaultValueSql("GETDATE()")
+            .ValueGeneratedOnAdd();
 
         ;
     }

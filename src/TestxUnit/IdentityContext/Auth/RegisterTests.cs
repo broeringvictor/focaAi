@@ -1,4 +1,5 @@
 using FocaAi.Domain.IdentityContext.Entities;
+using FocaAi.Domain.IdentityContext.Enums;
 using FocaAi.Domain.IdentityContext.UseCases.Auth.Register;
 using FocaAi.Domain.IdentityContext.UseCases.Auth.Register.Contracts;
 using FocaAi.Domain.SharedContext.UseCases.Contracts;
@@ -22,20 +23,23 @@ public class RegisterTests
         return new Handler(repo.Object, email.Object, Options.Create(identityOptions));
     }
 
-    private static CreateUserDto NewDto(string email = "new@user.com", string name = "User Test") => new()
+    private static CreateUserDto NewDto(string email = "new@user.com", string name = "User Test")
     {
-        Email = email,
-        FullName = name,
-        Password = "P@ssw0rd!",
-        ConfirmPassword = "P@ssw0rd!"
-    };
+        return new CreateUserDto
+        {
+            Email = email,
+            FullName = name,
+            Password = "P@ssw0rd!",
+            ConfirmPassword = "P@ssw0rd!"
+        };
+    }
 
     [Fact]
     public async Task Handle_Returns400_WhenEmailAlreadyExists()
     {
         var repo = new Mock<IRepository>(MockBehavior.Strict);
         var emailSvc = new Mock<IEmailService>(MockBehavior.Strict);
-        var handler = CreateHandler(repo, emailSvc, requireConfirmedEmail: true);
+        var handler = CreateHandler(repo, emailSvc, true);
         var dto = NewDto("exists@test.com");
 
         repo.Setup(r => r.ExistsByEmailAsync(dto.Email, It.IsAny<CancellationToken>()))
@@ -47,7 +51,9 @@ public class RegisterTests
         Assert.Equal(400, resp.StatusCode);
         Assert.Contains("já está em uso", resp.Message, StringComparison.OrdinalIgnoreCase);
 
-        repo.Verify(r => r.CreateUserAsync(It.IsAny<ExtendIdentityUser>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        repo.Verify(
+            r => r.CreateUserAsync(It.IsAny<ExtendIdentityUser>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never);
         repo.VerifyAll();
         emailSvc.VerifyNoOtherCalls();
     }
@@ -57,7 +63,7 @@ public class RegisterTests
     {
         var repo = new Mock<IRepository>(MockBehavior.Strict);
         var emailSvc = new Mock<IEmailService>(MockBehavior.Strict);
-        var handler = CreateHandler(repo, emailSvc, requireConfirmedEmail: false);
+        var handler = CreateHandler(repo, emailSvc, false);
         var dto = NewDto();
 
         repo.Setup(r => r.ExistsByEmailAsync(dto.Email, It.IsAny<CancellationToken>())).ReturnsAsync(false);
@@ -79,7 +85,7 @@ public class RegisterTests
     {
         var repo = new Mock<IRepository>(MockBehavior.Strict);
         var emailSvc = new Mock<IEmailService>(MockBehavior.Strict);
-        var handler = CreateHandler(repo, emailSvc, requireConfirmedEmail: false);
+        var handler = CreateHandler(repo, emailSvc, false);
         var dto = NewDto();
 
         repo.Setup(r => r.ExistsByEmailAsync(dto.Email, It.IsAny<CancellationToken>())).ReturnsAsync(false);
@@ -105,7 +111,7 @@ public class RegisterTests
     {
         var repo = new Mock<IRepository>(MockBehavior.Strict);
         var emailSvc = new Mock<IEmailService>(MockBehavior.Strict);
-        var handler = CreateHandler(repo, emailSvc, requireConfirmedEmail: true);
+        var handler = CreateHandler(repo, emailSvc, true);
         var dto = NewDto();
 
         repo.Setup(r => r.ExistsByEmailAsync(dto.Email, It.IsAny<CancellationToken>())).ReturnsAsync(false);
@@ -117,7 +123,8 @@ public class RegisterTests
             .ReturnsAsync("token-123");
 
         emailSvc
-            .Setup(s => s.SendTransactionalEmailAsync(It.Is<EmailRequest>(er => er.EmailType == FocaAi.Domain.IdentityContext.Enums.EmailType.ConfirmationEmail)))
+            .Setup(s => s.SendTransactionalEmailAsync(It.Is<EmailRequest>(er =>
+                er.EmailType == EmailType.ConfirmationEmail)))
             .Returns(Task.CompletedTask);
 
         var resp = await handler.Handle(new Request(dto), CancellationToken.None);
@@ -131,4 +138,3 @@ public class RegisterTests
         emailSvc.VerifyAll();
     }
 }
-

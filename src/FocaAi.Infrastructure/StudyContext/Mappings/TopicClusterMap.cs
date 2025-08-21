@@ -14,6 +14,5 @@ public class TopicClusterMap : IEntityTypeConfiguration<TopicCluster>
 
         builder.Property(x => x.Name)
             .HasMaxLength(200);
-        
     }
 }

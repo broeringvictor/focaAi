@@ -1,5 +1,4 @@
 using FocaAi.Domain.StudyContext.Entities;
-using FocaAi.Domain.StudyContext.Enums;
 
 namespace FocaAi.Domain.StudyContext.UseCases.Questions.ClassifySubjects.Contracts;
 

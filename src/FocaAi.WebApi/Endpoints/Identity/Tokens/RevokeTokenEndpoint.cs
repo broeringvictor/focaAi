@@ -1,19 +1,18 @@
-
-using MediatR;
 using FocaAi.Domain.IdentityContext.UseCases.Tokens.Revoke;
+using MediatR;
 
-namespace FocaAi.WebApi.Endpoints.Identity.Tokens
+namespace FocaAi.WebApi.Endpoints.Identity.Tokens;
+
+public static partial class IdentityEndpoints
 {
-    public static partial class IdentityEndpoints
+    public static void MapTokensRevokeEndpoint(RouteGroupBuilder identity)
     {
-        public static void MapTokensRevokeEndpoint(RouteGroupBuilder identity)
-        {
-            var tokens = identity.MapGroup("/tokens")
-                .WithOpenApi()
-                .WithTags("Identity", "Identity - Tokens");
+        var tokens = identity.MapGroup("/tokens")
+            .WithOpenApi()
+            .WithTags("Identity", "Identity - Tokens");
 
-            // POST /api/v1/identity/tokens/revoke
-            tokens.MapPost("/revoke", async Task<IResult> (HttpContext context, IMediator mediator) =>
+        // POST /api/v1/identity/tokens/revoke
+        tokens.MapPost("/revoke", async Task<IResult> (HttpContext context, IMediator mediator) =>
             {
                 var jwt = context.Request.Cookies["jwtToken"];
                 if (string.IsNullOrWhiteSpace(jwt))
@@ -30,6 +29,5 @@ namespace FocaAi.WebApi.Endpoints.Identity.Tokens
             })
             .WithName("Identity.Tokens.Revoke")
             .WithSummary("Revoga o JWT atual e efetua logout.");
-        }
     }
 }

@@ -1,4 +1,4 @@
-using FocaAi.Domain.StudyContext.Enums;
+using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -7,15 +7,17 @@ namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.CreateFlashCard;
 
 public class Repository(AppDbContext context) : IRepository
 {
-    public Task<Domain.IdentityContext.Entities.ExtendIdentityUser?> GetUserByIdAsync(long userId, CancellationToken cancellationToken)
-        => context.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+    public Task<ExtendIdentityUser?> GetUserByIdAsync(long userId, CancellationToken cancellationToken)
+    {
+        return context.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+    }
 
     public async Task SaveAsync(Domain.StudyContext.Entities.FlashCard card, CancellationToken cancellationToken)
     {
         if (card.SubjectsId.HasValue)
         {
             var exists = await context.Subjects.AnyAsync(
-                s => s.AreaDoDireito == (LawSubject)card.SubjectsId.Value, cancellationToken);
+                s => s.AreaDoDireito == card.SubjectsId.Value, cancellationToken);
             if (!exists)
                 throw new InvalidOperationException("SubjectsId inválido");
         }

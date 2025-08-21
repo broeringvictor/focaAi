@@ -1,4 +1,3 @@
-using FocaAi.Domain.SharedContext.ValueObjects;
 using MediatR;
 
 namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard;

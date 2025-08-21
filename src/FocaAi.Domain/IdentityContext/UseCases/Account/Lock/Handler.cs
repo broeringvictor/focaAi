@@ -1,4 +1,5 @@
 // filepath: c:\Users\User\RiderProjects\project\src\FocaAi.Domain\IdentityContext\UseCases\Account\Lock\Handler.cs
+
 using FocaAi.Domain.IdentityContext.Enums;
 using FocaAi.Domain.IdentityContext.UseCases.Account.Lock.Contracts;
 using FocaAi.Domain.SharedContext.UseCases.Contracts;
@@ -7,7 +8,8 @@ using Microsoft.Extensions.Configuration;
 
 namespace FocaAi.Domain.IdentityContext.UseCases.Account.Lock;
 
-public class Handler(IRepository repository, IEmailService emailService, IConfiguration configuration) : IRequestHandler<Request, Response>
+public class Handler(IRepository repository, IEmailService emailService, IConfiguration configuration)
+    : IRequestHandler<Request, Response>
 {
     public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
     {
@@ -19,7 +21,7 @@ public class Handler(IRepository repository, IEmailService emailService, IConfig
             return new Response("Invalid credentials supplied.", 400);
 
         var confVal = configuration.GetSection("SystemDefaults:AdminLocksAccountLifeSpan").Value;
-        int adminLockoutDuration = int.TryParse(confVal, out var parsed) ? parsed : 7;
+        var adminLockoutDuration = int.TryParse(confVal, out var parsed) ? parsed : 7;
         var lockoutEnd = DateTimeOffset.UtcNow.AddDays(adminLockoutDuration);
         var result = await repository.LockUntilAsync(user, lockoutEnd);
         if (!result.Succeeded)

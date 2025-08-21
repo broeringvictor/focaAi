@@ -19,12 +19,12 @@ Content-Type: application/json
   "confirmPassword": "P@ssw0rd!"
 }
 > {%
-  client.test("Register existing email returns 400", function() {
-    client.assert(response.status === 400, "Expected 400 for existing email");
-    if (response.body && response.body.message) {
-      client.log(response.body.message);
-    }
-  });
+    client.test("Register existing email returns 400", function () {
+        client.assert(response.status === 400, "Expected 400 for existing email");
+        if (response.body && response.body.message) {
+            client.log(response.body.message);
+        }
+    });
 %}
 
 ###
@@ -38,9 +38,9 @@ Content-Type: application/json
   "isPersistent": true
 }
 > {%
-  client.test("Seed user1 login should fail (400 or 403)", function() {
-    client.assert([400,403].includes(response.status), "Expected 400 or 403 for seeded user1");
-  });
+    client.test("Seed user1 login should fail (400 or 403)", function () {
+        client.assert([400, 403].includes(response.status), "Expected 400 or 403 for seeded user1");
+    });
 %}
 
 ###
@@ -54,9 +54,9 @@ Content-Type: application/json
   "isPersistent": true
 }
 > {%
-  client.test("Seed user2 login should fail (400 or 403)", function() {
-    client.assert([400,403].includes(response.status), "Expected 400 or 403 for seeded user2");
-  });
+    client.test("Seed user2 login should fail (400 or 403)", function () {
+        client.assert([400, 403].includes(response.status), "Expected 400 or 403 for seeded user2");
+    });
 %}
 
 ###
@@ -66,9 +66,9 @@ Content-Type: application/json
 
 {}
 > {%
-  client.test("Logout requires auth (401)", function() {
-    client.assert([401].includes(response.status), "Expected 401 when not authenticated");
-  });
+    client.test("Logout requires auth (401)", function () {
+        client.assert([401].includes(response.status), "Expected 401 when not authenticated");
+    });
 %}
 
 ###
@@ -78,9 +78,9 @@ Content-Type: application/json
 
 {}
 > {%
-  client.test("Refresh without cookies returns 400/401", function() {
-    client.assert([400,401].includes(response.status), "Expected 400/401 for refresh without cookies");
-  });
+    client.test("Refresh without cookies returns 400/401", function () {
+        client.assert([400, 401].includes(response.status), "Expected 400/401 for refresh without cookies");
+    });
 %}
 
 ###
@@ -90,9 +90,9 @@ Content-Type: application/json
 
 {}
 > {%
-  client.test("Revoke without auth returns 401 or 200 (impl-dependent)", function() {
-    client.assert([200,401].includes(response.status), "Expected 200 or 401 for revoke without auth");
-  });
+    client.test("Revoke without auth returns 401 or 200 (impl-dependent)", function () {
+        client.assert([200, 401].includes(response.status), "Expected 200 or 401 for revoke without auth");
+    });
 %}
 
 ### Email confirmation flows for seeded users
@@ -107,9 +107,9 @@ Content-Type: application/json
   "userName": "{{user1}}"
 }
 > {%
-  client.test("Request confirmation returns 200 or 400 (if user not found)", function() {
-    client.assert([200,400].includes(response.status), "Expected 200/400");
-  });
+    client.test("Request confirmation returns 200 or 400 (if user not found)", function () {
+        client.assert([200, 400].includes(response.status), "Expected 200/400");
+    });
 %}
 
 ###
@@ -121,9 +121,9 @@ Content-Type: application/json
   "userName": "{{user1}}"
 }
 > {%
-  client.test("Resend confirmation returns 200 or 400", function() {
-    client.assert([200,400].includes(response.status), "Expected 200/400");
-  });
+    client.test("Resend confirmation returns 200 or 400", function () {
+        client.assert([200, 400].includes(response.status), "Expected 200/400");
+    });
 %}
 
 ### Password reset (forgot) for seeded users
@@ -137,9 +137,9 @@ Content-Type: application/json
   "email": "{{user1}}"
 }
 > {%
-  client.test("Forgot password request returns 200 or 400", function() {
-    client.assert([200,400].includes(response.status), "Expected 200/400");
-  });
+    client.test("Forgot password request returns 200 or 400", function () {
+        client.assert([200, 400].includes(response.status), "Expected 200/400");
+    });
 %}
 
 ### Two-Factor flows for seeded users
@@ -153,9 +153,9 @@ Content-Type: application/json
   "userName": "{{user1}}"
 }
 > {%
-  client.test("2FA request code returns 200 or 400", function() {
-    client.assert([200,400].includes(response.status), "Expected 200/400");
-  });
+    client.test("2FA request code returns 200 or 400", function () {
+        client.assert([200, 400].includes(response.status), "Expected 200/400");
+    });
 %}
 
 ###
@@ -167,8 +167,8 @@ Content-Type: application/json
   "userName": "{{user1}}"
 }
 > {%
-  client.test("2FA disable returns 200 or 400", function() {
-    client.assert([200,400].includes(response.status), "Expected 200/400");
-  });
+    client.test("2FA disable returns 200 or 400", function () {
+        client.assert([200, 400].includes(response.status), "Expected 200/400");
+    });
 %}
 

@@ -9,7 +9,7 @@ namespace FocaAi.Domain.SharedContext.UseCases.Contracts;
 public record EmailRequest(
     ExtendIdentityUser User,
     EmailType EmailType,
-    string Token = "" 
+    string Token = ""
 );
 
 public interface IEmailService

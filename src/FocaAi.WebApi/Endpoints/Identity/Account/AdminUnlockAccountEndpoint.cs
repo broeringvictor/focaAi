@@ -1,14 +1,14 @@
 using MediatR;
-using AdminUnlock = FocaAi.Domain.IdentityContext.UseCases.Account.AdminUnlock;
 using Microsoft.AspNetCore.Mvc;
+using AdminUnlock = FocaAi.Domain.IdentityContext.UseCases.Account.AdminUnlock;
 
-namespace FocaAi.WebApi.Endpoints.Identity.Account
+namespace FocaAi.WebApi.Endpoints.Identity.Account;
+
+public static partial class IdentityEndpoints
 {
-    public static partial class IdentityEndpoints
+    public static void MapAccountUnlockByAdminEndpoint(RouteGroupBuilder account)
     {
-        public static void MapAccountUnlockByAdminEndpoint(RouteGroupBuilder account)
-        {
-            account.MapPost("/unlock/by-admin",
+        account.MapPost("/unlock/by-admin",
                 async (
                     [FromBody] UserNameDto dto,
                     [FromServices] IMediator mediator) =>
@@ -19,8 +19,7 @@ namespace FocaAi.WebApi.Endpoints.Identity.Account
             .WithName("Account.UnlockByAdmin")
             .RequireAuthorization()
             .WithSummary("Admin unlock a user's account.");
-        }
     }
-
-    public sealed record UserNameDto(string UserName);
 }
+
+public sealed record UserNameDto(string UserName);

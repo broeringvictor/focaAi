@@ -20,7 +20,7 @@ public class UserQuestionProgressMap : IEntityTypeConfiguration<UserQuestionProg
 
         builder.Property(x => x.IntervalDays)
             .IsRequired();
-            
+
         builder.Property(x => x.NextReviewDate)
             .IsRequired();
 
@@ -29,16 +29,16 @@ public class UserQuestionProgressMap : IEntityTypeConfiguration<UserQuestionProg
 
         builder.Property(x => x.LapsedCount)
             .IsRequired();
-            
+
         // --- Relacionamento com User ---
         builder.HasOne(x => x.ExtendIdentityUser)
-            .WithMany(u => u.UserQuestionProgresses) 
+            .WithMany(u => u.UserQuestionProgresses)
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // --- Relacionamento com Question ---
         builder.HasOne(x => x.Question)
-            .WithMany(q => q.UserQuestionProgresses) 
+            .WithMany(q => q.UserQuestionProgresses)
             .HasForeignKey(x => x.QuestionId)
             .OnDelete(DeleteBehavior.Cascade);
     }

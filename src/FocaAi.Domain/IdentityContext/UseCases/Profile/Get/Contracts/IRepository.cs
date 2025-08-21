@@ -7,4 +7,3 @@ public interface IRepository
     Task<ExtendIdentityUser?> FindByNameAsync(string userName);
     Task<IList<string>> GetRolesAsync(ExtendIdentityUser user);
 }
-

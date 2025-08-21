@@ -1,6 +1,5 @@
-using System.Security.Claims;
 using FocaAi.Domain.IdentityContext.Enums;
-using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
+using FocaAi.Domain.IdentityContext.UseCases.Email.RequestConfirmation.Contracts;
 using FocaAi.Domain.SharedContext.UseCases.Contracts;
 using MediatR;
 
@@ -8,10 +7,10 @@ namespace FocaAi.Domain.IdentityContext.UseCases.Email.RequestConfirmation;
 
 public class Handler : IRequestHandler<Request, Response>
 {
-    private readonly Contracts.IRepository _repository;
     private readonly IEmailService _emailService;
+    private readonly IRepository _repository;
 
-    public Handler(Contracts.IRepository repository, IEmailService emailService)
+    public Handler(IRepository repository, IEmailService emailService)
     {
         _repository = repository;
         _emailService = emailService;

@@ -1,13 +1,15 @@
 using FocaAi.Domain.IdentityContext.Entities;
-using Microsoft.AspNetCore.Identity;
 using FocaAi.Domain.IdentityContext.UseCases.Tokens.Revoke.Contracts;
+using Microsoft.AspNetCore.Identity;
 
 namespace FocaAi.Infrastructure.IdentityContext.UseCases.Tokens.Revoke;
 
 public class Repository(UserManager<ExtendIdentityUser> userManager) : IRepository
 {
     public Task<ExtendIdentityUser?> FindByNameAsync(string userName)
-        => userManager.FindByNameAsync(userName);
+    {
+        return userManager.FindByNameAsync(userName);
+    }
 
     public async Task<bool> ClearRefreshTokenAsync(ExtendIdentityUser user)
     {

@@ -2,9 +2,13 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FocaAi.Domain.StudyContext.Entities;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using FocaAi.Domain.StudyContext.Enums;
+using FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions;
+using FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions.Contracts;
+using FocaAi.Infrastructure.Data;
+using FocaAi.Infrastructure.StudyContext.UseCases.Questions.ImportQuestions;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace FocaAi.WebApi.Extensions;
 
@@ -14,8 +18,8 @@ public static class InternalContextExtension
     {
         // Repository do use case de importação (já registrado se necessário)
         services.AddTransient<
-            FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions.Contracts.IRepository,
-            FocaAi.Infrastructure.StudyContext.UseCases.Questions.ImportQuestions.Repository>();
+            IRepository,
+            Repository>();
     }
 
     public static IEndpointRouteBuilder MapInternalDevEndpoints(this IEndpointRouteBuilder app)
@@ -23,7 +27,8 @@ public static class InternalContextExtension
         app.MapGet("/internal/db/flashcard-baseline-v10", ApplyFlashCardBaseline)
             .WithName("FlashCardBaselineV10")
             .WithSummary("Aplica baseline idempotente de FlashCards (DEV)")
-            .WithDescription("Executa comandos SQL idempotentes para alinhar baseline de FlashCards em ambiente de desenvolvimento.");
+            .WithDescription(
+                "Executa comandos SQL idempotentes para alinhar baseline de FlashCards em ambiente de desenvolvimento.");
 
         app.MapGet("/internal/export/questions", ExportQuestions)
             .WithName("ExportQuestions")
@@ -33,8 +38,9 @@ public static class InternalContextExtension
         app.MapPost("/internal/import/questions", ImportQuestionsEndpoint)
             .WithName("ImportQuestions")
             .WithSummary("Importa questões a partir de JSON (DEV)")
-            .WithDescription("Aceita JSON array ou multipart 'file'. Flags: parseOnly, ignoreExamIds, defaultExamId=INT, createExamIfMissing. Use case padronizado.")
-            .Produces<FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions.Response>(StatusCodes.Status200OK)
+            .WithDescription(
+                "Aceita JSON array ou multipart 'file'. Flags: parseOnly, ignoreExamIds, defaultExamId=INT, createExamIfMissing. Use case padronizado.")
+            .Produces<Response>()
             .ProducesProblem(StatusCodes.Status400BadRequest);
 
         return app;
@@ -43,7 +49,7 @@ public static class InternalContextExtension
     private static async Task<IResult> ApplyFlashCardBaseline(IServiceProvider sp, IWebHostEnvironment env)
     {
         if (!env.IsDevelopment()) return Results.Unauthorized();
-        var db = sp.GetRequiredService<FocaAi.Infrastructure.Data.AppDbContext>();
+        var db = sp.GetRequiredService<AppDbContext>();
         var sqlCommands = new[]
         {
             "IF OBJECT_ID(N'__EFMigrationsHistory') IS NULL BEGIN CREATE TABLE [__EFMigrationsHistory] ([MigrationId] nvarchar(150) NOT NULL, [ProductVersion] nvarchar(32) NOT NULL, CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])); END;",
@@ -68,14 +74,14 @@ public static class InternalContextExtension
         catch (Exception ex)
         {
             await tx.RollbackAsync();
-            return Results.Problem(detail: ex.Message, statusCode: 500, title: "Baseline error");
+            return Results.Problem(ex.Message, statusCode: 500, title: "Baseline error");
         }
     }
 
     private static async Task<IResult> ExportQuestions(IServiceProvider sp, IWebHostEnvironment env)
     {
         if (!env.IsDevelopment()) return Results.Unauthorized();
-        var db = sp.GetRequiredService<FocaAi.Infrastructure.Data.AppDbContext>();
+        var db = sp.GetRequiredService<AppDbContext>();
         var list = await db.Set<Question>()
             .AsNoTracking()
             .Select(q => new
@@ -105,15 +111,20 @@ public static class InternalContextExtension
         return Results.Ok(new { count = list.Count, file = filePath, sizeBytes = new FileInfo(filePath).Length });
     }
 
-    private static async Task<IResult> ImportQuestionsEndpoint(HttpContext httpContext, IWebHostEnvironment env, IMediator mediator)
+    private static async Task<IResult> ImportQuestionsEndpoint(HttpContext httpContext, IWebHostEnvironment env,
+        IMediator mediator)
     {
         if (!env.IsDevelopment()) return Results.Unauthorized();
 
         var ignoreExamIds = httpContext.Request.Query.ContainsKey("ignoreExamIds");
         var parseOnly = httpContext.Request.Query.ContainsKey("parseOnly");
-        var defaultExamId = httpContext.Request.Query.TryGetValue("defaultExamId", out var dvExam) && int.TryParse(dvExam, out var defExamTmp) ? defExamTmp : (int?)null;
-    var createExamIfMissing = httpContext.Request.Query.ContainsKey("createExamIfMissing");
-    var ignoreInvalidSubjects = httpContext.Request.Query.ContainsKey("ignoreInvalidSubjects");
+        var defaultExamId =
+            httpContext.Request.Query.TryGetValue("defaultExamId", out var dvExam) &&
+            int.TryParse(dvExam, out var defExamTmp)
+                ? defExamTmp
+                : (int?)null;
+        var createExamIfMissing = httpContext.Request.Query.ContainsKey("createExamIfMissing");
+        var ignoreInvalidSubjects = httpContext.Request.Query.ContainsKey("ignoreInvalidSubjects");
 
         string json;
         if (httpContext.Request.HasFormContentType && httpContext.Request.Form.Files.Count > 0)
@@ -132,11 +143,13 @@ public static class InternalContextExtension
         if (string.IsNullOrWhiteSpace(json))
             return Results.BadRequest(new { message = "Payload vazio" });
 
-        var items = new List<FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions.ImportQuestionsItemDto>();
+        var items = new List<ImportQuestionsItemDto>();
         try
         {
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, NumberHandling = JsonNumberHandling.AllowReadingFromString };
-            items = JsonSerializer.Deserialize<List<FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions.ImportQuestionsItemDto>>(json, options) ?? new();
+            var options = new JsonSerializerOptions
+                { PropertyNameCaseInsensitive = true, NumberHandling = JsonNumberHandling.AllowReadingFromString };
+            items = JsonSerializer.Deserialize<List<ImportQuestionsItemDto>>(json, options) ??
+                    new List<ImportQuestionsItemDto>();
         }
         catch
         {
@@ -149,9 +162,11 @@ public static class InternalContextExtension
                 {
                     string GetStr(string name)
                     {
-                        if (!el.TryGetProperty(name, out var v) || v.ValueKind == JsonValueKind.Null) return string.Empty;
+                        if (!el.TryGetProperty(name, out var v) || v.ValueKind == JsonValueKind.Null)
+                            return string.Empty;
                         return v.ValueKind == JsonValueKind.String ? v.GetString() ?? string.Empty : v.ToString();
                     }
+
                     int? GetInt(string name)
                     {
                         if (!el.TryGetProperty(name, out var v) || v.ValueKind == JsonValueKind.Null) return null;
@@ -159,6 +174,7 @@ public static class InternalContextExtension
                         if (v.ValueKind == JsonValueKind.String && int.TryParse(v.GetString(), out var ns)) return ns;
                         return null;
                     }
+
                     int? GetSubjectsEnum(string name)
                     {
                         if (!el.TryGetProperty(name, out var v) || v.ValueKind == JsonValueKind.Null) return null;
@@ -168,11 +184,14 @@ public static class InternalContextExtension
                         {
                             var s = v.GetString();
                             if (int.TryParse(s, out var ni)) return ni;
-                            if (!string.IsNullOrWhiteSpace(s) && Enum.TryParse<FocaAi.Domain.StudyContext.Enums.LawSubject>(s, true, out var enumVal)) return (int)enumVal;
+                            if (!string.IsNullOrWhiteSpace(s) && Enum.TryParse<LawSubject>(s, true, out var enumVal))
+                                return (int)enumVal;
                         }
+
                         return null;
                     }
-                    items.Add(new FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions.ImportQuestionsItemDto
+
+                    items.Add(new ImportQuestionsItemDto
                     {
                         Statement = GetStr("Statement"),
                         AlternativeA = GetStr("AlternativeA"),
@@ -181,7 +200,7 @@ public static class InternalContextExtension
                         AlternativeD = GetStr("AlternativeD"),
                         CorrectAnswer = GetStr("CorrectAnswer"),
                         ExamId = GetInt("ExamId"),
-                        SubjectsId = GetSubjectsEnum("SubjectsId") is int sid ? (FocaAi.Domain.StudyContext.Enums.LawSubject?)sid : null,
+                        SubjectsId = GetSubjectsEnum("SubjectsId") is int sid ? (LawSubject?)sid : null,
                         TopicClusterId = GetInt("TopicClusterId"),
                         ExamName = string.IsNullOrWhiteSpace(GetStr("ExamName")) ? null : GetStr("ExamName")
                     });
@@ -196,13 +215,13 @@ public static class InternalContextExtension
         if (items.Count == 0)
             return Results.BadRequest(new { message = "Nenhuma questão encontrada" });
 
-        var req = new FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions.Request(
-            Items: items,
-            ParseOnly: parseOnly,
-            IgnoreExamIds: ignoreExamIds,
-            DefaultExamId: defaultExamId,
-            CreateExamIfMissing: createExamIfMissing,
-            IgnoreInvalidSubjects: ignoreInvalidSubjects);
+        var req = new Request(
+            items,
+            parseOnly,
+            ignoreExamIds,
+            defaultExamId,
+            createExamIfMissing,
+            ignoreInvalidSubjects);
 
         var resp = await mediator.Send(req);
         return resp.IsSuccess

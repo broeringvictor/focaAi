@@ -10,7 +10,7 @@ public static partial class IdentityEndpoints
     {
         identity.MapPost("/register",
                 async (
-                    [FromBody] userRegister.CreateUserDto registerDto, 
+                    [FromBody] userRegister.CreateUserDto registerDto,
                     [FromServices] IMediator mediator) => // Injetamos o Mediator
                 {
                     // Criamos o request e enviamos para o handler correspondente

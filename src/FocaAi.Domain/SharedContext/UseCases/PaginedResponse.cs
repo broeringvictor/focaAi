@@ -1,5 +1,3 @@
-using FocaAi.Domain;
-        
 namespace FocaAi.Domain.SharedContext.UseCases;
 
 public class PagedResponse<TData>(

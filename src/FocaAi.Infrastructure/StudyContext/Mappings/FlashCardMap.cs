@@ -33,7 +33,7 @@ public class FlashCardMap : IEntityTypeConfiguration<FlashCard>
             .HasForeignKey(x => x.SubjectsId)
             .HasPrincipalKey(x => x.AreaDoDireito)
             .IsRequired(false);
-        
+
         // Este mapeamento para o campo privado já está correto.
         builder.OwnsMany<Image>("_images", imageBuilder =>
         {

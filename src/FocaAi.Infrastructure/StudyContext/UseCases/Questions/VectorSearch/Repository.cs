@@ -1,31 +1,30 @@
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace FocaAi.Infrastructure.StudyContext.UseCases.Questions.VectorSearch;
 
-
 public class Repository : IRepository
 {
     private readonly AppDbContext _context;
-    public Repository(AppDbContext context) => _context = context;
 
-    public async Task<List<Question>> GetQuestionsWithEmbeddingsAsync(CancellationToken cancellationToken)
-        => await _context
-            .Questions
-            .AsNoTracking()
-            .Where(q => q.VectorEmbedding != null)
-            .ToListAsync(cancellationToken);
+    public Repository(AppDbContext context)
+    {
+        _context = context;
+    }
 
     public async Task<Question?> GetQuestionByIdAsync(Guid id, CancellationToken cancellationToken)
-        => await _context
+    {
+        return await _context
             .Questions
             .AsNoTracking()
             .FirstOrDefaultAsync(q => q.Id == id && q.VectorEmbedding != null, cancellationToken);
+    }
 
     public async Task<List<Question>> GetQuestionsWithEmbeddingsAsync(
-    FocaAi.Domain.StudyContext.Enums.LawSubject? subjectsId,
+        LawSubject? subjectsId,
         string[]? terms,
         bool matchAllTerms,
         CancellationToken cancellationToken)
@@ -36,18 +35,24 @@ public class Repository : IRepository
         if (terms is { Length: > 0 })
         {
             if (matchAllTerms)
-            {
                 foreach (var t in terms)
                 {
                     var term = t;
                     query = query.Where(q => q.Statement.ToLower().Contains(term));
                 }
-            }
             else
-            {
                 query = query.Where(q => terms.Any(t => q.Statement.ToLower().Contains(t)));
-            }
         }
+
         return await query.ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<Question>> GetQuestionsWithEmbeddingsAsync(CancellationToken cancellationToken)
+    {
+        return await _context
+            .Questions
+            .AsNoTracking()
+            .Where(q => q.VectorEmbedding != null)
+            .ToListAsync(cancellationToken);
     }
 }

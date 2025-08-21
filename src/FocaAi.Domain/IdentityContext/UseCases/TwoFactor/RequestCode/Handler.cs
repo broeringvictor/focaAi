@@ -1,4 +1,5 @@
 using FocaAi.Domain.IdentityContext.Enums;
+using FocaAi.Domain.IdentityContext.UseCases.TwoFactor.RequestCode.Contracts;
 using FocaAi.Domain.SharedContext.UseCases.Contracts;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -7,10 +8,10 @@ namespace FocaAi.Domain.IdentityContext.UseCases.TwoFactor.RequestCode;
 
 public class Handler : IRequestHandler<Request, Response>
 {
-    private readonly FocaAi.Domain.IdentityContext.UseCases.TwoFactor.RequestCode.Contracts.IRepository _repository;
     private readonly IEmailService _emailService;
+    private readonly IRepository _repository;
 
-    public Handler(FocaAi.Domain.IdentityContext.UseCases.TwoFactor.RequestCode.Contracts.IRepository repository, IEmailService emailService)
+    public Handler(IRepository repository, IEmailService emailService)
     {
         _repository = repository;
         _emailService = emailService;
@@ -30,7 +31,8 @@ public class Handler : IRequestHandler<Request, Response>
             return new Response("Provedor de 2FA por e-mail não está configurado para este usuário.", 400);
 
         var code = await _repository.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
-        await _emailService.SendTransactionalEmailAsync(new EmailRequest(user, EmailType.TwoFactorAuthenticationLogin, code));
+        await _emailService.SendTransactionalEmailAsync(new EmailRequest(user, EmailType.TwoFactorAuthenticationLogin,
+            code));
         return new Response("Código 2FA enviado por e-mail.", 200);
     }
 }

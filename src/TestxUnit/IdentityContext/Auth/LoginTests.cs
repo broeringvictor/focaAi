@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.UseCases.Auth.Login;
 using FocaAi.Domain.IdentityContext.UseCases.Auth.Login.Contracts;
@@ -15,24 +14,31 @@ public class LoginTests
         Mock<IRepository> repoMock,
         Mock<IJwtTokenService> jwtMock,
         IConfiguration config)
-        => new(repoMock.Object, jwtMock.Object, config);
+    {
+        return new Handler(repoMock.Object, jwtMock.Object, config);
+    }
 
     private static IConfiguration CreateConfig(int accessMins = 15, int refreshDays = 7)
-        => new ConfigurationBuilder()
+    {
+        return new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Jwt:JWT_TOKEN_EXPIRE_MINS"] = accessMins.ToString(),
                 ["Jwt:REFRESH_TOKEN_EXPIRE_DAYS"] = refreshDays.ToString()
             })
             .Build();
+    }
 
-    private static ExtendIdentityUser NewUser(string email = "user@test.com") => new()
+    private static ExtendIdentityUser NewUser(string email = "user@test.com")
     {
-        Id = 1,
-        Email = email,
-        UserName = email,
-        EmailConfirmed = true
-    };
+        return new ExtendIdentityUser
+        {
+            Id = 1,
+            Email = email,
+            UserName = email,
+            EmailConfirmed = true
+        };
+    }
 
     [Fact]
     public async Task Handle_Returns400_WhenUserNotFound()
@@ -169,7 +175,7 @@ public class LoginTests
     {
         var repo = new Mock<IRepository>(MockBehavior.Strict);
         var jwt = new Mock<IJwtTokenService>(MockBehavior.Strict);
-        var config = CreateConfig(accessMins: 10, refreshDays: 2);
+        var config = CreateConfig(10, 2);
         var user = NewUser();
 
         repo.Setup(r => r.FindByEmailAsync(user.Email!)).ReturnsAsync(user);
@@ -202,7 +208,8 @@ public class LoginTests
         Assert.InRange(resp.Data.AccessTokenExpires, before.AddMinutes(9.9), after.AddMinutes(10.1));
         Assert.InRange(resp.Data.RefreshTokenExpires, before.AddDays(1.9), after.AddDays(2.1));
 
-        repo.Verify(r => r.UpdateUserRefreshTokenAsync(user.Id.ToString(), "jwt_refresh", It.IsAny<DateTime>()), Times.Once);
+        repo.Verify(r => r.UpdateUserRefreshTokenAsync(user.Id.ToString(), "jwt_refresh", It.IsAny<DateTime>()),
+            Times.Once);
         repo.VerifyAll();
         jwt.VerifyAll();
     }

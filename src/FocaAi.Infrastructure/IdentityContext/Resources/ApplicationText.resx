@@ -1,19 +1,23 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
-  <resheader name="resmimetype">
-    <value>text/microsoft-resx</value>
-  </resheader>
-  <resheader name="version">
-    <value>2.0</value>
-  </resheader>
-  <resheader name="reader">
-    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </resheader>
-  <resheader name="writer">
-    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </resheader>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
 
-  <data name="AdminUnlockedTemplate" xml:space="preserve">
+    <data name="AdminUnlockedTemplate" xml:space="preserve">
     <value>
       &lt;p&gt;Olá {0},&lt;/p&gt;
       &lt;p&gt;Sua conta foi desbloqueada por um administrador.&lt;/p&gt;
@@ -21,8 +25,8 @@
       &lt;p&gt;Obrigado,&lt;br/&gt;Equipe FocaAi&lt;/p&gt;
     </value>
   </data>
-  
-  <data name="ConfirmEmailTemplate" xml:space="preserve">
+
+    <data name="ConfirmEmailTemplate" xml:space="preserve">
     <value>
       &lt;p&gt;Olá {0},&lt;/p&gt;
       &lt;p&gt;Obrigado por se registrar no FocaAi!&lt;/p&gt;
@@ -32,8 +36,8 @@
       &lt;p&gt;Obrigado,&lt;br/&gt;Equipe FocaAi&lt;/p&gt;
     </value>
   </data>
-  
-  <data name="DisableTwoFactorAuthenticationTemplate" xml:space="preserve">
+
+    <data name="DisableTwoFactorAuthenticationTemplate" xml:space="preserve">
     <value>
       &lt;p&gt;Olá {0},&lt;/p&gt;
       &lt;p&gt;A autenticação de dois fatores (2FA) foi desabilitada para sua conta.&lt;/p&gt;
@@ -41,8 +45,8 @@
       &lt;p&gt;Obrigado,&lt;br/&gt;Equipe FocaAi&lt;/p&gt;
     </value>
   </data>
-  
-  <data name="EnableTwoFactorAuthenticationTemplate" xml:space="preserve">
+
+    <data name="EnableTwoFactorAuthenticationTemplate" xml:space="preserve">
     <value>
       &lt;p&gt;Olá {0},&lt;/p&gt;
       &lt;p&gt;A autenticação de dois fatores (2FA) foi habilitada para sua conta.&lt;/p&gt;
@@ -50,8 +54,8 @@
       &lt;p&gt;Obrigado,&lt;br/&gt;Equipe FocaAi&lt;/p&gt;
     </value>
   </data>
-  
-  <data name="LockoutTemplate" xml:space="preserve">
+
+    <data name="LockoutTemplate" xml:space="preserve">
     <value>
       &lt;p&gt;Olá {0},&lt;/p&gt;
       &lt;p&gt;Sua conta foi bloqueada por segurança após múltiplas tentativas de login malsucedidas.&lt;/p&gt;
@@ -59,8 +63,8 @@
       &lt;p&gt;Obrigado,&lt;br/&gt;Equipe FocaAi&lt;/p&gt;
     </value>
   </data>
-  
-  <data name="ResetPasswordTemplate" xml:space="preserve">
+
+    <data name="ResetPasswordTemplate" xml:space="preserve">
     <value>
       &lt;p&gt;Olá {0},&lt;/p&gt;
       &lt;p&gt;Recebemos uma solicitação para redefinir sua senha.&lt;/p&gt;
@@ -70,8 +74,8 @@
       &lt;p&gt;Obrigado,&lt;br/&gt;Equipe FocaAi&lt;/p&gt;
     </value>
   </data>
-  
-  <data name="TwoFactorAuthenticationTemplate" xml:space="preserve">
+
+    <data name="TwoFactorAuthenticationTemplate" xml:space="preserve">
     <value>
       &lt;p&gt;Olá {0},&lt;/p&gt;
       &lt;p&gt;Recebemos uma tentativa de login em sua conta.&lt;/p&gt;
@@ -81,8 +85,8 @@
       &lt;p&gt;Obrigado,&lt;br/&gt;Equipe FocaAi&lt;/p&gt;
     </value>
   </data>
-  
-  <data name="UnlockAccountTemplate" xml:space="preserve">
+
+    <data name="UnlockAccountTemplate" xml:space="preserve">
     <value>
       &lt;p&gt;Olá {0},&lt;/p&gt;
       &lt;p&gt;Recebemos uma solicitação para desbloquear sua conta.&lt;/p&gt;
@@ -92,8 +96,8 @@
       &lt;p&gt;Obrigado,&lt;br/&gt;Equipe FocaAi&lt;/p&gt;
     </value>
   </data>
-  
-  <data name="UserDetailsUpdatedTemplate" xml:space="preserve">
+
+    <data name="UserDetailsUpdatedTemplate" xml:space="preserve">
     <value>
       &lt;p&gt;Olá {0},&lt;/p&gt;
       &lt;p&gt;Os dados da sua conta foram atualizados com sucesso.&lt;/p&gt;

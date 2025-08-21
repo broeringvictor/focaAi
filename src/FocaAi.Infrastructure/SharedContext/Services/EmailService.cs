@@ -11,8 +11,8 @@ namespace FocaAi.Infrastructure.SharedContext.Services;
 public class EmailService : IEmailService
 {
     private readonly IConfiguration _config;
-    private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IEmailSender _emailSender;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
     public EmailService(
         IConfiguration config,
@@ -38,8 +38,8 @@ public class EmailService : IEmailService
             return baseDomain + (pathOrUrl.StartsWith("/") ? pathOrUrl : "/" + pathOrUrl);
         }
 
-        string subject = "";
-        string message = "";
+        var subject = "";
+        var message = "";
 
         // --- LÓGICA ATUALIZADA PARA USAR SEMPRE OS TEMPLATES DO .RESX ---
         switch (request.EmailType)
@@ -75,7 +75,8 @@ public class EmailService : IEmailService
             case EmailType.TwoFactorAuthenticationLogin:
             {
                 subject = "Seu código de 2FA";
-                message = string.Format(ApplicationText.TwoFactorAuthenticationTemplate, request.User.FullName, request.Token);
+                message = string.Format(ApplicationText.TwoFactorAuthenticationTemplate, request.User.FullName,
+                    request.Token);
                 break;
             }
             case EmailType.TwoFactorAuthenticationEnabled:

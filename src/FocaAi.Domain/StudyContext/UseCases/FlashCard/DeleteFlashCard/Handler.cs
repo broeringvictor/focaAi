@@ -8,7 +8,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
     public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
     {
         // 1) Carrega o FlashCard
-        StudyContext.Entities.FlashCard? card;
+        Entities.FlashCard? card;
         try
         {
             card = await repository.GetByIdAsync(request.Id, cancellationToken);

@@ -4,7 +4,9 @@ namespace FocaAi.Domain.StudyContext.Entities;
 
 public class Tag : Entity
 {
-    protected Tag() { }
+    protected Tag()
+    {
+    }
 
     public Tag(string name)
     {

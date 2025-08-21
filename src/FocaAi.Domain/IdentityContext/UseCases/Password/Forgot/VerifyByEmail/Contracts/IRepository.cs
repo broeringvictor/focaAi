@@ -8,4 +8,3 @@ public interface IRepository
     Task<ExtendIdentityUser?> FindByEmailAsync(string email);
     Task<IdentityResult> ResetPasswordAsync(ExtendIdentityUser user, string token, string newPassword);
 }
-

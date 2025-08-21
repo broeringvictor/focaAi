@@ -1,4 +1,5 @@
 // filepath: c:\Users\User\RiderProjects\project\src\FocaAi.Domain\IdentityContext\UseCases\Account\RequestUnlock\Handler.cs
+
 using FocaAi.Domain.IdentityContext.Enums;
 using FocaAi.Domain.IdentityContext.UseCases.Account.RequestUnlock.Contracts;
 using FocaAi.Domain.SharedContext.UseCases.Contracts;
@@ -23,4 +24,3 @@ public class Handler(IRepository repository, IEmailService emailService) : IRequ
         return new Response($"An unlock email request has been sent to user - {request.UserName}.", 200);
     }
 }
-

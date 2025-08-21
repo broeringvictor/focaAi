@@ -1,6 +1,5 @@
 using Microsoft.OpenApi.Models;
 using Microsoft.OpenApi.Models.Interfaces;
-using Scalar.AspNetCore;
 
 namespace FocaAi.WebApi.Extensions.ServiceBuilder;
 
@@ -8,7 +7,6 @@ public static class OpenApiExtensions
 {
     public static IServiceCollection OpenApiServices(this IServiceCollection services)
     {
-        
         services.AddEndpointsApiExplorer();
         services.AddOpenApi(options =>
         {
@@ -18,7 +16,6 @@ public static class OpenApiExtensions
                 document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
                 const string schemeName = "Bearer";
                 if (!document.Components.SecuritySchemes.ContainsKey(schemeName))
-                {
                     document.Components.SecuritySchemes[schemeName] = new OpenApiSecurityScheme
                     {
                         Type = SecuritySchemeType.Http,
@@ -28,12 +25,9 @@ public static class OpenApiExtensions
                         Name = "Authorization",
                         Description = "JWT Bearer token. Use the /login endpoint to obtain um token."
                     };
-                }
                 return Task.CompletedTask;
             });
         });
         return services;
     }
-
-
 }

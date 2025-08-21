@@ -8,8 +8,8 @@ namespace FocaAi.Domain.IdentityContext.UseCases.Password.PasswordVerifyReset;
 
 public class Handler : IRequestHandler<Request, Response>
 {
-    private readonly IRepository _repository;
     private readonly IJwtTokenService _jwtTokenService;
+    private readonly IRepository _repository;
 
     public Handler(IRepository repository, IJwtTokenService jwtTokenService)
     {

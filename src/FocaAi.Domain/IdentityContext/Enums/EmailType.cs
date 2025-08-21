@@ -1,16 +1,15 @@
-﻿namespace FocaAi.Domain.IdentityContext.Enums
+﻿namespace FocaAi.Domain.IdentityContext.Enums;
+
+public enum EmailType
 {
-    public enum EmailType
-    {
-        ConfirmationEmail,
-        PasswordReset,
-        TwoFactorAuthenticationLogin,
-        TwoFactorAuthenticationEnabled,
-        TwoFactorAuthenticationDisabled,
-        AccountLocked,
-        AdminUnlockAccount,
-        UnlocKAccountRequested,
-        UnlocKAccount,
-        DetailsUpdated
-    }
+    ConfirmationEmail,
+    PasswordReset,
+    TwoFactorAuthenticationLogin,
+    TwoFactorAuthenticationEnabled,
+    TwoFactorAuthenticationDisabled,
+    AccountLocked,
+    AdminUnlockAccount,
+    UnlocKAccountRequested,
+    UnlocKAccount,
+    DetailsUpdated
 }

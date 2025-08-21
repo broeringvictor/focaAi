@@ -13,9 +13,9 @@ public record ResponseData(
 
 public class Response : SharedContext.UseCases.Response
 {
-    public ResponseData? Data { get; set; }
-
-    protected Response() { }
+    protected Response()
+    {
+    }
 
     public Response(string message, int statusCode)
     {
@@ -29,5 +29,6 @@ public class Response : SharedContext.UseCases.Response
         StatusCode = 200;
         Data = data;
     }
-}
 
+    public ResponseData? Data { get; set; }
+}

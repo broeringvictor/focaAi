@@ -34,22 +34,22 @@ public class JwtWebTokenService(IOptions<JwtOptions> jwtOptionsAccessor) : IJwtW
         {
             new(JwtRegisteredClaimNames.Sub, extendIdentityUser.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, extendIdentityUser.Email ?? string.Empty),
-            new(JwtRegisteredClaimNames.Name, string.IsNullOrWhiteSpace(extendIdentityUser.FullName) ? (extendIdentityUser.UserName ?? string.Empty) : extendIdentityUser.FullName),
+            new(JwtRegisteredClaimNames.Name,
+                string.IsNullOrWhiteSpace(extendIdentityUser.FullName)
+                    ? extendIdentityUser.UserName ?? string.Empty
+                    : extendIdentityUser.FullName),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("n"))
         };
 
-        if (extraClaims != null)
-        {
-            claims.AddRange(extraClaims);
-        }
+        if (extraClaims != null) claims.AddRange(extraClaims);
 
         var expires = DateTime.UtcNow.AddHours(_jwtOptions.ExpiresHours > 0 ? _jwtOptions.ExpiresHours : 8);
 
         var token = new JwtSecurityToken(
             // CORRIGIDO: Usa a propriedade Issuers (string) diretamente.
-            issuer: _jwtOptions.Issuers,
-            audience: _jwtOptions.Audience,
-            claims: claims,
+            _jwtOptions.Issuers,
+            _jwtOptions.Audience,
+            claims,
             expires: expires,
             signingCredentials: creds);
 
@@ -76,9 +76,9 @@ public class JwtWebTokenService(IOptions<JwtOptions> jwtOptionsAccessor) : IJwtW
 
         var token = new JwtSecurityToken(
             // CORRIGIDO: Usa a propriedade Issuers (string) diretamente.
-            issuer: _jwtOptions.Issuers,
-            audience: _jwtOptions.Audience,
-            claims: claims,
+            _jwtOptions.Issuers,
+            _jwtOptions.Audience,
+            claims,
             expires: expires,
             signingCredentials: creds);
 

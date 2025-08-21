@@ -19,7 +19,8 @@ public class Repository : IRepository
         return await _userManager.Users.AnyAsync(u => u.Email == email, cancellationToken);
     }
 
-    public async Task<bool> CreateUserAsync(ExtendIdentityUser user, string password, CancellationToken cancellationToken)
+    public async Task<bool> CreateUserAsync(ExtendIdentityUser user, string password,
+        CancellationToken cancellationToken)
     {
         var result = await _userManager.CreateAsync(user, password);
         return result.Succeeded;

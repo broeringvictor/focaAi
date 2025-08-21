@@ -2,13 +2,13 @@ using FocaAi.Domain.IdentityContext.UseCases.Password.RequestReset;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
-namespace FocaAi.WebApi.Endpoints.Identity.Password
+namespace FocaAi.WebApi.Endpoints.Identity.Password;
+
+public static partial class IdentityEndpoints
 {
-    public static partial class IdentityEndpoints
+    public static void MapPasswordRequestResetEndpoint(RouteGroupBuilder password)
     {
-        public static void MapPasswordRequestResetEndpoint(RouteGroupBuilder password)
-        {
-            password.MapPost("/request-reset",
+        password.MapPost("/request-reset",
                 async (
                     [FromServices] IMediator mediator,
                     HttpContext context) =>
@@ -25,6 +25,5 @@ namespace FocaAi.WebApi.Endpoints.Identity.Password
             .WithName("Identity.Password.RequestReset")
             .RequireAuthorization()
             .WithSummary("Solicita o reset de senha do usuário autenticado.");
-        }
     }
 }

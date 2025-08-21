@@ -12,7 +12,7 @@ public class SubjectsMap : IEntityTypeConfiguration<Subjects>
 
         builder.HasKey(x => x.AreaDoDireito);
         builder.Property(x => x.AreaDoDireito);
-     
+
 
         builder.HasMany(x => x.Questions)
             .WithOne(x => x.Subjects)

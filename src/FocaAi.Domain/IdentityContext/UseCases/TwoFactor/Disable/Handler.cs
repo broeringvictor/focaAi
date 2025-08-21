@@ -7,8 +7,8 @@ namespace FocaAi.Domain.IdentityContext.UseCases.TwoFactor.Disable;
 
 public class Handler : IRequestHandler<Request, Response>
 {
-    private readonly IRepository _repository;
     private readonly IEmailService _emailService;
+    private readonly IRepository _repository;
 
     public Handler(IRepository repository, IEmailService emailService)
     {
@@ -29,8 +29,8 @@ public class Handler : IRequestHandler<Request, Response>
         if (!result.Succeeded)
             return new Response(string.Join("\n", result.Errors.Select(e => e.Description)), 400);
 
-        await _emailService.SendTransactionalEmailAsync(new EmailRequest(user, EmailType.TwoFactorAuthenticationDisabled));
+        await _emailService.SendTransactionalEmailAsync(new EmailRequest(user,
+            EmailType.TwoFactorAuthenticationDisabled));
         return new Response("Autenticação de dois fatores desabilitada.", 200);
     }
 }
-

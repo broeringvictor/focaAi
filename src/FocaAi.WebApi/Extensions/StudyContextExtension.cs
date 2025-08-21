@@ -1,44 +1,30 @@
 // --- Bibliotecas e Frameworks ---
-using MediatR;
-using Microsoft.AspNetCore.Mvc;
+
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using FocaAi.Domain.SharedContext.ValueObjects;
+using FocaAi.Domain.StudyContext.Enums;
+using FocaAi.WebApi.Contracts.Study;
+using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Identity;
-using Google.Apis.Auth;
-using System.IdentityModel.Tokens.Jwt;
-using Microsoft.IdentityModel.Tokens;
-using System.Linq; // added
+using Microsoft.AspNetCore.Mvc;
+// added
 
 // --- Casos de Uso: Questions ---
 using VectorSearchDomain = FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch;
-using VectorSearchInfrastructure = FocaAi.Infrastructure.StudyContext.UseCases.Questions.VectorSearch;
-
 using GenerateEmbeddingsDomain = FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings;
-using GenerateEmbeddingsInfrastructure = FocaAi.Infrastructure.StudyContext.UseCases.Questions.GenerateEmbeddings;
-
 using ClassifySubjectsDomain = FocaAi.Domain.StudyContext.UseCases.Questions.ClassifySubjects;
-using ClassifySubjectsInfrastructure = FocaAi.Infrastructure.StudyContext.UseCases.Questions.ClassifySubjects; // Se existir
-
+// Se existir
 using CreateFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard;
-using CreateFlashCardInfrastructure = FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.CreateFlashCard;
-
 using UpdateFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard;
-using UpdateFlashCardInfrastructure = FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.UpdateFlashCard;
-
 using DeleteFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard;
-using DeleteFlashCardInfrastructure = FocaAi.Infrastructure.StudyContext.UseCases.FlashCard;
-
 using GetAllFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard;
-using GetAllFlashCardInfrastructure = FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.GetAllFlashCard;
 
 namespace FocaAi.WebApi.Extensions;
 
 public static class StudyContextEndpoints
 {
-
     public static IEndpointRouteBuilder MapStudyApiV1(this IEndpointRouteBuilder routes)
     {
         var api = routes.MapGroup("api/v1/study")
@@ -50,7 +36,7 @@ public static class StudyContextEndpoints
             .WithSummary("Busca questões semelhantes por embedding")
             .WithDescription("Retorna as top K questões mais similares a um vetor de consulta")
             .WithTags("Study.Questions")
-            .Produces<VectorSearchDomain.Response>(StatusCodes.Status200OK)
+            .Produces<VectorSearchDomain.Response>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError);
@@ -58,17 +44,19 @@ public static class StudyContextEndpoints
         api.MapPost("/questions/generate-embeddings", GenerateEmbeddingsEndpoint)
             .WithName("GenerateEmbeddingsForQuestions")
             .WithSummary("Gera embeddings OpenAI para questões sem embedding")
-            .WithDescription("Processa em batch as questões sem vetor e persiste embeddings normalizados em varbinary(6144)")
+            .WithDescription(
+                "Processa em batch as questões sem vetor e persiste embeddings normalizados em varbinary(6144)")
             .WithTags("Study.Questions")
-            .Produces<GenerateEmbeddingsDomain.Response>(StatusCodes.Status200OK)
+            .Produces<GenerateEmbeddingsDomain.Response>()
             .ProducesProblem(StatusCodes.Status500InternalServerError);
 
         api.MapPost("/questions/classify-subjects", ClassifySubjectsEndpoint)
             .WithName("ClassifyQuestionSubjects")
             .WithSummary("Classifica questões sem SubjectsId usando IA")
-            .WithDescription("Utiliza modelo de chat para atribuir SubjectsId (LawSubject) às questões ainda não classificadas")
+            .WithDescription(
+                "Utiliza modelo de chat para atribuir SubjectsId (LawSubject) às questões ainda não classificadas")
             .WithTags("Study.Questions")
-            .Produces<ClassifySubjectsDomain.Response>(StatusCodes.Status200OK)
+            .Produces<ClassifySubjectsDomain.Response>()
             .ProducesProblem(StatusCodes.Status500InternalServerError);
 
         // Autosave de conteúdo do FlashCard (markdown)
@@ -77,7 +65,7 @@ public static class StudyContextEndpoints
             .WithSummary("Auto-save do conteúdo (markdown) do FlashCard")
             .WithDescription("Atualiza o statement do FlashCard de forma idempotente; retorna ETag do conteúdo")
             .WithTags("Study.FlashCards")
-            .Produces<UpdateFlashCardDomain.Response>(StatusCodes.Status200OK)
+            .Produces<UpdateFlashCardDomain.Response>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status412PreconditionFailed)
@@ -102,26 +90,25 @@ public static class StudyContextEndpoints
             .WithSummary("Deleta um FlashCard")
             .WithDescription("Remove definitivamente o FlashCard do usuário")
             .WithTags("Study.FlashCards")
-            .Produces<DeleteFlashCardDomain.Response>(StatusCodes.Status200OK)
+            .Produces<DeleteFlashCardDomain.Response>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization();
-        
+
         api.MapGet("/flashcards/get-all/{LawSubject:int}", GetAllFlashCardEndpoint)
             .WithName("GetAllFlashcard")
             .WithSummary("Busca por todas as FlashCards")
             .WithDescription("Busca por todas as FlashCards do usuário")
             .WithTags("Study.FlashCards")
-            .Produces<GetAllFlashCardDomain.PaginedResponse>(StatusCodes.Status200OK)
+            .Produces<GetAllFlashCardDomain.PaginedResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization();
 
-    // Google Sign-In moved to Identity endpoints
+        // Google Sign-In moved to Identity endpoints
 
         return routes;
     }
-
 
 
     private static async Task<Results<Ok<VectorSearchDomain.Response>, ProblemHttpResult>> VectorSearchEndpoint(
@@ -157,9 +144,6 @@ public static class StudyContextEndpoints
             return TypedResults.Problem(statusCode: resp.StatusCode, detail: resp.Message);
         return TypedResults.Ok(resp);
     }
-
-    // DTO enxuto para autosave
-    internal sealed record AutosaveDto([property: FromBody] string Statement, string? ContentHash = null);
 
     // Endpoint de autosave: aceita If-Match/Idempotency-Key e retorna ETag
     private static async Task<Results<Ok<UpdateFlashCardDomain.Response>, ProblemHttpResult>>
@@ -204,11 +188,10 @@ public static class StudyContextEndpoints
 
     private static async Task<Results<Created<CreateFlashCardDomain.Response>, ProblemHttpResult>>
         CreateFlashcardEndpoint(
-            [FromBody] WebApi.Contracts.Study.CreateFlashcardInput input,
+            [FromBody] CreateFlashcardInput input,
             [FromServices] IMediator mediator,
             HttpContext httpContext)
     {
-
         var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)
                           ?? httpContext.User.FindFirst("sub")
                           ?? httpContext.User.FindFirst("id");
@@ -222,13 +205,13 @@ public static class StudyContextEndpoints
             Title = input.Title,
             SubjectsId = input.SubjectsId
         };
-        
+
         var request = new CreateFlashCardDomain.Request(userId, dto);
         var result = await mediator.Send(request);
 
         if (!result.IsSuccess)
             return TypedResults.Problem(statusCode: result.StatusCode, detail: result.Message);
-            
+
         return TypedResults.Created($"/api/v1/study/flashcards/{result.Data!.Id}", result);
     }
 
@@ -244,7 +227,7 @@ public static class StudyContextEndpoints
         return TypedResults.Ok(result);
     }
 
-    private static async Task<Results<Ok<GetAllFlashCardDomain.PaginedResponse>, ProblemHttpResult>> 
+    private static async Task<Results<Ok<GetAllFlashCardDomain.PaginedResponse>, ProblemHttpResult>>
         GetAllFlashCardEndpoint(
             [FromRoute] int? lawSubject,
             [FromQuery] int? page,
@@ -259,9 +242,9 @@ public static class StudyContextEndpoints
             return TypedResults.Problem(statusCode: 401, detail: "UserId não encontrado no token");
 
         // Converte o LawSubject opcional (int) para o enum opcional do domínio
-        FocaAi.Domain.StudyContext.Enums.LawSubject? subjectsId =
+        LawSubject? subjectsId =
             lawSubject.HasValue
-                ? (FocaAi.Domain.StudyContext.Enums.LawSubject)lawSubject.Value
+                ? (LawSubject)lawSubject.Value
                 : null;
 
 
@@ -276,6 +259,8 @@ public static class StudyContextEndpoints
         return TypedResults.Ok(response);
     }
 
-    // Google Sign-In logic moved to Identity endpoints
+    // DTO enxuto para autosave
+    internal sealed record AutosaveDto([property: FromBody] string Statement, string? ContentHash = null);
 
+    // Google Sign-In logic moved to Identity endpoints
 }

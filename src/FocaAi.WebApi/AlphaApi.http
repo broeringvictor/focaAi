@@ -12,7 +12,7 @@ Content-Type: application/json
   "password": "I8sgbf8f@@"
 }
 > {%
-    client.test("A requisição de autenticação foi bem-sucedida", function() {
+    client.test("A requisição de autenticação foi bem-sucedida", function () {
         client.assert(response.status === 200, "A resposta deve ser 200 OK");
         client.assert(response.body.accessToken, "Deve retornar accessToken");
     });
@@ -33,7 +33,7 @@ Accept: application/json
 
 > {%
 
-    client.test("A verificação de autorização foi bem-sucedida", function() {
+    client.test("A verificação de autorização foi bem-sucedida", function () {
         client.assert(response.status === 200, "A resposta deve ser 200 OK");
     });
 %}
@@ -53,7 +53,7 @@ Content-Type: application/json
   "confirmPassword": "I8sgbf8f@@"
 }
 > {%
-    client.test("Registro retornou status esperado", function() {
+    client.test("Registro retornou status esperado", function () {
         client.assert(
             response.status === 200 || response.status === 400,
             "A resposta deve ser 200 (sucesso) ou 400 (usuário já existe)"
@@ -72,8 +72,8 @@ POST {{AlphaApi_HostAddress}}/api/v1/identity/register
 Content-Type: application/json
 
 {
-    "email": "email-invalido",
-    "password": "123"
+  "email": "email-invalido",
+  "password": "123"
 }
 
 ### ---------------------------------------------------------
@@ -84,7 +84,7 @@ POST {{AlphaApi_HostAddress}}/api/v1/identity/resendConfirmationEmail
 Content-Type: application/json
 
 {
-    "email": "victorbroerings@gmail.com"
+  "email": "victorbroerings@gmail.com"
 }
 
 ### ---------------------------------------------------------
@@ -101,7 +101,7 @@ POST {{AlphaApi_HostAddress}}/api/v1/identity/forgotPassword
 Content-Type: application/json
 
 {
-    "email": "victorbroerings@gmail.com"
+  "email": "victorbroerings@gmail.com"
 }
 
 ### ---------------------------------------------------------
@@ -112,9 +112,9 @@ POST {{AlphaApi_HostAddress}}/api/v1/identity/resetPassword
 Content-Type: application/json
 
 {
-    "email": "victorbroerings@gmail.com",
-    "resetCode": "COLOQUE_O_CODIGO_AQUI",
-    "newPassword": "N0vaSenha!123"
+  "email": "victorbroerings@gmail.com",
+  "resetCode": "COLOQUE_O_CODIGO_AQUI",
+  "newPassword": "N0vaSenha!123"
 }
 
 ### ---------------------------------------------------------
@@ -128,7 +128,7 @@ Content-Type: application/json
   "refreshToken": "{{refreshToken}}"
 }
 > {%
-    client.test("Refresh retornou novo accessToken", function() {
+    client.test("Refresh retornou novo accessToken", function () {
         client.assert(response.status === 200, "A resposta deve ser 200 OK");
         client.assert(response.body.accessToken, "Deve retornar accessToken");
     });
@@ -168,9 +168,9 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    "query": "ação alimentos pensão",
-    "topK": 5,
-    "matchAllTerms": false
+  "query": "ação alimentos pensão",
+  "topK": 5,
+  "matchAllTerms": false
 }
 
 ### ---------------------------------------------------------

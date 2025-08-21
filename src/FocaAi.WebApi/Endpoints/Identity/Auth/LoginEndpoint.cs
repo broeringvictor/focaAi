@@ -1,20 +1,19 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
-
+using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using MediatR;
 using userLogin = FocaAi.Domain.IdentityContext.UseCases.Auth.Login;
 
-namespace FocaAi.WebApi.Endpoints.Identity.Auth
+namespace FocaAi.WebApi.Endpoints.Identity.Auth;
+
+public static partial class IdentityEndpoints
 {
-    public static partial class IdentityEndpoints
+    internal static void MapLoginEndpoint(RouteGroupBuilder identity)
     {
-        internal static void MapLoginEndpoint(RouteGroupBuilder identity)
-        {
-            identity.MapPost("/login",
+        identity.MapPost("/login",
                 async (
                     [FromBody] userLogin.LoginDto dto,
                     [FromServices] IMediator mediator,
@@ -46,7 +45,8 @@ namespace FocaAi.WebApi.Endpoints.Identity.Auth
                         Expires = resp.Data.RefreshTokenExpires
                     };
                     httpContext.Response.Cookies.Append("jwtToken", resp.Data.AccessToken, jwtCookieOptions);
-                    httpContext.Response.Cookies.Append("jwtRefreshToken", resp.Data.RefreshToken, refreshCookieOptions);
+                    httpContext.Response.Cookies.Append("jwtRefreshToken", resp.Data.RefreshToken,
+                        refreshCookieOptions);
 
 #if DEBUG
                     return Results.Ok(resp.Data);
@@ -56,6 +56,5 @@ namespace FocaAi.WebApi.Endpoints.Identity.Auth
                 })
             .WithName("IdentityLogin")
             .WithSummary("Autentica um usuário e retorna tokens JWT.");
-        }
     }
 }

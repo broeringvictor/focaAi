@@ -1,13 +1,10 @@
-using System.Text;
 using FocaAi.Domain;
-using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Infrastructure.Configuration;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using OpenAI;
+using OpenAI.Chat;
 using OpenAI.Embeddings;
-using Microsoft.AspNetCore.Identity;
-using FocaAi.WebApi.Services;
 
 namespace FocaAi.WebApi.Extensions;
 
@@ -20,8 +17,8 @@ public static class BuilderExtension
         builder.AddMediator();
         builder.AddDatabase();
         builder.AddOpenAi();
-
     }
+
     private static void AddConfiguration(this WebApplicationBuilder builder)
     {
         builder.Configuration.GetSection("Secrets").Bind(StringConfiguration.Secrets);
@@ -44,10 +41,10 @@ public static class BuilderExtension
                 sql =>
                 {
                     sql.MigrationsAssembly("FocaAi.WebApi");
-                    sql.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(10), errorNumbersToAdd: null);
+                    sql.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null);
                     sql.CommandTimeout(30);
                 });
-            
+
             var isDev = builder.Environment.IsDevelopment();
             options.EnableDetailedErrors(isDev);
             options.EnableSensitiveDataLogging(isDev);
@@ -63,8 +60,8 @@ public static class BuilderExtension
             // Ensure all loaded assemblies are scanned (guards against missing new handlers)
             x.RegisterServicesFromAssemblies(AppDomain.CurrentDomain.GetAssemblies());
         });
-                
     }
+
     private static void AddValidation(this IServiceCollection services)
     {
         services.AddProblemDetails();
@@ -82,7 +79,7 @@ public static class BuilderExtension
             return client.GetEmbeddingClient("text-embedding-3-small");
         });
 
-        builder.Services.AddSingleton<OpenAI.Chat.ChatClient>(provider =>
+        builder.Services.AddSingleton<ChatClient>(provider =>
         {
             var apiKey = StringConfiguration.OpenAi.ApiKey;
             if (string.IsNullOrEmpty(apiKey))

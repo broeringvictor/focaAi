@@ -2,14 +2,11 @@ using FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings.Contracts
 using Microsoft.Extensions.Logging;
 using Microsoft.ML.Tokenizers;
 using OpenAI.Embeddings;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace FocaAi.Infrastructure.StudyContext.UseCases.Questions.GenerateEmbeddings;
 
 /// <summary>
-/// Service responsible for generating vector embeddings from text input.
+///     Service responsible for generating vector embeddings from text input.
 /// </summary>
 public sealed class Service(EmbeddingClient client, ILogger<Service> logger) : IService
 {

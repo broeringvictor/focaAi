@@ -9,9 +9,9 @@ namespace FocaAi.Domain.IdentityContext.UseCases.Password.RequestReset;
 
 public class Handler : IRequestHandler<Request, Response>
 {
-    private readonly IRepository _repository;
-    private readonly IJwtTokenService _jwtTokenService;
     private readonly IEmailService _emailService;
+    private readonly IJwtTokenService _jwtTokenService;
+    private readonly IRepository _repository;
 
     public Handler(IRepository repository, IJwtTokenService jwtTokenService, IEmailService emailService)
     {
@@ -50,4 +50,3 @@ public class Handler : IRequestHandler<Request, Response>
         return new Response($"A password reset request has been sent to user - {userName}.", 200);
     }
 }
-

@@ -10,10 +10,6 @@
 using FocaAi.WebApi.Extensions;
 using FocaAi.WebApi.Extensions.AppBuilder;
 using FocaAi.WebApi.Extensions.ServiceBuilder;
-using Microsoft.AspNetCore.Identity.UI.Services;
-
-
-
 
 var builder = WebApplication.CreateSlimBuilder(args);
 
@@ -27,7 +23,7 @@ builder.Services.AddCORsServices(builder.Configuration); // Adiciona a política
 builder.Services.OpenApiServices(); // Configura o OpenAPI/Scalar
 
 // Adiciona os handlers principais da aplicação (Banco de Dados, MediatR, OpenAI, etc.)
-builder.AddBuilderHandler(); 
+builder.AddBuilderHandler();
 
 // Adiciona o contexto de Identidade, Autenticação JWT e E-mail
 builder.Services.AddServicesJwtIdentity(builder.Configuration);
@@ -35,7 +31,7 @@ builder.Services.AddServicesJwtIdentity(builder.Configuration);
 
 // Adiciona os contextos de domínio específicos
 builder.Services.AddApplicationServices(builder.Configuration);
-builder.Services.AddInternalContext(); 
+builder.Services.AddInternalContext();
 
 // Required for AuthService (revoked-token cache) and email helpers using HttpContext
 builder.Services.AddMemoryCache();
@@ -43,8 +39,6 @@ builder.Services.AddHttpContextAccessor();
 
 // Output Caching (required by app.UseOutputCache())
 builder.Services.AddOutputCache();
-
-
 
 #endregion
 
@@ -56,7 +50,8 @@ var app = builder.Build();
 app.Lifetime.ApplicationStarted.Register(() =>
 {
     var urls = app.Urls?.Any() == true ? string.Join(", ", app.Urls) : "http://localhost:5000; https://localhost:5001";
-    app.Logger.LogInformation("FocaAi.WebApi iniciado. Ambiente: {Env}. Escutando em: {Urls}", app.Environment.EnvironmentName, urls);
+    app.Logger.LogInformation("FocaAi.WebApi iniciado. Ambiente: {Env}. Escutando em: {Urls}",
+        app.Environment.EnvironmentName, urls);
     Console.WriteLine($"FocaAi.WebApi iniciado. Acesse {urls} (ex.: /scalar ou /health)");
 });
 
@@ -88,4 +83,6 @@ app.Run();
 #endregion
 
 // Necessário para testes de integração
-public partial class Program { }
+public partial class Program
+{
+}

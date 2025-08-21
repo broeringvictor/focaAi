@@ -1,7 +1,7 @@
-using FocaAi.Domain.SharedContext.UseCases;
 using FocaAi.Domain.SharedContext.ValueObjects;
+using FocaAi.Domain.StudyContext.Enums;
 using MediatR;
 
 namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard;
 
-public record Request(Enums.LawSubject? SubjectsId, long userId, PaginedRequest PaginedRequest) : IRequest<PaginedResponse>;
+public record Request(LawSubject? SubjectsId, long userId, PaginedRequest PaginedRequest) : IRequest<PaginedResponse>;

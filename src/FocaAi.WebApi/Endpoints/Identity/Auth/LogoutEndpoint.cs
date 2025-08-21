@@ -3,13 +3,13 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-namespace FocaAi.WebApi.Endpoints.Identity.Auth
+namespace FocaAi.WebApi.Endpoints.Identity.Auth;
+
+public static partial class IdentityEndpoints
 {
-    public static partial class IdentityEndpoints
+    internal static void MapLogoutEndpoint(RouteGroupBuilder identity)
     {
-        internal static void MapLogoutEndpoint(RouteGroupBuilder identity)
-        {
-            identity.MapPost("/logout",
+        identity.MapPost("/logout",
                 async Task<Results<Ok<string>, BadRequest<string>>> (
                     [FromServices] SignInManager<ExtendIdentityUser> signInManager,
                     HttpContext context) =>
@@ -22,7 +22,5 @@ namespace FocaAi.WebApi.Endpoints.Identity.Auth
             .WithName("IdentityLogout")
             .RequireAuthorization()
             .WithSummary("Realiza logout do usuário.");
-        }
     }
 }
-

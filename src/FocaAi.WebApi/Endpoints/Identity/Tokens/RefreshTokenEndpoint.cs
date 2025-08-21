@@ -1,18 +1,18 @@
-using MediatR;
 using FocaAi.Domain.IdentityContext.UseCases.Tokens.Refresh;
+using MediatR;
 
-namespace FocaAi.WebApi.Endpoints.Identity.Tokens
+namespace FocaAi.WebApi.Endpoints.Identity.Tokens;
+
+public static partial class IdentityEndpoints
 {
-    public static partial class IdentityEndpoints
+    public static void MapTokensRefreshEndpoint(RouteGroupBuilder identity)
     {
-        public static void MapTokensRefreshEndpoint(RouteGroupBuilder identity)
-        {
-            var tokens = identity.MapGroup("/tokens")
-                .WithOpenApi()
-                .WithTags("Identity - Tokens");
+        var tokens = identity.MapGroup("/tokens")
+            .WithOpenApi()
+            .WithTags("Identity - Tokens");
 
-            // POST /api/v1/identity/tokens/refresh
-            tokens.MapPost("/refresh", async (HttpContext context, IMediator mediator) =>
+        // POST /api/v1/identity/tokens/refresh
+        tokens.MapPost("/refresh", async (HttpContext context, IMediator mediator) =>
             {
                 var jwt = context.Request.Cookies["jwtToken"];
                 var refresh = context.Request.Cookies["jwtRefreshToken"];
@@ -50,6 +50,5 @@ namespace FocaAi.WebApi.Endpoints.Identity.Tokens
             })
             .WithName("Identity.Tokens.Refresh")
             .WithSummary("Atualiza o JWT usando o Refresh Token.");
-        }
     }
 }

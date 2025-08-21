@@ -3,11 +3,14 @@ using FocaAi.Domain.SharedContext.Entities;
 namespace FocaAi.Domain.StudyContext.Entities;
 
 /// <summary>
-/// Representa uma citação legal (artigo de lei, súmula, etc.) normalizada e reutilizável.
+///     Representa uma citação legal (artigo de lei, súmula, etc.) normalizada e reutilizável.
 /// </summary>
 public class LegalCitation : Entity
 {
-    protected LegalCitation() { /* EF */ }
+    protected LegalCitation()
+    {
+        /* EF */
+    }
 
     public LegalCitation(
         string source,
@@ -30,19 +33,21 @@ public class LegalCitation : Entity
         UpdatedAt = DateTime.UtcNow;
     }
 
-    public string Source { get; private set; } = null!;                 // Ex: CF, CTN, LEI, SUMULA_STF
-    public string InstrumentNumber { get; private set; } = null!;       // Ex: CF/88, Lei 8.666/93
-    public string? Article { get; private set; }                        // Ex: 37
-    public string? SubdivisionType { get; private set; }                // Ex: §, inciso, alinea
-    public string? SubdivisionValue { get; private set; }               // Ex: 6º, I, a
-    public string FullCanonical { get; private set; } = null!;          // Ex: CF/88 Art.37 §6º
+    public string Source { get; private set; } = null!; // Ex: CF, CTN, LEI, SUMULA_STF
+    public string InstrumentNumber { get; private set; } = null!; // Ex: CF/88, Lei 8.666/93
+    public string? Article { get; private set; } // Ex: 37
+    public string? SubdivisionType { get; private set; } // Ex: §, inciso, alinea
+    public string? SubdivisionValue { get; private set; } // Ex: 6º, I, a
+    public string FullCanonical { get; private set; } = null!; // Ex: CF/88 Art.37 §6º
     public LegalCitationStatus Status { get; private set; }
-    public string? CurrentText { get; private set; }                    // Texto vigente resumido
-    public string? SynonymsJson { get; private set; }                   // Json de sinônimos/aliases
+    public string? CurrentText { get; private set; } // Texto vigente resumido
+    public string? SynonymsJson { get; private set; } // Json de sinônimos/aliases
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
     public DateTime? EffectiveFrom { get; private set; }
     public DateTime? EffectiveTo { get; private set; }
+
+    public ICollection<QuestionCitation> QuestionCitations { get; private set; } = new List<QuestionCitation>();
 
     public void UpdateText(string? text)
     {
@@ -69,9 +74,10 @@ public class LegalCitation : Entity
         Touch();
     }
 
-    private void Touch() => UpdatedAt = DateTime.UtcNow;
-
-    public ICollection<QuestionCitation> QuestionCitations { get; private set; } = new List<QuestionCitation>();
+    private void Touch()
+    {
+        UpdatedAt = DateTime.UtcNow;
+    }
 }
 
 public enum LegalCitationStatus

@@ -7,8 +7,12 @@ namespace FocaAi.Infrastructure.IdentityContext.UseCases.Password.Forgot.VerifyB
 public class Repository(UserManager<ExtendIdentityUser> userManager) : IRepository
 {
     public Task<ExtendIdentityUser?> FindByEmailAsync(string email)
-        => userManager.FindByEmailAsync(email);
+    {
+        return userManager.FindByEmailAsync(email);
+    }
 
     public Task<IdentityResult> ResetPasswordAsync(ExtendIdentityUser user, string token, string newPassword)
-        => userManager.ResetPasswordAsync(user, token, newPassword);
+    {
+        return userManager.ResetPasswordAsync(user, token, newPassword);
+    }
 }

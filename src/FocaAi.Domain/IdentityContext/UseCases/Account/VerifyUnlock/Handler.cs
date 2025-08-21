@@ -1,4 +1,5 @@
 // filepath: c:\Users\User\RiderProjects\project\src\FocaAi.Domain\IdentityContext\UseCases\Account\VerifyUnlock\Handler.cs
+
 using FocaAi.Domain.IdentityContext.UseCases.Account.VerifyUnlock.Contracts;
 using MediatR;
 
@@ -31,4 +32,3 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         return new Response($"User {request.UserName}'s account has been unlocked.", 200);
     }
 }
-

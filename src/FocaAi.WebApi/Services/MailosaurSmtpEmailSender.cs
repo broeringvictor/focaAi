@@ -2,25 +2,32 @@ using System.Net;
 using System.Net.Mail;
 using FocaAi.Domain;
 using FocaAi.Domain.IdentityContext.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
-using Microsoft.Extensions.Logging;
 
 namespace FocaAi.WebApi.Services;
 
 public class MailosaurSmtpEmailSender(
     IConfiguration configuration,
     ILogger<MailosaurSmtpEmailSender> logger)
-    : Microsoft.AspNetCore.Identity.IEmailSender<ExtendIdentityUser>, IEmailSender
+    : IEmailSender<ExtendIdentityUser>, IEmailSender
 {
     private readonly IConfiguration _configuration = configuration;
     private readonly ILogger _logger = logger;
+
+    // Identity.UI non-generic
+    public Task SendEmailAsync(string email, string subject, string htmlMessage)
+    {
+        return SendAsync(email, subject, htmlMessage, htmlMessage);
+    }
 
     // Generic Identity (used by Identity API endpoints)
     public Task SendConfirmationLinkAsync(ExtendIdentityUser user, string email, string confirmationLink)
     {
         var subject = "FocaAi - Confirm your email";
         var text = $"Confirm your email by visiting: {confirmationLink}";
-        var html = $"<p>Confirm your email by visiting:</p><p><a href=\"{confirmationLink}\">{confirmationLink}</a></p>";
+        var html =
+            $"<p>Confirm your email by visiting:</p><p><a href=\"{confirmationLink}\">{confirmationLink}</a></p>";
         return SendAsync(email, subject, text, html);
     }
 
@@ -39,10 +46,6 @@ public class MailosaurSmtpEmailSender(
         var html = $"<p>Your reset code is:</p><h2>{resetCode}</h2>";
         return SendAsync(email, subject, text, html);
     }
-
-    // Identity.UI non-generic
-    public Task SendEmailAsync(string email, string subject, string htmlMessage)
-        => SendAsync(email, subject, htmlMessage, htmlMessage);
 
     private async Task SendAsync(string toEmail, string subject, string text, string html)
     {
@@ -92,4 +95,3 @@ public class MailosaurSmtpEmailSender(
         }
     }
 }
-

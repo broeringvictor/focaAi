@@ -8,4 +8,3 @@ public interface IRepository
     Task<ExtendIdentityUser?> FindByNameAsync(string userName);
     Task<IdentityResult> SetTwoFactorEnabledAsync(ExtendIdentityUser user, bool enabled);
 }
-

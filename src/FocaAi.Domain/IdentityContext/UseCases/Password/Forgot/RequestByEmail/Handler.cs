@@ -7,8 +7,8 @@ namespace FocaAi.Domain.IdentityContext.UseCases.Password.Forgot.RequestByEmail;
 
 public class Handler : IRequestHandler<Request, Response>
 {
-    private readonly IRepository _repository;
     private readonly IEmailService _emailService;
+    private readonly IRepository _repository;
 
     public Handler(IRepository repository, IEmailService emailService)
     {

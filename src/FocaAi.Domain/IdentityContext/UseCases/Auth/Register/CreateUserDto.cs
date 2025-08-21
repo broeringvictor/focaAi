@@ -9,12 +9,11 @@ public class CreateUserDto
     [RegularExpression(@"^[a-zA-ZÀ-ÿ\s]+$", ErrorMessage = "O nome completo deve conter apenas letras e espaços.")]
     public string? FullName { get; set; } = string.Empty;
 
-    [Required, EmailAddress]
-    public string Email { get; set; } = string.Empty;
+    [Required] [EmailAddress] public string Email { get; set; } = string.Empty;
 
-    [Required, Compare(nameof(Password), ErrorMessage = "As senhas não conferem.")]
+    [Required]
+    [Compare(nameof(Password), ErrorMessage = "As senhas não conferem.")]
     public string ConfirmPassword { get; set; } = string.Empty;
-    
-    [Required] 
-    public string Password { get; set; } = string.Empty;
+
+    [Required] public string Password { get; set; } = string.Empty;
 }

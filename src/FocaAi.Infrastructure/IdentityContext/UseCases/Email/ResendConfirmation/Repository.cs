@@ -7,12 +7,17 @@ namespace FocaAi.Infrastructure.IdentityContext.UseCases.Email.ResendConfirmatio
 public class Repository(UserManager<ExtendIdentityUser> userManager) : IRepository
 {
     public Task<ExtendIdentityUser?> FindByNameAsync(string userName)
-        => userManager.FindByNameAsync(userName);
+    {
+        return userManager.FindByNameAsync(userName);
+    }
 
     public Task<bool> IsEmailConfirmedAsync(ExtendIdentityUser user)
-        => userManager.IsEmailConfirmedAsync(user);
+    {
+        return userManager.IsEmailConfirmedAsync(user);
+    }
 
     public Task<string> GenerateEmailConfirmationTokenAsync(ExtendIdentityUser user)
-        => userManager.GenerateEmailConfirmationTokenAsync(user);
+    {
+        return userManager.GenerateEmailConfirmationTokenAsync(user);
+    }
 }
-

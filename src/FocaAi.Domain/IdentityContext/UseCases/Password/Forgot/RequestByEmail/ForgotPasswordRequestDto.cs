@@ -4,8 +4,5 @@ namespace FocaAi.Domain.IdentityContext.UseCases.Password.Forgot.RequestByEmail;
 
 public class ForgotPasswordRequestDto
 {
-    [Required]
-    [EmailAddress]
-    public required string Email { get; set; }
+    [Required] [EmailAddress] public required string Email { get; set; }
 }
-

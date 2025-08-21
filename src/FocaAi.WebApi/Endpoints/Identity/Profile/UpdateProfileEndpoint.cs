@@ -1,19 +1,21 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.Enums;
-using FocaAi.Domain.IdentityContext.UseCases.Profile.Update; // added for UpdateDto and Request
-using FocaAi.Domain.SharedContext.UseCases.Contracts; // IEmailService
+using FocaAi.Domain.IdentityContext.UseCases.Profile.Update;
+using FocaAi.Domain.SharedContext.UseCases.Contracts;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+// added for UpdateDto and Request
+// IEmailService
 
-namespace FocaAi.WebApi.Endpoints.Identity.Profile
+namespace FocaAi.WebApi.Endpoints.Identity.Profile;
+
+public static partial class IdentityEndpoints
 {
-    public static partial class IdentityEndpoints
+    public static void MapProfileUpdateEndpoint(RouteGroupBuilder profile)
     {
-        public static void MapProfileUpdateEndpoint(RouteGroupBuilder profile)
-        {
-            profile.MapPut("/",
-                async Task<IResult>(
+        profile.MapPut("/",
+                async Task<IResult> (
                     [FromBody] UpdateDto userUpdateDetails,
                     [FromServices] IMediator mediator,
                     [FromServices] IEmailService emailService,
@@ -31,15 +33,13 @@ namespace FocaAi.WebApi.Endpoints.Identity.Profile
                     // Send notification email using EmailService
                     var user = await userManager.FindByNameAsync(userName);
                     if (user is not null)
-                    {
-                        await emailService.SendTransactionalEmailAsync(new EmailRequest(user, EmailType.DetailsUpdated));
-                    }
+                        await emailService.SendTransactionalEmailAsync(new EmailRequest(user,
+                            EmailType.DetailsUpdated));
 
                     return TypedResults.Ok(updateResp.Message);
                 })
             .RequireAuthorization()
             .WithName("Identity.Profile.Update")
             .WithSummary("Atualiza os dados do perfil do usuário.");
-        }
     }
 }

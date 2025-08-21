@@ -25,4 +25,3 @@ public class ExamMap : IEntityTypeConfiguration<Exam>
             .OnDelete(DeleteBehavior.SetNull);
     }
 }
-

@@ -9,4 +9,3 @@ public interface IRepository
     Task<bool> VerifyTwoFactorTokenAsync(ExtendIdentityUser user, string provider, string code);
     Task<IdentityResult> SetTwoFactorEnabledAsync(ExtendIdentityUser user, bool enabled);
 }
-

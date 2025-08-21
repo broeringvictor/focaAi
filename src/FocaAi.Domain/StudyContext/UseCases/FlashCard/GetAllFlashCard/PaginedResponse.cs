@@ -1,10 +1,10 @@
-using FocaAi.Domain.StudyContext.Entities;
-using FocaAi.Domain.StudyContext.ValueObjects;
+using FocaAi.Domain.SharedContext.UseCases;
+using FocaAi.Domain.StudyContext.Enums;
 
 namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard;
 
 // A classe base PagedResponse é referenciada
-public class PaginedResponse : SharedContext.UseCases.PagedResponse<List<ResponseData>>
+public class PaginedResponse : PagedResponse<List<ResponseData>>
 {
     public PaginedResponse(
         List<ResponseData>? data,
@@ -23,11 +23,12 @@ public class PaginedResponse : SharedContext.UseCases.PagedResponse<List<Respons
     {
     }
 }
+
 public record ResponseData(
     Guid Id,
     string? Title,
-    Enums.LawSubject? SubjectsId,
-    List<Guid> QuestionIds, 
+    LawSubject? SubjectsId,
+    List<Guid> QuestionIds,
     string Statement,
-    List<string> ImageUrls  
+    List<string> ImageUrls
 );

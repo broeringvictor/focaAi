@@ -14,7 +14,7 @@ public class TagMap : IEntityTypeConfiguration<Tag>
         builder.Property(x => x.Name)
             .HasColumnType("NVARCHAR(100)")
             .IsRequired();
-            
+
         // Garante que cada tag seja única
         builder.HasIndex(x => x.Name).IsUnique();
     }

@@ -1,22 +1,24 @@
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.SharedContext.UseCases.Contracts; // Para IEmailService
+using FocaAi.Domain.IdentityContext.Enums;
 using FocaAi.Domain.IdentityContext.UseCases.Auth.Register.Contracts;
+using FocaAi.Domain.SharedContext.UseCases.Contracts;
 using MediatR;
-using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+// Para IEmailService
 
 namespace FocaAi.Domain.IdentityContext.UseCases.Auth.Register;
 
 public class Handler : IRequestHandler<Request, Response>
 {
-    private readonly IRepository _repository;
+    private const string DefaultRole = "User";
     private readonly IEmailService _emailService;
     private readonly IOptions<IdentityOptions> _identityOptions;
-    private const string DefaultRole = "User";
+    private readonly IRepository _repository;
 
     public Handler(
-        IRepository repository, 
-        IEmailService emailService, 
+        IRepository repository,
+        IEmailService emailService,
         IOptions<IdentityOptions> identityOptions)
     {
         _repository = repository;
@@ -47,18 +49,18 @@ public class Handler : IRequestHandler<Request, Response>
 
         // 4. Adicionar o usuário à role padrão
         await _repository.AddToRoleAsync(identityUser, DefaultRole, cancellationToken);
-        
+
         var message = $"Usuário {identityUser.UserName} registrado com sucesso.";
 
         // 5. Se necessário, enviar e-mail de confirmação
         if (_identityOptions.Value.SignIn.RequireConfirmedEmail)
         {
             var token = await _repository.GenerateEmailConfirmationTokenAsync(identityUser);
-            var emailRequest = new EmailRequest(identityUser, Enums.EmailType.ConfirmationEmail, token);
+            var emailRequest = new EmailRequest(identityUser, EmailType.ConfirmationEmail, token);
             await _emailService.SendTransactionalEmailAsync(emailRequest);
             message += " Um e-mail de confirmação foi enviado.";
         }
-        
+
         return new Response(message, 201);
     }
 }

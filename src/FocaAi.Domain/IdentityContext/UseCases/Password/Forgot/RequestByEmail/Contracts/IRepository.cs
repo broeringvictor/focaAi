@@ -7,4 +7,3 @@ public interface IRepository
     Task<ExtendIdentityUser?> FindByEmailAsync(string email);
     Task<string> GeneratePasswordResetTokenAsync(ExtendIdentityUser user);
 }
-

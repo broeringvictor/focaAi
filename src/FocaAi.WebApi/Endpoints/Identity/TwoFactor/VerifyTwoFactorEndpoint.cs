@@ -1,26 +1,26 @@
+using FocaAi.Domain.IdentityContext.UseCases.TwoFactor.Verify;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
-namespace FocaAi.WebApi.Endpoints.Identity.TwoFactor
+namespace FocaAi.WebApi.Endpoints.Identity.TwoFactor;
+
+public static partial class IdentityEndpoints
 {
-    public static partial class IdentityEndpoints
+    public static void MapTwoFactorVerifyEndpoint(RouteGroupBuilder twofa)
     {
-        public static void MapTwoFactorVerifyEndpoint(RouteGroupBuilder twofa)
-        {
-            twofa.MapPost("/verify",
+        twofa.MapPost("/verify",
                 async (
                     [FromBody] Verify2FaDto dto,
                     [FromServices] IMediator mediator) =>
                 {
                     var resp = await mediator.Send(
-                        new FocaAi.Domain.IdentityContext.UseCases.TwoFactor.Verify.Request(dto.UserName, dto.VerificationCode));
+                        new Request(dto.UserName, dto.VerificationCode));
                     return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
             .WithName("Identity.TwoFactor.Verify")
             .WithSummary("Verifica o código e habilita o 2FA para o usuário.")
             .WithTags("Identity - TwoFactor");
-        }
     }
-
-    public sealed record Verify2FaDto(string UserName, string VerificationCode);
 }
+
+public sealed record Verify2FaDto(string UserName, string VerificationCode);

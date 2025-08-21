@@ -15,7 +15,8 @@ public class Handler : IRequestHandler<Request, Response>
     public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
     {
         var data = request.Data;
-        if (string.IsNullOrWhiteSpace(data.Email) || string.IsNullOrWhiteSpace(data.Token) || string.IsNullOrWhiteSpace(data.NewPassword))
+        if (string.IsNullOrWhiteSpace(data.Email) || string.IsNullOrWhiteSpace(data.Token) ||
+            string.IsNullOrWhiteSpace(data.NewPassword))
             return new Response("Dados inválidos.", 400);
 
         var user = await _repository.FindByEmailAsync(data.Email);

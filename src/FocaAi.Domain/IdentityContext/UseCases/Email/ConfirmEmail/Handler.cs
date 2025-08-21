@@ -1,12 +1,13 @@
+using FocaAi.Domain.IdentityContext.UseCases.Email.ConfirmEmail.Contracts;
 using MediatR;
 
 namespace FocaAi.Domain.IdentityContext.UseCases.Email.ConfirmEmail;
 
 public class Handler : IRequestHandler<Request, Response>
 {
-    private readonly Contracts.IRepository _repository;
+    private readonly IRepository _repository;
 
-    public Handler(Contracts.IRepository repository)
+    public Handler(IRepository repository)
     {
         _repository = repository;
     }
