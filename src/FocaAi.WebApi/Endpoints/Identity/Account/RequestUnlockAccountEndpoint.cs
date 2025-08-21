@@ -10,7 +10,7 @@ namespace FocaAi.WebApi.Endpoints.Identity.Account
         {
             account.MapPost("/unlock/request",
                 async (
-                    [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.UserNameDto dto,
+                    [FromBody] UserNameDto dto,
                     [FromServices] IMediator mediator) =>
                 {
                     var resp = await mediator.Send(new RequestUnlock.Request(dto.UserName));

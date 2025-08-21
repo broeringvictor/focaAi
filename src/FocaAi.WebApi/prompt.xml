@@ -52,8 +52,8 @@
     </Workflow>
 
     <ExampleUsage>
-        <Task>GPT-5, refatore o endpoint `ConfirmEmailEndpoint` para a nova arquitetura. Use o arquivo `arquitetura.xml` como guia e o `Login` como exemplo.</Task>
-        <Task>Depois repita para todos os Endpoints do Identity. Sempre olhe o padrao arquitetural ao final e planege por um tempo antes de iniciar uma nova</task>
+        <Task>GPT-5, refatore o endpoint do Identity para a nova arquitetura e os iniciei a remoçao dos antigos, maas me ajude a descobrir o que está bugando a aplicaçao. Use o arquivo `arquitetura.xml` como guia e o `Login` como exemplo. Os testes estao ultrapassados, entao vamos deixar eles de lado</Task>
+       
     </ExampleUsage>
 
 </PromptScript>

@@ -1,4 +1,3 @@
-
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,7 +9,7 @@ namespace FocaAi.WebApi.Endpoints.Identity.TwoFactor
         {
             twofa.MapPost("/disable",
                 async (
-                    [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.UserNameDto dto,
+                    [FromBody] UserNameDto dto,
                     [FromServices] IMediator mediator) =>
                 {
                     var resp = await mediator.Send(new FocaAi.Domain.IdentityContext.UseCases.TwoFactor.Disable.Request(dto.UserName));

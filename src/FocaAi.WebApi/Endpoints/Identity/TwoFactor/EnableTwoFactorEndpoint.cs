@@ -10,7 +10,7 @@ namespace FocaAi.WebApi.Endpoints.Identity.TwoFactor
             // O grupo /2fa já foi criado em IdentityApiV1.cs.
             twofa.MapPost("/enable",
                 async (
-                    [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.UserNameDto dto,
+                    [FromBody] UserNameDto dto,
                     [FromServices] IMediator mediator) =>
                 {
                     var resp = await mediator.Send(new FocaAi.Domain.IdentityContext.UseCases.TwoFactor.RequestCode.Request(dto.UserName));

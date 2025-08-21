@@ -10,7 +10,7 @@ namespace FocaAi.WebApi.Endpoints.Identity.Email
         {
             identity.MapPost("/resend-confirmation",
                 async (
-                    [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.UserNameDto dto,
+                    [FromBody] UserNameDto dto,
                     [FromServices] IMediator mediator) =>
                 {
                     if (string.IsNullOrWhiteSpace(dto.UserName))

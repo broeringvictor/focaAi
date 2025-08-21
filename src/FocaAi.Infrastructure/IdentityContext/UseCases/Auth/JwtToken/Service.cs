@@ -34,8 +34,7 @@ namespace FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken
             {
                 claims.Add(new Claim(ClaimTypes.Role, role));
             }
-
-            // CORRIGIDO: Usa as propriedades da classe JwtOptions
+          
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.PrivateKey));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
@@ -61,11 +60,11 @@ namespace FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken
                 ValidateIssuer = true,
                 ValidateAudience = true,
                 ValidateIssuerSigningKey = true,
-                // CORRIGIDO: Usa as propriedades da classe JwtOptions
                 ValidIssuer = _jwtOptions.Issuers,
                 ValidAudience = _jwtOptions.Audience,
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.PrivateKey)),
-                ValidateLifetime = false // Essencial para validar tokens expirados
+                ValidateLifetime = true // Essencial para validar tokens expirados
+                // Se você quiser validar o tempo de vida do token, defina ValidateLifetime como true.
             };
 
             var tokenHandler = new JwtSecurityTokenHandler();

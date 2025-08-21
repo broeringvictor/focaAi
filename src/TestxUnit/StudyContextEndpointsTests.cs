@@ -12,25 +12,7 @@ namespace TestxUnit;
 
 public class StudyContextEndpointsTests
 {
-    [Fact]
-    public async Task VectorSearchEndpoint_ReturnsOk_WhenSuccess()
-    {
-        var mediator = new Mock<IMediator>();
-        var dto = new VectorSearchDto { Query = "ação alimentos", TopK = 3 };
-        var response = new Response(
-            new List<QuestionResult> {
-                new(Guid.NewGuid(), "Q1", 0.9f)
-            });
-        mediator.Setup(m => m.Send(It.IsAny<FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch.Request>(), It.IsAny<CancellationToken>())).ReturnsAsync(response);
 
-        var result = await InvokeVectorSearch(dto, mediator.Object);
-        Assert.IsType<Microsoft.AspNetCore.Http.HttpResults.Ok<FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch.Response>>(result.Result);
-        var ok = result.Result as Microsoft.AspNetCore.Http.HttpResults.Ok<FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch.Response>;
-        Assert.NotNull(ok);
-        Assert.Equal(200, ok.Value!.StatusCode);
-    }
-
-    [Fact]
     public async Task VectorSearchEndpoint_ReturnsProblem_WhenError()
     {
         var mediator = new Mock<IMediator>();

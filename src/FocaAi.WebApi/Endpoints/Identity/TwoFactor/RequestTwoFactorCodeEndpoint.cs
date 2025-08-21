@@ -10,7 +10,7 @@ namespace FocaAi.WebApi.Endpoints.Identity.TwoFactor
         {
             twofa.MapPost("/request-code",
                 async (
-                    [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.UserNameDto dto,
+                    [FromBody] UserNameDto dto,
                     [FromServices] IMediator mediator) =>
                 {
                     var resp = await mediator.Send(new FocaAi.Domain.IdentityContext.UseCases.TwoFactor.RequestCode.Request(dto.UserName));
@@ -21,4 +21,6 @@ namespace FocaAi.WebApi.Endpoints.Identity.TwoFactor
             .WithTags("Identity - TwoFactor");
         }
     }
+
+    public sealed record UserNameDto(string UserName);
 }

@@ -41,6 +41,8 @@ namespace FocaAi.WebApi.Endpoints.Identity
             var passwordGroup = group.MapGroup("/password").WithTags("Identity - Password");
             PasswordGroupEndpoints.MapPasswordRequestResetEndpoint(passwordGroup);
             PasswordGroupEndpoints.MapPasswordVerifyResetEndpoint(passwordGroup);
+            PasswordGroupEndpoints.MapPasswordForgotRequestByEmailEndpoint(passwordGroup);
+            PasswordGroupEndpoints.MapPasswordForgotVerifyEndpoint(passwordGroup);
 
             // 2FA
             var twoFactorGroup = group.MapGroup("/2fa").WithTags("Identity - TwoFactor");

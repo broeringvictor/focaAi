@@ -10,7 +10,7 @@ namespace FocaAi.WebApi.Endpoints.Identity.Password
         {
             password.MapPost("/verify-reset",
                 async (
-                    [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.VerifyPasswordResetDto dto,
+                    [FromBody] VerifyPasswordResetDto dto,
                     [FromServices] IMediator mediator,
                     HttpContext context) =>
                 {
@@ -28,4 +28,6 @@ namespace FocaAi.WebApi.Endpoints.Identity.Password
             .WithSummary("Confirma o reset de senha com o token enviado ao usuário.");
         }
     }
+
+    public sealed record VerifyPasswordResetDto(string Token, string NewPassword, string OldPassword);
 }

@@ -10,7 +10,9 @@ namespace FocaAi.Domain.IdentityContext.Entities;
 /// </summary>
 public class ExtendIdentityUser : IdentityUser<long>
 {
+    
     public string? FullName { get; set; } = string.Empty;
+    
     public string? PictureUrl { get; set; }
     public string? RefreshToken { get; set; }
     public DateTime? RefreshTokenExpiry { get; set; }

@@ -1,4 +1,3 @@
-
 using MediatR;
 using LockAccount = FocaAi.Domain.IdentityContext.UseCases.Account.Lock;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +10,7 @@ namespace FocaAi.WebApi.Endpoints.Identity.Account
         {
             account.MapPost("/lock",
                 async (
-                    [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.UserNameDto dto,
+                    [FromBody] UserNameDto dto,
                     [FromServices] IMediator mediator) =>
                 {
                     var resp = await mediator.Send(new LockAccount.Request(dto.UserName));

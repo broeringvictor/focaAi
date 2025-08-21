@@ -4,7 +4,7 @@ using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
 // Usings para os serviços de infraestrutura
 using FocaAi.Infrastructure.SharedContext.Services;
-using FocaAi.Infrastructure.IdentityContext.InternalServices;
+
 using FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken;
 // Usings para os contratos do domínio
 

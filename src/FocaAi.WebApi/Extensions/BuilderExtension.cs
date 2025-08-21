@@ -59,7 +59,9 @@ public static class BuilderExtension
         builder.Services.AddMediatR(x =>
         {
             x.RegisterServicesFromAssembly(typeof(StringConfiguration).Assembly);
-            x.RegisterServicesFromAssembly(typeof(Program).Assembly); 
+            x.RegisterServicesFromAssembly(typeof(Program).Assembly);
+            // Ensure all loaded assemblies are scanned (guards against missing new handlers)
+            x.RegisterServicesFromAssemblies(AppDomain.CurrentDomain.GetAssemblies());
         });
                 
     }

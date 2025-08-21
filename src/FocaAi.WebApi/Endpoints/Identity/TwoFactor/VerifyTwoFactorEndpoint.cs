@@ -9,10 +9,10 @@ namespace FocaAi.WebApi.Endpoints.Identity.TwoFactor
         {
             twofa.MapPost("/verify",
                 async (
-                    [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.Verify2FaDto dto,
+                    [FromBody] Verify2FaDto dto,
                     [FromServices] IMediator mediator) =>
                 {
-                    var resp = await mediator.Send<FocaAi.Domain.IdentityContext.UseCases.TwoFactor.Verify.Response>(
+                    var resp = await mediator.Send(
                         new FocaAi.Domain.IdentityContext.UseCases.TwoFactor.Verify.Request(dto.UserName, dto.VerificationCode));
                     return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
@@ -21,4 +21,6 @@ namespace FocaAi.WebApi.Endpoints.Identity.TwoFactor
             .WithTags("Identity - TwoFactor");
         }
     }
+
+    public sealed record Verify2FaDto(string UserName, string VerificationCode);
 }

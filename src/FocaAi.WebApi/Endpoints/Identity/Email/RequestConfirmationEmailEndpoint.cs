@@ -10,7 +10,7 @@ namespace FocaAi.WebApi.Endpoints.Identity.Email
         {
             identity.MapPost("/request-confirmation",
                 async (
-                    [FromBody] global::FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints.UserNameDto dto,
+                    [FromBody] UserNameDto dto,
                     [FromServices] IMediator mediator) =>
                 {
                     if (string.IsNullOrWhiteSpace(dto.UserName))
@@ -23,4 +23,6 @@ namespace FocaAi.WebApi.Endpoints.Identity.Email
             .WithSummary("Solicita novo e-mail de confirmação (alias do reenvio).");
         }
     }
+
+    public sealed record UserNameDto(string UserName);
 }

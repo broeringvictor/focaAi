@@ -1,5 +1,4 @@
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.Enums;
 using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
 
 using Microsoft.AspNetCore.Identity;
@@ -27,17 +26,33 @@ namespace FocaAi.WebApi.Endpoints.Identity.Auth
                     [FromServices] IHttpContextAccessor httpContextAccessor,
                     HttpContext httpContext) =>
                 {
-                    var response = await mediator.Send(new userLogin.Request(dto));
-                    if (!response.IsSuccess)
-                        return Results.BadRequest(response.Message);
+                    var resp = await mediator.Send(new userLogin.Request(dto));
+                    if (!resp.IsSuccess || resp.Data is null)
+                        return Results.Problem(statusCode: resp.StatusCode, detail: resp.Message);
 
-                    // Using username (email) to load user and issue cookies
-                    var user = await userManager.FindByEmailAsync(dto.Email);
-                    if (user is null)
-                        return Results.BadRequest("Credenciais inválidas.");
+                    // Issue cookies from domain response data
+                    var jwtCookieOptions = new CookieOptions
+                    {
+                        HttpOnly = true,
+                        Secure = true,
+                        SameSite = SameSiteMode.Strict,
+                        Expires = resp.Data.AccessTokenExpires
+                    };
+                    var refreshCookieOptions = new CookieOptions
+                    {
+                        HttpOnly = true,
+                        Secure = true,
+                        SameSite = SameSiteMode.Strict,
+                        Expires = resp.Data.RefreshTokenExpires
+                    };
+                    httpContext.Response.Cookies.Append("jwtToken", resp.Data.AccessToken, jwtCookieOptions);
+                    httpContext.Response.Cookies.Append("jwtRefreshToken", resp.Data.RefreshToken, refreshCookieOptions);
 
-                    var cookieResponse = await CreateTokensAndCookies(user, userManager, jwtTokenService, config, httpContext);
-                    return Results.Ok(cookieResponse);
+#if DEBUG
+                    return Results.Ok(resp.Data);
+#else
+                    return Results.Ok(resp.Message);
+#endif
                 })
             .WithName("IdentityLogin")
             .WithSummary("Autentica um usuário e retorna tokens JWT.");
