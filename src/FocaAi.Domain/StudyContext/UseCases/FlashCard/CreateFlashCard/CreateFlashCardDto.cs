@@ -8,18 +8,16 @@ namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard;
 /// </summary>
 public class CreateFlashCardDto
 {
-    [Required(ErrorMessage = "O campo Statement (markdown) é obrigatório.")]
-    [StringLength(10000, MinimumLength = 3, ErrorMessage = "O statement deve ter entre 3 e 10000 caracteres.")]
-    public required string Statement { get; set; }
+    // Statement agora opcional
+    [StringLength(10000, MinimumLength = 0, ErrorMessage = "O statement deve ter até 10000 caracteres.")]
+    public string? Statement { get; set; }
 
-    /// <summary>
-    ///     Título curto opcional.
-    /// </summary>
-    [StringLength(120, ErrorMessage = "O título deve ter até 120 caracteres.")]
-    public string? Title { get; set; }
+    [Required(ErrorMessage = "Título é obrigatório.")]
+    [StringLength(120, MinimumLength = 3, ErrorMessage = "O título deve ter entre 3 e 120 caracteres.")]
+    public string Title { get; set; } = null!;
 
-    /// <summary>
-    ///     SubjectsId opcional (área do Direito) associada ao FlashCard.
-    /// </summary>
+    // SubjectsId continua obrigatório
+    [Required(ErrorMessage = "SubjectsId é obrigatório.")]
+    [EnumDataType(typeof(LawSubject), ErrorMessage = "SubjectsId inválido.")]
     public LawSubject? SubjectsId { get; set; }
 }

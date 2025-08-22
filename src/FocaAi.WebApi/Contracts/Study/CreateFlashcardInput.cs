@@ -8,11 +8,14 @@ namespace FocaAi.WebApi.Contracts.Study;
 /// </summary>
 public class CreateFlashcardInput
 {
+    // Statement opcional
+    [StringLength(10000, MinimumLength = 0)]
+    public string? Statement { get; set; }
+
     [Required]
-    [StringLength(10000, MinimumLength = 3)]
-    public string Statement { get; set; } = null!;
+    [StringLength(120, MinimumLength = 3)]
+    public string Title { get; set; } = null!;
 
-    [StringLength(120)] public string? Title { get; set; }
-
+    [Required(ErrorMessage = "SubjectsId é obrigatório")]
     public LawSubject? SubjectsId { get; set; }
 }

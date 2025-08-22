@@ -45,7 +45,9 @@ public class FlashCardUseCasesTests
         // CORREÇÃO: O DTO agora contém apenas os dados do flashcard.
         var dto = new CreateFlashCardDto
         {
-            Statement = "# Title\nContent"
+            Title = "Meu Card",
+            Statement = "# Title\nContent",
+            SubjectsId = FocaAi.Domain.StudyContext.Enums.LawSubject.DIREITO_CIVIL
         };
 
         var response = await handler.Handle(
@@ -56,6 +58,7 @@ public class FlashCardUseCasesTests
         Assert.Equal(201, response.StatusCode);
         Assert.NotNull(response.Data);
         Assert.Equal(dto.Statement, response.Data!.Statement);
+        Assert.Equal(dto.Title, response.Data!.Title);
         repo.Verify(r => r.SaveAsync(It.IsAny<FlashCard>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -70,7 +73,7 @@ public class FlashCardUseCasesTests
         var handler = new Handler(repo.Object);
 
         // CORREÇÃO: Ajuste na criação do DTO e do Request.
-        var dto = new CreateFlashCardDto { Statement = "text" };
+        var dto = new CreateFlashCardDto { Title = "Card", Statement = "text", SubjectsId = FocaAi.Domain.StudyContext.Enums.LawSubject.DIREITO_CIVIL };
 
 
         var response = await handler.Handle(
@@ -82,7 +85,7 @@ public class FlashCardUseCasesTests
     }
 
     [Fact]
-    public async Task CreateFlashCard_InvalidStatement_Returns400()
+    public async Task CreateFlashCard_StatementWhitespace_TreatedAsEmpty_Returns201()
     {
         var repo = new Mock<IRepository>();
         var userId = 5L;
@@ -90,15 +93,15 @@ public class FlashCardUseCasesTests
 
         var handler = new Handler(repo.Object);
 
-        // CORREÇÃO: Ajuste na criação do DTO e do Request.
-        var dto = new CreateFlashCardDto { Statement = "   " };
+        var dto = new CreateFlashCardDto { Title = "Card OK", Statement = "   ", SubjectsId = FocaAi.Domain.StudyContext.Enums.LawSubject.DIREITO_CIVIL };
 
         var response = await handler.Handle(
             new Request(userId, dto),
             CancellationToken.None);
 
-        Assert.False(response.IsSuccess);
-        Assert.Equal(400, response.StatusCode);
+        Assert.True(response.IsSuccess);
+        Assert.Equal(201, response.StatusCode);
+        return; // encerrar teste aqui
     }
 
     [Fact]
@@ -113,7 +116,7 @@ public class FlashCardUseCasesTests
         var handler = new Handler(repo.Object);
 
         // CORREÇÃO: Ajuste na criação do DTO e do Request.
-        var dto = new CreateFlashCardDto { Statement = "text" };
+        var dto = new CreateFlashCardDto { Title = "Card", Statement = "text", SubjectsId = FocaAi.Domain.StudyContext.Enums.LawSubject.DIREITO_CIVIL };
 
 
         var response = await handler.Handle(
@@ -122,6 +125,34 @@ public class FlashCardUseCasesTests
 
         Assert.False(response.IsSuccess);
         Assert.Equal(500, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateFlashCard_SubjectMissing_Returns400()
+    {
+        var repo = new Mock<IRepository>();
+        var userId = 55L;
+        repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(userId));
+        var handler = new Handler(repo.Object);
+        var dto = new CreateFlashCardDto { Title = "Card", Statement = "valid statement" }; // sem SubjectsId
+        var response = await handler.Handle(new Request(userId, dto), CancellationToken.None);
+        Assert.False(response.IsSuccess);
+        Assert.Equal(400, response.StatusCode);
+        Assert.Equal("SUBJECT_REQUIRED", response.ErrorCode);
+    }
+
+    [Fact]
+    public async Task CreateFlashCard_TitleMissing_Returns400()
+    {
+        var repo = new Mock<IRepository>();
+        var userId = 60L;
+        repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(userId));
+        var handler = new Handler(repo.Object);
+        var dto = new CreateFlashCardDto { Statement = "algo", SubjectsId = FocaAi.Domain.StudyContext.Enums.LawSubject.DIREITO_CIVIL };
+        var response = await handler.Handle(new Request(userId, dto), CancellationToken.None);
+        Assert.False(response.IsSuccess);
+        Assert.Equal(400, response.StatusCode);
+        Assert.Equal("TITLE_REQUIRED", response.ErrorCode);
     }
 
     // UpdateFlashCard

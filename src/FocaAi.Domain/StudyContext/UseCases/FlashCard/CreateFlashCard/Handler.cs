@@ -37,24 +37,34 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         Entities.FlashCard card;
         try
         {
-            if (string.IsNullOrWhiteSpace(dto.Statement))
+            // Title obrigatório
+            if (string.IsNullOrWhiteSpace(dto.Title))
             {
-                var noStatement = new Response("O statement é obrigatório", 400);
-                noStatement.SetError("STATEMENT_REQUIRED");
-                return noStatement;
+                var titleMissing = new Response("Título é obrigatório", 400);
+                titleMissing.SetError("TITLE_REQUIRED");
+                return titleMissing;
             }
-
-            if (!string.IsNullOrWhiteSpace(dto.Title) && dto.Title.Trim().Length < 3)
+            if (dto.Title.Trim().Length < 3)
             {
                 var titleErr = new Response("Título deve ter pelo menos 3 caracteres", 400);
                 titleErr.SetError("INVALID_TITLE");
                 return titleErr;
             }
 
+            // SubjectsId obrigatório já validado acima, mas reforçamos
+            if (dto.SubjectsId is null)
+            {
+                var subjErr = new Response("SubjectsId é obrigatório", 400);
+                subjErr.SetError("SUBJECT_REQUIRED");
+                return subjErr;
+            }
+
+            var statementNormalized = string.IsNullOrWhiteSpace(dto.Statement) ? string.Empty : dto.Statement.Trim();
+
             card = new Entities.FlashCard(
                 user,
-                dto.Statement.Trim(),
-                dto.Title,
+                statementNormalized,
+                dto.Title.Trim(),
                 dto.SubjectsId);
         }
         catch (Exception ex)
