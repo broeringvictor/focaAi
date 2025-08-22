@@ -27,8 +27,5 @@ public class PaginedResponse : PagedResponse<List<ResponseData>>
 public record ResponseData(
     Guid Id,
     string? Title,
-    LawSubject? SubjectsId,
-    List<Guid> QuestionIds,
-    string Statement,
-    List<string> ImageUrls
+    LawSubject? SubjectsId
 );

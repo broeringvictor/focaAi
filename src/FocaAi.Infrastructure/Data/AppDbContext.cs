@@ -38,6 +38,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
         // Aplica os dados iniciais (seed) após o modelo estar totalmente configurado.
-        SeedData.SeedRolesAndUsers(modelBuilder);
+        SeedData.SeedCoreData(modelBuilder);
     }
 }

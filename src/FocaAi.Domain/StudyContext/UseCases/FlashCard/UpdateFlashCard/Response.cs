@@ -13,4 +13,8 @@ public class Response : SharedContext.UseCases.Response
         Message = message;
         StatusCode = 200;
     }
+
+    // Added for autosave ETag groundwork
+    public string? ETag { get; set; }
+    public string? ContentHash { get; set; }
 }

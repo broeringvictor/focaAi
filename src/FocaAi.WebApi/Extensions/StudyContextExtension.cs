@@ -20,6 +20,8 @@ using CreateFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.Crea
 using UpdateFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard;
 using DeleteFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard;
 using GetAllFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard;
+using GetByIdFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.GetByIdFlashCard;
+using SummaryFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.Summary;
 
 namespace FocaAi.WebApi.Extensions;
 
@@ -101,6 +103,27 @@ public static class StudyContextEndpoints
             .WithDescription("Busca por todas as FlashCards do usuário")
             .WithTags("Study.FlashCards")
             .Produces<GetAllFlashCardDomain.PaginedResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status500InternalServerError)
+            .RequireAuthorization();
+
+        // Summary of FlashCards
+        api.MapGet("/flashcards/summary", SummaryFlashcardsEndpoint)
+            .WithName("SummaryFlashcards")
+            .WithSummary("Resumo de FlashCards por matéria")
+            .WithDescription("Retorna contagem e última modificação por SubjectsId do usuário")
+            .WithTags("Study.FlashCards")
+            .Produces<SummaryFlashCardDomain.Response>()
+            .ProducesProblem(StatusCodes.Status500InternalServerError)
+            .RequireAuthorization();
+
+        // Get FlashCard by Id
+        api.MapGet("/flashcards/{id:guid}", GetFlashcardByIdEndpoint)
+            .WithName("GetFlashcardById")
+            .WithSummary("Obtém um FlashCard pelo Id")
+            .WithDescription("Retorna os detalhes completos de um FlashCard pertencente ao usuário")
+            .WithTags("Study.FlashCards")
+            .Produces<GetByIdFlashCardDomain.Response>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization();
@@ -217,7 +240,7 @@ public static class StudyContextEndpoints
 
     private static async Task<Results<Ok<DeleteFlashCardDomain.Response>, ProblemHttpResult>>
         DeleteFlashcardEndpoint(
-            [FromRoute] long id,
+            [FromRoute] Guid id,
             [FromServices] IMediator mediator)
     {
         var request = new DeleteFlashCardDomain.Request(id);
@@ -257,6 +280,43 @@ public static class StudyContextEndpoints
             return TypedResults.Problem(statusCode: response.StatusCode, detail: response.Message);
 
         return TypedResults.Ok(response);
+    }
+
+    private static async Task<Results<Ok<SummaryFlashCardDomain.Response>, ProblemHttpResult>>
+        SummaryFlashcardsEndpoint(
+            [FromServices] IMediator mediator,
+            HttpContext httpContext)
+    {
+        var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)
+                          ?? httpContext.User.FindFirst("sub")
+                          ?? httpContext.User.FindFirst("id");
+        if (userIdClaim is null || !long.TryParse(userIdClaim.Value, out var userId))
+            return TypedResults.Problem(statusCode: 401, detail: "UserId não encontrado no token");
+
+        var request = new SummaryFlashCardDomain.Request(userId);
+        var resp = await mediator.Send(request);
+        if (!resp.IsSuccess)
+            return TypedResults.Problem(statusCode: resp.StatusCode, detail: resp.Message);
+        return TypedResults.Ok(resp);
+    }
+
+    private static async Task<Results<Ok<GetByIdFlashCardDomain.Response>, ProblemHttpResult>>
+        GetFlashcardByIdEndpoint(
+            [FromRoute] Guid id,
+            [FromServices] IMediator mediator,
+            HttpContext httpContext)
+    {
+        var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)
+                          ?? httpContext.User.FindFirst("sub")
+                          ?? httpContext.User.FindFirst("id");
+        if (userIdClaim is null || !long.TryParse(userIdClaim.Value, out var userId))
+            return TypedResults.Problem(statusCode: 401, detail: "UserId não encontrado no token");
+
+        var request = new GetByIdFlashCardDomain.Request(id, userId);
+        var resp = await mediator.Send(request);
+        if (!resp.IsSuccess)
+            return TypedResults.Problem(statusCode: resp.StatusCode, detail: resp.Message);
+        return TypedResults.Ok(resp);
     }
 
     // DTO enxuto para autosave

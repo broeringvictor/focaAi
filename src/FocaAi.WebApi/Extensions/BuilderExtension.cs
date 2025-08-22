@@ -48,6 +48,20 @@ public static class BuilderExtension
             var isDev = builder.Environment.IsDevelopment();
             options.EnableDetailedErrors(isDev);
             options.EnableSensitiveDataLogging(isDev);
+
+            // Conditional verbose SQL logging for debugging: set FOCA_DEBUG_SQL=1
+            var debugSql = Environment.GetEnvironmentVariable("FOCA_DEBUG_SQL");
+            if (!string.IsNullOrWhiteSpace(debugSql))
+            {
+                options.EnableSensitiveDataLogging();
+                options.EnableDetailedErrors();
+                options.LogTo(msg =>
+                {
+                    // Filter only relevant EF categories (Commands + Schema)
+                    if (msg.Contains("Executed DbCommand") || msg.Contains("Command executing") || msg.Contains("Failed executing"))
+                        Console.WriteLine($"[EF-SQL] {msg}");
+                });
+            }
         });
     }
 

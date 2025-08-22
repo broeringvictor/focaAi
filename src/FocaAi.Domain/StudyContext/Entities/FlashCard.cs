@@ -1,3 +1,4 @@
+using System;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.SharedContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
@@ -22,6 +23,8 @@ public class FlashCard : Entity
         _images = new List<Image>();
         ExtendIdentityUser = null!;
         Statement = string.Empty;
+        CreatedAt = DateTime.UtcNow;
+        UpdatedAt = CreatedAt;
     }
 
     /// <summary>
@@ -38,6 +41,8 @@ public class FlashCard : Entity
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
         SubjectsId = subjectsId;
         _images = new List<Image>();
+        CreatedAt = DateTime.UtcNow;
+        UpdatedAt = CreatedAt;
     }
 
     /// <summary>
@@ -72,6 +77,16 @@ public class FlashCard : Entity
     public Subjects? Subjects { get; private set; }
 
     public LawSubject? SubjectsId { get; private set; }
+
+    /// <summary>
+    ///     Data e hora em que o FlashCard foi criado.
+    /// </summary>
+    public DateTime CreatedAt { get; private set; }
+
+    /// <summary>
+    ///     Data e hora da última atualização do FlashCard.
+    /// </summary>
+    public DateTime UpdatedAt { get; private set; }
 
     /// <summary>
     ///     Adiciona uma nova imagem ou atualiza uma existente com o mesmo nome.
@@ -109,12 +124,14 @@ public class FlashCard : Entity
         if (string.IsNullOrWhiteSpace(statement))
             throw new ArgumentException("O statement é obrigatório", nameof(statement));
         Statement = statement.Trim();
+        UpdatedAt = DateTime.UtcNow;
     }
 
     public void UpdateMeta(string? title, LawSubject? subjectsId)
     {
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
         SubjectsId = subjectsId;
+        UpdatedAt = DateTime.UtcNow;
     }
 
     public void AddQuestion(Question question)

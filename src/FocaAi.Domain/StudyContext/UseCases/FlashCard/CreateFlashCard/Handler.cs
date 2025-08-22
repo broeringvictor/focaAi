@@ -10,27 +10,46 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
     {
         var dto = request.Data;
         if (dto is null)
-            return new Response("Dados inválidos", 400);
-
+        {
+            var invalid = new Response("Dados inválidos", 400);
+            invalid.SetError("INVALID_DATA");
+            return invalid;
+        }
 
         ExtendIdentityUser? user;
         try
         {
             user = await repository.GetUserByIdAsync(request.UserId, cancellationToken);
             if (user is null)
-                return new Response("Usuário não encontrado", 404);
+            {
+                var notFound = new Response("Usuário não encontrado", 404);
+                notFound.SetError("USER_NOT_FOUND");
+                return notFound;
+            }
         }
         catch
         {
-            return new Response("Falha ao carregar usuário", 500);
+            var loadUser = new Response("Falha ao carregar usuário", 500);
+            loadUser.SetError("USER_LOAD_ERROR");
+            return loadUser;
         }
 
-        // 2) Cria entidade FlashCard (apenas markdown por enquanto)
         Entities.FlashCard card;
         try
         {
             if (string.IsNullOrWhiteSpace(dto.Statement))
-                return new Response("O statement é obrigatório", 400);
+            {
+                var noStatement = new Response("O statement é obrigatório", 400);
+                noStatement.SetError("STATEMENT_REQUIRED");
+                return noStatement;
+            }
+
+            if (!string.IsNullOrWhiteSpace(dto.Title) && dto.Title.Trim().Length < 3)
+            {
+                var titleErr = new Response("Título deve ter pelo menos 3 caracteres", 400);
+                titleErr.SetError("INVALID_TITLE");
+                return titleErr;
+            }
 
             card = new Entities.FlashCard(
                 user,
@@ -40,17 +59,20 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         }
         catch (Exception ex)
         {
-            return new Response(ex.Message, 400);
+            var exResp = new Response(ex.Message, 400);
+            exResp.SetError("ENTITY_CONSTRUCTION_ERROR");
+            return exResp;
         }
 
-        // 3) Persiste
         try
         {
             await repository.SaveAsync(card, cancellationToken);
         }
         catch
         {
-            return new Response("Falha ao persistir FlashCard", 500);
+            var saveErr = new Response("Falha ao persistir FlashCard", 500);
+            saveErr.SetError("PERSIST_ERROR");
+            return saveErr;
         }
 
         return new Response(

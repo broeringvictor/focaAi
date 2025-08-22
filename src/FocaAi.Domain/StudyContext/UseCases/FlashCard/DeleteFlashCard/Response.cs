@@ -13,4 +13,7 @@ public class Response : SharedContext.UseCases.Response
         Message = message;
         StatusCode = 200;
     }
+
+    public Guid? Id { get; set; }
+    public int? SubjectsId { get; set; }
 }

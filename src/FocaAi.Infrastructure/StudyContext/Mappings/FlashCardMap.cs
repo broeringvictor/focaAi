@@ -13,14 +13,19 @@ public class FlashCardMap : IEntityTypeConfiguration<FlashCard>
 
         builder.HasKey(x => x.Id);
 
-        // --- CORREÇÃO ADICIONADA AQUI ---
-        // Diz ao EF Core para não tentar mapear a propriedade pública 'Images'.
-        // Isso resolve o erro, pois já estamos mapeando o campo privado '_images' abaixo.
         builder.Ignore(x => x.Images);
 
         builder.Property(x => x.Statement)
             .HasColumnType("NVARCHAR(MAX)")
             .IsRequired();
+
+        builder.Property(x => x.CreatedAt)
+            .HasColumnType("datetime2")
+            .HasDefaultValueSql("GETUTCDATE()");
+
+        builder.Property(x => x.UpdatedAt)
+            .HasColumnType("datetime2")
+            .HasDefaultValueSql("GETUTCDATE()");
 
         builder.HasOne(x => x.ExtendIdentityUser)
             .WithMany()
@@ -34,7 +39,9 @@ public class FlashCardMap : IEntityTypeConfiguration<FlashCard>
             .HasPrincipalKey(x => x.AreaDoDireito)
             .IsRequired(false);
 
-        // Este mapeamento para o campo privado já está correto.
+        builder.HasIndex(x => new { x.SubjectsId, x.CreatedAt });
+        builder.HasIndex(x => new { x.SubjectsId, x.Title });
+
         builder.OwnsMany<Image>("_images", imageBuilder =>
         {
             imageBuilder.ToTable("FlashCardImage");

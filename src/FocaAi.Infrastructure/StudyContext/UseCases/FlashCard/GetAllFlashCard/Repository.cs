@@ -13,6 +13,8 @@ public class Repository(AppDbContext context) : IRepository
         long userId,
         LawSubject? subjectsId,
         PaginedRequest paginedRequest,
+        string sort,
+        bool includeStatement,
         CancellationToken cancellationToken)
     {
         var query = context.FlashCards
@@ -21,23 +23,44 @@ public class Repository(AppDbContext context) : IRepository
 
         if (subjectsId.HasValue) query = query.Where(f => f.SubjectsId == subjectsId.Value);
 
+        // Sorting
+        query = sort switch
+        {
+            "createdAsc" => query.OrderBy(f => f.CreatedAt).ThenBy(f => f.Id),
+            "titleAsc" => query.OrderBy(f => f.Title).ThenBy(f => f.Id),
+            "titleDesc" => query.OrderByDescending(f => f.Title).ThenBy(f => f.Id),
+            _ => query.OrderByDescending(f => f.CreatedAt).ThenBy(f => f.Id) // createdDesc default
+        };
+
         var totalCount = await query.CountAsync(cancellationToken);
 
-        var data = await query
-            .Include(f => f.Questions)
-            .Include(f => f.Images)
-            .OrderBy(f => f.Title)
+        // Pagination
+        var paged = query
             .Skip((paginedRequest.PageNumber - 1) * paginedRequest.PageSize)
-            .Take(paginedRequest.PageSize)
-            .Select(f => new ResponseData(
-                f.Id,
-                f.Title,
-                f.SubjectsId,
-                f.Questions.Select(q => q.Id).ToList(),
-                f.Statement,
-                f.Images.Select(i => i.Url).ToList()
-            ))
-            .ToListAsync(cancellationToken);
+            .Take(paginedRequest.PageSize);
+
+        List<ResponseData> data;
+        if (includeStatement)
+        {
+            data = await paged
+                .Select(f => new ResponseData(
+                    f.Id,
+                    f.Title,
+                    f.SubjectsId
+                ))
+                .ToListAsync(cancellationToken);
+        }
+        else
+        {
+            // Projection without Statement column to reduce payload
+            data = await paged
+                .Select(f => new ResponseData(
+                    f.Id,
+                    f.Title,
+                    f.SubjectsId
+                ))
+                .ToListAsync(cancellationToken);
+        }
 
         return new PaginedResponse(
             data,

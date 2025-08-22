@@ -1,32 +1,23 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using FocaAi.Domain.StudyContext.Enums;
+using FocaAi.Domain.StudyContext.Entities;
 
 namespace FocaAi.Infrastructure.Data;
 
 public static class SeedData
 {
-    public static void SeedRolesAndUsers(ModelBuilder builder)
+    public static void SeedCoreData(ModelBuilder builder)
     {
-        // Seed roles with deterministic ConcurrencyStamp values
+        // Roles
         builder.Entity<IdentityRole<long>>().HasData(
-            new IdentityRole<long>
-            {
-                Id = 1, Name = "Admin", NormalizedName = "ADMIN",
-                ConcurrencyStamp = "11111111-1111-1111-1111-111111111111"
-            },
-            new IdentityRole<long>
-            {
-                Id = 2, Name = "User", NormalizedName = "USER",
-                ConcurrencyStamp = "22222222-2222-2222-2222-222222222222"
-            },
-            new IdentityRole<long>
-            {
-                Id = 3, Name = "Qa", NormalizedName = "QA", ConcurrencyStamp = "33333333-3333-3333-3333-333333333333"
-            }
+            new IdentityRole<long> { Id = 1, Name = "Admin", NormalizedName = "ADMIN", ConcurrencyStamp = "11111111-1111-1111-1111-111111111111" },
+            new IdentityRole<long> { Id = 2, Name = "User", NormalizedName = "USER", ConcurrencyStamp = "22222222-2222-2222-2222-222222222222" },
+            new IdentityRole<long> { Id = 3, Name = "Qa", NormalizedName = "QA", ConcurrencyStamp = "33333333-3333-3333-3333-333333333333" }
         );
 
-        // Seed users (do not set CreatedDate; database default will handle it)
+        // Users
         builder.Entity<ExtendIdentityUser>().HasData(
             new ExtendIdentityUser
             {
@@ -73,5 +64,12 @@ public static class SeedData
                 RefreshTokenExpiry = null
             }
         );
+
+        // Subjects (enum LawSubject -> seed)
+        var subjectSeeds = Enum.GetValues(typeof(LawSubject))
+            .Cast<LawSubject>()
+            .Select(e => new Subjects(e))
+            .ToArray();
+        builder.Entity<Subjects>().HasData(subjectSeeds);
     }
 }

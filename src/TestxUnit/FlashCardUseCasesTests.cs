@@ -219,7 +219,7 @@ public class FlashCardUseCasesTests
     {
         var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Contracts.IRepository>();
         var card = MakeCard();
-        var id = 123L;
+        var id = card.Id; // use actual card Id
         repo.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
         repo.Setup(r => r.DeleteAsync(card, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
@@ -237,7 +237,7 @@ public class FlashCardUseCasesTests
     public async Task DeleteFlashCard_NotFound_Returns404()
     {
         var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Contracts.IRepository>();
-        var id = 456L;
+        var id = Guid.NewGuid();
         repo.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync((FlashCard?)null);
 
         var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Handler(repo.Object);
@@ -254,7 +254,7 @@ public class FlashCardUseCasesTests
     {
         var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Contracts.IRepository>();
         var card = MakeCard();
-        var id = 789L;
+        var id = card.Id;
         repo.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
         repo.Setup(r => r.DeleteAsync(card, It.IsAny<CancellationToken>())).ThrowsAsync(new Exception("db error"));
 

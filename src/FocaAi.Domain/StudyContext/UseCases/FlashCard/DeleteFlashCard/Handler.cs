@@ -13,11 +13,17 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         {
             card = await repository.GetByIdAsync(request.Id, cancellationToken);
             if (card is null)
-                return new Response("FlashCard não encontrado", 404);
+            {
+                var notFound = new Response("FlashCard não encontrado", 404);
+                notFound.SetError("NOT_FOUND");
+                return notFound;
+            }
         }
         catch
         {
-            return new Response("Falha ao carregar FlashCard", 500);
+            var loadError = new Response("Falha ao carregar FlashCard", 500);
+            loadError.SetError("LOAD_ERROR");
+            return loadError;
         }
 
         // 2) Deleta
@@ -27,9 +33,17 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         }
         catch
         {
-            return new Response("Falha ao deletar FlashCard", 500);
+            var delError = new Response("Falha ao deletar FlashCard", 500);
+            delError.Id = card.Id;
+            delError.SubjectsId = card.SubjectsId.HasValue ? (int)card.SubjectsId.Value : null;
+            delError.SetError("DELETE_ERROR");
+            return delError;
         }
 
-        return new Response("FlashCard deletado");
+        return new Response("FlashCard deletado")
+        {
+            Id = card.Id,
+            SubjectsId = card.SubjectsId.HasValue ? (int)card.SubjectsId.Value : null
+        };
     }
 }

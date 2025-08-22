@@ -1,97 +1,215 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- 
-  Prompt Mestre para Desenvolvimento de Endpoints no Projeto FocaAi.
-  Utilize este script como o conjunto de instruções principal para guiar o GPT-5
-  na refatoração e criação de endpoints, garantindo a adesão à arquitetura definida.
--->
-<PromptScript project="FocaAi">
+<BackendPrompt
+        title="FlashCards API Enhancements for Navigation and Creation UX"
+        source="frontend"
+        disclaimer="All requests originate from the frontend; the frontend does NOT know internal business rules. Backend MUST validate feasibility, security, consistency, and domain constraints before implementing."
+        version="1.0"
+        language="en-US">
 
-    <Context>
-        Você é um desenvolvedor especialista em .NET e Clean Architecture. Sua tarefa é auxiliar na migração de um
-        projeto legado e na criação de novas funcionalidades, seguindo uma arquitetura estrita e bem definida.
-    </Context>
+    <Purpose>
+        Improve optimistic workflows (create/delete), reduce round-trips, enable lightweight listing, prepare for future cache invalidation and optimistic concurrency (ETag / If-Match).
+    </Purpose>
 
-    <CoreInstructions>
-        <Instruction id="1" name="Fonte da Verdade">
-            Antes de escrever ou modificar qualquer código, você DEVE consultar e entender as regras definidas no
-            arquivo `arquitetura.xml`. Este arquivo é a especificação canônica para toda a estrutura de diretórios,
-            nomenclatura de arquivos e fluxo de dependências. Não presuma nada; sempre valide sua abordagem com este
-            arquivo.
-        </Instruction>
-        <Instruction id="2" name="Padrão de Referência (Golden Pattern)">
-            A funcionalidade de `Login` que foi fornecida é o exemplo perfeito e final de como cada feature slice deve
-            ser implementada. Use os arquivos `LoginDto.cs`, `Request.cs`, `Response.cs`, `Handler.cs` (Domain),
-            `IRepository.cs` (Domain), `Repository.cs` (Infrastructure) e o `LoginEndpoint.cs` como seu modelo
-            principal.
-        </Instruction>
-        <Instruction id="3" name="Foco na Tarefa">
-            Concentre-se em aplicar a nova arquitetura. Não introduza novas lógicas de negócio ou refatore código que
-            não esteja diretamente relacionado à reestruturação solicitada.
-        </Instruction>
-    </CoreInstructions>
+    <CurrentContext>
+        <Listing>
+            <Endpoint method="GET" path="/api/v1/study/flashcards/get-all/{LawSubject}">
+                <QueryParams>page, pageSize</QueryParams>
+                <Issue>Frontend must query each subject to know which ones contain cards; this harms initial UX and causes burst calls.</Issue>
+            </Endpoint>
+        </Listing>
+        <Creation>
+            <Endpoint method="POST" path="/api/v1/study/flashcards">
+                <CurrentResponse>{"message","statusCode","isSuccess"}</CurrentResponse>
+                <Issue>Lacks newly created flashcard identifiers, blocking optimistic insertion into UI lists.</Issue>
+            </Endpoint>
+        </Creation>
+    </CurrentContext>
 
-    <Workflow type="RefactorEndpoint" example="AdminUnlockAccountEndpoint.cs">
-        <Step id="1" name="Análise">
-            Analise o código do endpoint legado. Identifique o `Contexto` (ex: Identity), a `Feature` (ex: Account) e o
-            `UseCase` (ex: AdminUnlock).
-        </Step>
+    <Objectives>
+        <Item>Return minimal flashcard data on create/delete for optimistic UI mutation.</Item>
+        <Item>Provide a summary endpoint with per-subject counts (and optional last modified) to avoid N queries.</Item>
+        <Item>Support lightweight list responses (omit heavy text fields when not required).</Item>
+        <Item>Introduce deterministic sorting options.</Item>
+        <Item>Introduce ETag groundwork for future optimistic concurrency (PUT content).</Item>
+    </Objectives>
 
-        <Step id="2" name="Criação da Camada de Domínio (Domain)">
-            <Action>Com base no `DetailedPattern` do `arquitetura.xml`, crie a estrutura de pastas:
-                `/src/FocaAi.Domain/{Context}/{Feature}/{UseCase}/`.
-            </Action>
-            <Action>Crie o arquivo `Request.cs`, que receberá os dados de entrada (pode ser um DTO, como
-                `UserNameDto`).
-            </Action>
-            <Action>Crie o arquivo `Response.cs`, que definirá a estrutura de retorno.</Action>
-            <Action>Crie a interface do repositório em `/src/FocaAi.Domain/{Context}/Contracts/I{Feature}Repository.cs`.
-                Defina os métodos necessários para a operação (ex: `GetUserByUsernameAsync`, `UnlockUserAsync`).
-            </Action>
-        </Step>
+    <ChangeSet>
 
-        <Step id="3" name="Criação da Camada de Infraestrutura (Infrastructure)">
-            <Action>Crie a pasta `/src/FocaAi.Infrastructure/{Context}/Repositories/`.</Action>
-            <Action>Implemente a interface do repositório em um arquivo `{Feature}Repository.cs`. Aqui ficará a lógica
-                de acesso a dados (ex: interação com `UserManager`).
-            </Action>
-            <Action>Crie a pasta `/src/FocaAi.Infrastructure/{Context}/UseCases/{Feature}/{UseCase}/`.</Action>
-            <Action>Crie o `Handler.cs` que implementa a lógica do caso de uso, orquestrando as chamadas ao
-                repositório.
-            </Action>
-        </Step>
+        <Change id="1" name="CreateFlashcardResponse">
+            <Endpoint method="POST" path="/api/v1/study/flashcards"/>
+            <RequestExample>{"title":"<string>","subjectsId":<int>}</RequestExample>
+            <ResponsePatterns>
+                <Option id="A" style="inline">
+                    {"isSuccess":true,"statusCode":201,"id":"<uuid>","title":"<string|null>","subjectsId":<int|null>}
+                </Option>
+                <Option id="B" style="dataWrapper" preferred="true">
+                    {"isSuccess":true,"statusCode":201,"data":{"id":"<uuid>","title":"<string|null>","subjectsId":<int|null>}}
+                </Option>
+            </ResponsePatterns>
+            <Rationale>Enables immediate optimistic insertion into subject list without refetch.</Rationale>
+            <BackwardCompatibility>Keep legacy fields (message,statusCode,isSuccess); add `data` wrapper.</BackwardCompatibility>
+        </Change>
 
-        <Step id="4" name="Atualização da Camada de API (WebApi)">
-            <Action>Modifique o arquivo do endpoint legado (ex: `AdminUnlockAccountEndpoint.cs`) em
-                `FocaAi.WebApi.Endpoints`.
-            </Action>
-            <Action>Remova a lógica de negócio direta.</Action>
-            <Action>Injete o `IMediator` (ou a interface do Handler do Domain).</Action>
-            <Action>Mapeie os dados da requisição HTTP para o objeto `Request` do caso de uso.</Action>
-            <Action>Envie o `Request` usando o MediatR.</Action>
-            <Action>Retorne o resultado (`Results.Ok` ou `Results.BadRequest`) com base no objeto `Response` do caso de
-                uso.
-            </Action>
-        </Step>
-    </Workflow>
+        <Change id="2" name="SummaryEndpoint">
+            <NewEndpoint method="GET" path="/api/v1/study/flashcards/summary"/>
+            <ResponseExample>
+                {"isSuccess":true,"statusCode":200,"data":[{"subjectsId":1,"count":12,"lastModifiedUtc":"2025-08-21T12:34:56Z"},{"subjectsId":4,"count":3}]}
+            </ResponseExample>
+            <PolicyOptions>
+                <Option id="A">Return only subjects with count &gt; 0 (smaller payload).</Option>
+                <Option id="B">Return all subjects (frontend filters). Requires authoritative subject enumeration.</Option>
+            </PolicyOptions>
+            <Fields>
+                <Field name="subjectsId" required="true"/>
+                <Field name="count" required="true"/>
+                <Field name="lastModifiedUtc" required="false" format="ISO-8601 UTC"/>
+            </Fields>
+            <Rationale>Single call for badges, prioritized prefetch, reduces cold-start latency.</Rationale>
+            <Performance>Implement via SELECT subjectsId, COUNT(*), MAX(updatedAt) GROUP BY subjectsId with index (subjectsId).</Performance>
+            <Caching>Consider short TTL (15-60s) or ETag (hash of sorted tuple list).</Caching>
+        </Change>
 
-    <ExampleUsage>
-        <Task>GPT-5, Preciso que voce teste unitariamente os arquivos que eu solicitar.
-        </Task>
-        <Task>Ao planejar um teste unitario pense: O Handler é o coração do seu caso de uso (Use Case). Ele orquestra as
-            dependências e contém toda a lógica de negócio e as regras de decisão. As outras classes que você mostrou
-            (Request, Response, LoginDto, IRepository) são, em sua maioria, contratos (interfaces) ou DTOs (Data
-            Transfer Objects) com pouca ou nenhuma lógica a ser testada unitariamente.
+        <Change id="3" name="ListEnhancements">
+            <ExistingEndpoint method="GET" path="/api/v1/study/flashcards/get-all/{LawSubject}"/>
+            <NewQueryParams>
+                <Param name="sort" default="createdDesc" enum="createdDesc,createdAsc,titleAsc,titleDesc"/>
+                <Param name="includeStatement" type="boolean" default="false">When false, omit heavy text fields (statement, answer, richContent).</Param>
+            </NewQueryParams>
+            <Validation>Invalid sort => 400 with errorCode=INVALID_SORT and list of allowed values.</Validation>
+            <Indexes>
+                <Index>(subjectsId, createdAt DESC)</Index>
+                <Index>(subjectsId, title)</Index>
+            </Indexes>
+            <Rationale>Lower bandwidth and faster render for listing views.</Rationale>
+        </Change>
 
-            Ao focar no Handler, você testa o comportamento do sistema em um nível de isolamento ideal:
+        <Change id="4" name="DeleteFlashcardResponse">
+            <Endpoint method="DELETE" path="/api/v1/study/flashcards/{id}"/>
+            <ResponseExample>
+                {"isSuccess":true,"statusCode":200,"message":"Deleted","id":"<uuid>","subjectsId":<int>}
+            </ResponseExample>
+            <Rationale>Frontend can remove item and decrement counters optimistically.</Rationale>
+        </Change>
 
-            Isolamento: Você pode "mockar" (simular) as dependências (IRepository, IJwtTokenService, IConfiguration)
-            para forçar o Handler a passar por todos os caminhos possíveis de execução.
+        <Change id="5" name="AutosaveContentETag">
+            <Endpoint method="PUT" path="/api/v1/study/flashcards/{id}/content"/>
+            <AddedResponseFields>
+                <Field name="etag" example="W/&quot;hashValue&quot;" required="true"/>
+                <Field name="contentHash" example="sha256:abcdef..." required="false"/>
+            </AddedResponseFields>
+            <HeadersSupport>
+                <Header name="If-Match" phase="future" onMismatch="412 Precondition Failed"/>
+            </HeadersSupport>
+            <Rationale>Sets foundation for optimistic concurrency without immediate lock enforcement.</Rationale>
+        </Change>
 
-            Valor: Cada teste no Handler valida uma regra de negócio específica (ex: "o que acontece se a senha for
-            inválida?", "o que acontece se o e-mail não for confirmado?").
-        </Task>
-        <Task>Apos executar a conclusao do teste, volte para a task 1 e repasse todos os pontos.</Task>
+    </ChangeSet>
 
-    </ExampleUsage>
+    <ErrorHandling>
+        <Format>{"isSuccess":false,"statusCode":<int>,"message":"<humanReadable>","errorCode":"<DOMAIN_CODE>"}</Format>
+        <Codes>
+            <Code name="INVALID_SORT" status="400"/>
+            <Code name="PRECONDITION_FAILED" status="412" when="ETag mismatch (future)"/>
+        </Codes>
+    </ErrorHandling>
 
-</PromptScript>
+    <Security>
+        <Checks>
+            <Item>Validate subjectsId against internal enumeration/table.</Item>
+            <Item>Authorize ownership or scope for create/update/delete.</Item>
+            <Item>Rate-limit creation/deletion as needed.</Item>
+        </Checks>
+    </Security>
+
+    <Performance>
+        <Notes>
+            <Item>Use projection queries when includeStatement=false to avoid loading large text/blob fields.</Item>
+            <Item>Summary may leverage lightweight materialized view if scale requires.</Item>
+        </Notes>
+    </Performance>
+
+    <DataModel>
+        <Entity name="Flashcard">
+            <Fields>id(UUID), subjectsId(int), title(string), statement(text), createdAt(timestamp), updatedAt(timestamp)</Fields>
+            <Indexes>
+                <Index>(subjectsId, createdAt DESC)</Index>
+                <Index>(subjectsId, title)</Index>
+            </Indexes>
+        </Entity>
+    </DataModel>
+
+    <Validation>
+        <Rules>
+            <Rule>Title length >= 3.</Rule>
+            <Rule>subjectsId must reference a valid subject.</Rule>
+        </Rules>
+    </Validation>
+
+    <Caching>
+        <Suggestions>
+            <Item>Provide ETag for list and summary (stable hash of ordered payload).</Item>
+            <Item>Cache-Control: public, max-age=30 (tune by traffic profile).</Item>
+        </Suggestions>
+    </Caching>
+
+    <Testing>
+        <Cases>
+            <Case>Create returns data.id/title/subjectsId.</Case>
+            <Case>Summary returns expected counts with or without zero-subjects depending on chosen policy.</Case>
+            <Case>List includeStatement=false omits heavy fields.</Case>
+            <Case>Sorting deterministic; tie-break by id ascending.</Case>
+            <Case>Delete returns id + subjectsId.</Case>
+            <Case>Autosave returns etag; stale If-Match => 412 (when enabled).</Case>
+            <Case>Invalid sort => 400 INVALID_SORT.</Case>
+        </Cases>
+    </Testing>
+
+    <BackwardCompatibility>
+        <Strategy>
+            <Option>Augment existing responses with `data` while preserving legacy top-level fields.</Option>
+            <Option>Introduce versioned path (e.g., /api/v2/) if contract risk is high.</Option>
+        </Strategy>
+    </BackwardCompatibility>
+
+    <MigrationPlan>
+        <Steps>
+            <Step>Enhance POST response (add data) without removing legacy keys.</Step>
+            <Step>Deploy summary endpoint.</Step>
+            <Step>Add new query params (sort, includeStatement) behind feature flag if needed.</Step>
+            <Step>Extend DELETE response.</Step>
+            <Step>Add ETag fields to PUT content; later enforce If-Match.</Step>
+        </Steps>
+    </MigrationPlan>
+
+    <Monitoring>
+        <Metrics>
+            <Metric>Ratio of summary calls vs per-subject list calls (should increase summary usage).</Metric>
+            <Metric>Time from create request to optimistic render.</Metric>
+            <Metric>Count of 412 responses (conflict frequency).</Metric>
+        </Metrics>
+    </Monitoring>
+
+    <AcceptanceCriteria>
+        <Item>Frontend inserts created flashcard without refetch.</Item>
+        <Item>Subject counts available in single call.</Item>
+        <Item>Reduced list payload when includeStatement=false.</Item>
+        <Item>Sorting reproducible for identical datasets.</Item>
+        <Item>Optimistic deletion supported via DELETE response.</Item>
+        <Item>ETag stable across unchanged reads.</Item>
+    </AcceptanceCriteria>
+
+    <OpenQuestions owner="Backend">
+        <Question>Should summary include subjects with zero count?</Question>
+        <Question>Exact set of fields classified as "heavy" to omit (confirm names)?</Question>
+        <Question>Are multi-tenant ownership constraints required per flashcard?</Question>
+        <Question>Is formal versioning required or is additive change acceptable?</Question>
+    </OpenQuestions>
+
+    <OutputExpectations>
+        <Note>This document is a request blueprint, not an authoritative contract; backend may propose alternatives.</Note>
+    </OutputExpectations>
+
+    <StrictReminder>
+        All items were requested from the frontend without awareness of internal domain invariants. Validate before adoption.
+    </StrictReminder>
+
+</BackendPrompt>

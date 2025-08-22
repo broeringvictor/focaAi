@@ -8,10 +8,11 @@ public class Repository(AppDbContext context) : IRepository
 {
     private readonly AppDbContext _context = context;
 
-    public Task<Domain.StudyContext.Entities.FlashCard?> GetByIdAsync(long id, CancellationToken cancellationToken)
+    public Task<Domain.StudyContext.Entities.FlashCard?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
-        return _context.FlashCards.FirstOrDefaultAsync(f => f.UserId == id, cancellationToken);
+        return _context.FlashCards.FirstOrDefaultAsync(f => f.Id == id, cancellationToken);
     }
+
 
     public async Task DeleteAsync(Domain.StudyContext.Entities.FlashCard card, CancellationToken cancellationToken)
     {

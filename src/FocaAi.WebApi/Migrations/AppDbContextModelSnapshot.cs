@@ -181,6 +181,11 @@ namespace FocaAi.WebApi.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
                     b.Property<string>("Statement")
                         .IsRequired()
                         .HasColumnType("NVARCHAR(MAX)");
@@ -189,16 +194,23 @@ namespace FocaAi.WebApi.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
 
                     b.Property<long>("UserId")
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SubjectsId");
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex("SubjectsId", "CreatedAt");
+
+                    b.HasIndex("SubjectsId", "Title");
 
                     b.ToTable("FlashCard", (string)null);
                 });
@@ -358,6 +370,88 @@ namespace FocaAi.WebApi.Migrations
                     b.HasIndex("TagId");
 
                     b.ToTable("Subjects", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            AreaDoDireito = 1
+                        },
+                        new
+                        {
+                            AreaDoDireito = 2
+                        },
+                        new
+                        {
+                            AreaDoDireito = 3
+                        },
+                        new
+                        {
+                            AreaDoDireito = 4
+                        },
+                        new
+                        {
+                            AreaDoDireito = 5
+                        },
+                        new
+                        {
+                            AreaDoDireito = 6
+                        },
+                        new
+                        {
+                            AreaDoDireito = 7
+                        },
+                        new
+                        {
+                            AreaDoDireito = 8
+                        },
+                        new
+                        {
+                            AreaDoDireito = 9
+                        },
+                        new
+                        {
+                            AreaDoDireito = 10
+                        },
+                        new
+                        {
+                            AreaDoDireito = 11
+                        },
+                        new
+                        {
+                            AreaDoDireito = 12
+                        },
+                        new
+                        {
+                            AreaDoDireito = 13
+                        },
+                        new
+                        {
+                            AreaDoDireito = 14
+                        },
+                        new
+                        {
+                            AreaDoDireito = 15
+                        },
+                        new
+                        {
+                            AreaDoDireito = 16
+                        },
+                        new
+                        {
+                            AreaDoDireito = 17
+                        },
+                        new
+                        {
+                            AreaDoDireito = 18
+                        },
+                        new
+                        {
+                            AreaDoDireito = 19
+                        },
+                        new
+                        {
+                            AreaDoDireito = 20
+                        });
                 });
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Tag", b =>

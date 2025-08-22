@@ -9,5 +9,7 @@ public interface IRepository
         long userId,
         LawSubject? subjectsId, // opcional
         PaginedRequest paginedRequest,
+        string sort,
+        bool includeStatement,
         CancellationToken cancellationToken);
 }

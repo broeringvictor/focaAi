@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Security.Claims;
 using FocaAi.Domain.StudyContext.Enums;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard; // for ResponseData
 using FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings;
 using FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch;
 using FocaAi.WebApi.Extensions;
@@ -16,6 +16,7 @@ namespace TestxUnit;
 
 public class StudyContextEndpointsTests
 {
+    [Fact]
     public async Task VectorSearchEndpoint_ReturnsProblem_WhenError()
     {
         var mediator = new Mock<IMediator>();
@@ -114,9 +115,7 @@ public class StudyContextEndpointsTests
         var data = new List<ResponseData>
         {
             new(Guid.NewGuid(), "T1",
-                LawSubject.DIREITO_CIVIL,
-                new List<Guid> { Guid.NewGuid() },
-                "# statement", new List<string>())
+                LawSubject.DIREITO_CIVIL)
         };
         var resp = new PaginedResponse(
             data, 1, 1, 10, "ok");
