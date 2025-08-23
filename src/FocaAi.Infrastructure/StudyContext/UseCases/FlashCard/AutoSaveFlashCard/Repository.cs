@@ -1,8 +1,8 @@
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Contracts;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.UpdateFlashCard;
+namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
 
 public class Repository(AppDbContext context) : IRepository
 {

@@ -5,11 +5,13 @@ using System.Security.Cryptography;
 using System.Text;
 using FocaAi.Domain.SharedContext.ValueObjects;
 using FocaAi.Domain.StudyContext.Enums;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
 using FocaAi.WebApi.Contracts.Study;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-// added
+// removed unused alias
+using AutoSaveFlashCardDto = FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.AutoSaveFlashCardDto;
 
 // --- Casos de Uso: Questions ---
 using VectorSearchDomain = FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch;
@@ -17,7 +19,7 @@ using GenerateEmbeddingsDomain = FocaAi.Domain.StudyContext.UseCases.Questions.G
 using ClassifySubjectsDomain = FocaAi.Domain.StudyContext.UseCases.Questions.ClassifySubjects;
 // Se existir
 using CreateFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard;
-using UpdateFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard;
+
 using DeleteFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard;
 using GetAllFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard;
 using GetByIdFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.GetByIdFlashCard;
@@ -67,7 +69,7 @@ public static class StudyContextEndpoints
             .WithSummary("Auto-save do conteúdo (markdown) do FlashCard")
             .WithDescription("Atualiza o statement do FlashCard de forma idempotente; retorna ETag do conteúdo")
             .WithTags("Study.FlashCards")
-            .Produces<UpdateFlashCardDomain.Response>()
+            .Produces<Response>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status412PreconditionFailed)
@@ -169,7 +171,7 @@ public static class StudyContextEndpoints
     }
 
     // Endpoint de autosave: aceita If-Match/Idempotency-Key e retorna ETag
-    private static async Task<Results<Ok<UpdateFlashCardDomain.Response>, ProblemHttpResult>>
+    private static async Task<Results<Ok<Response>, ProblemHttpResult>>
         AutosaveFlashcardEndpoint(
             [FromRoute] Guid id,
             [FromBody] AutosaveDto dto,
@@ -190,12 +192,12 @@ public static class StudyContextEndpoints
         var ifMatch = httpContext.Request.Headers["If-Match"].ToString();
 
         // Monta request para o handler de update
-        var updateDto = new UpdateFlashCardDomain.UpdateFlashCardDto
+        var updateDto = new AutoSaveFlashCardDto
         {
             Id = id,
             Statement = dto.Statement
         };
-        var request = new UpdateFlashCardDomain.Request(updateDto);
+        var request = new Request(updateDto);
         var result = await mediator.Send(request);
 
         if (!result.IsSuccess)

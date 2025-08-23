@@ -9,7 +9,7 @@ using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Moq;
-using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Request;
+using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Request;
 using Response = FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch.Response;
 
 namespace TestxUnit;
@@ -68,14 +68,14 @@ public class StudyContextEndpointsTests
         var mediator = new Mock<IMediator>();
         var id = Guid.NewGuid();
         var autosaveDto = CreateAutosaveDto("# title\ncontent");
-        var updateResp = new FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Response("ok", 200);
+        var updateResp = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Response("ok", 200);
         mediator.Setup(m => m.Send(It.IsAny<Request>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(updateResp);
 
         var httpContext = new DefaultHttpContext();
 
         var result = await InvokeAutosaveFlashcard(id, autosaveDto, mediator.Object, httpContext);
-        Assert.IsType<Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Response>>(result.Result);
+        Assert.IsType<Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Response>>(result.Result);
         Assert.True(httpContext.Response.Headers.ContainsKey("ETag"));
     }
 
@@ -85,7 +85,7 @@ public class StudyContextEndpointsTests
         var mediator = new Mock<IMediator>();
         var id = Guid.NewGuid();
         var autosaveDto = CreateAutosaveDto("# title\ncontent");
-        var updateResp = new FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Response("nao", 404);
+        var updateResp = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Response("nao", 404);
         mediator.Setup(m => m.Send(It.IsAny<Request>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(updateResp);
 
@@ -206,7 +206,7 @@ public class StudyContextEndpointsTests
     }
 
     private static Task<Results<
-            Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Response>,
+            Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Response>,
             ProblemHttpResult>>
         InvokeAutosaveFlashcard(Guid id, object autosaveDto, IMediator mediator, HttpContext httpContext)
     {
@@ -216,7 +216,7 @@ public class StudyContextEndpointsTests
         var result = mi.Invoke(null, new[] { id, autosaveDto, mediator, httpContext });
         Assert.NotNull(result);
         return (Task<Results<
-            Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Response>,
+            Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Response>,
             ProblemHttpResult>>)result;
     }
 

@@ -1,8 +1,8 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
 using FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard;
 using FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard.Contracts;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard;
 using Moq;
 using Handler = FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard.Handler;
 using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard.Request;
@@ -155,23 +155,23 @@ public class FlashCardUseCasesTests
         Assert.Equal("TITLE_REQUIRED", response.ErrorCode);
     }
 
-    // UpdateFlashCard
+    // AutoSaveFlashCard
     [Fact]
-    public async Task UpdateFlashCard_HappyPath_Returns200()
+    public async Task AutoSaveFlashCard_HappyPath_Returns200()
     {
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Contracts.IRepository>();
+        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
         var card = MakeCard();
         repo.Setup(r => r.GetByIdAsync(card.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
         repo.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
-        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Handler(repo.Object);
-        var dto = new UpdateFlashCardDto
+        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Handler(repo.Object);
+        var dto = new AutoSaveFlashCardDto
         {
             Id = card.Id,
             Statement = "Updated content"
         };
         var response = await handler.Handle(
-            new FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Request(dto),
+            new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Request(dto),
             CancellationToken.None);
 
         Assert.True(response.IsSuccess);
@@ -181,20 +181,20 @@ public class FlashCardUseCasesTests
     }
 
     [Fact]
-    public async Task UpdateFlashCard_NotFound_Returns404()
+    public async Task AutoSaveFlashCard_NotFound_Returns404()
     {
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Contracts.IRepository>();
+        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
         var id = Guid.NewGuid();
         repo.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync((FlashCard?)null);
 
-        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Handler(repo.Object);
-        var dto = new UpdateFlashCardDto
+        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Handler(repo.Object);
+        var dto = new AutoSaveFlashCardDto
         {
             Id = id,
             Statement = "Updated content"
         };
         var response = await handler.Handle(
-            new FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Request(dto),
+            new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Request(dto),
             CancellationToken.None);
 
         Assert.False(response.IsSuccess);
@@ -202,20 +202,20 @@ public class FlashCardUseCasesTests
     }
 
     [Fact]
-    public async Task UpdateFlashCard_InvalidStatement_Returns400()
+    public async Task AutoSaveFlashCard_InvalidStatement_Returns400()
     {
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Contracts.IRepository>();
+        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
         var card = MakeCard();
         repo.Setup(r => r.GetByIdAsync(card.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
 
-        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Handler(repo.Object);
-        var dto = new UpdateFlashCardDto
+        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Handler(repo.Object);
+        var dto = new AutoSaveFlashCardDto
         {
             Id = card.Id,
             Statement = "  "
         };
         var response = await handler.Handle(
-            new FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Request(dto),
+            new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Request(dto),
             CancellationToken.None);
 
         Assert.False(response.IsSuccess);
@@ -223,21 +223,21 @@ public class FlashCardUseCasesTests
     }
 
     [Fact]
-    public async Task UpdateFlashCard_SaveFailure_Returns500()
+    public async Task AutoSaveFlashCard_SaveFailure_Returns500()
     {
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Contracts.IRepository>();
+        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
         var card = MakeCard();
         repo.Setup(r => r.GetByIdAsync(card.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
         repo.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new Exception("db error"));
 
-        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Handler(repo.Object);
-        var dto = new UpdateFlashCardDto
+        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Handler(repo.Object);
+        var dto = new AutoSaveFlashCardDto
         {
             Id = card.Id,
             Statement = "Updated content"
         };
         var response = await handler.Handle(
-            new FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Request(dto),
+            new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Request(dto),
             CancellationToken.None);
 
         Assert.False(response.IsSuccess);

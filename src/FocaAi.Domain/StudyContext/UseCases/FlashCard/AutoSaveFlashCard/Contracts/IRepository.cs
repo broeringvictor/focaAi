@@ -1,4 +1,4 @@
-namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Contracts;
+namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts;
 
 public interface IRepository
 {

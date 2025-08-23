@@ -1,4 +1,4 @@
-namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard;
+namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
 
 public class Response : SharedContext.UseCases.Response
 {

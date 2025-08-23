@@ -1,7 +1,7 @@
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard.Contracts;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts;
 using MediatR;
 
-namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.UpdateFlashCard;
+namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
 
 public class Handler(IRepository repository) : IRequestHandler<Request, Response>
 {
@@ -11,7 +11,6 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         if (dto is null)
             return new Response("Dados inválidos", 400);
 
-        // 1) Carrega o FlashCard
         Entities.FlashCard? card;
         try
         {
@@ -24,18 +23,15 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
             return new Response("Falha ao carregar FlashCard", 500);
         }
 
-        // 2) Atualiza statement
         try
         {
             card.UpdateStatement(dto.Statement);
-            card.UpdateMeta(dto.Title, dto.SubjectsId);
         }
         catch (Exception ex)
         {
             return new Response(ex.Message, 400);
         }
 
-        // 3) Persiste alterações
         try
         {
             await repository.SaveChangesAsync(cancellationToken);
