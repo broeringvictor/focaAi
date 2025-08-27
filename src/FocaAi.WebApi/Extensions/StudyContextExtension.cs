@@ -24,6 +24,7 @@ using DeleteFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.Dele
 using GetAllFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard;
 using GetByIdFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.GetByIdFlashCard;
 using SummaryFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.Summary;
+using VectorSearchFlashcardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.VectorSearch;
 
 namespace FocaAi.WebApi.Extensions;
 
@@ -131,6 +132,28 @@ public static class StudyContextEndpoints
             .RequireAuthorization();
 
         // Google Sign-In moved to Identity endpoints
+        
+        api.MapPost("/flashcards/{id:guid}/generate-embeddings", GenerateFlashcardEmbeddingEndpoint)
+            .WithName("GenerateFlashcardEmbedding")
+            .WithSummary("Gera o embedding vetorial para um FlashCard")
+            .WithDescription("Calcula e salva o embedding vetorial para o conteúdo de um FlashCard específico.")
+            .WithTags("Study.FlashCards")
+            .Produces<FocaAi.Domain.StudyContext.UseCases.FlashCard.GenerateEmbeddings.Response>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status500InternalServerError)
+            .RequireAuthorization();
+        
+        api.MapPost("/flashcards/vector-search-questions", VectorSearchFlashcardQuestionsEndpoint)
+            .WithName("VectorSearchFlashcardQuestions")
+            .WithSummary("Busca questões relacionadas a um FlashCard")
+            .WithDescription("Retorna as Top K questões mais similares ao vetor de um FlashCard específico.")
+            .WithTags("Study.FlashCards")
+            .Produces<VectorSearchFlashcardDomain.Response>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status500InternalServerError)
+            .RequireAuthorization();
 
         return routes;
     }
@@ -301,7 +324,42 @@ public static class StudyContextEndpoints
             return TypedResults.Problem(statusCode: resp.StatusCode, detail: resp.Message);
         return TypedResults.Ok(resp);
     }
+    public static async Task<Results<Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.GenerateEmbeddings.Response>, ProblemHttpResult>>
+        GenerateFlashcardEmbeddingEndpoint(
+            [FromRoute] Guid id, // O ID do FlashCard vem da rota
+            [FromServices] IMediator mediator,
+            HttpContext httpContext)
+    {
+        // 1. Extrai o UserId do token de autenticação (seguro)
+        var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)
+                          ?? httpContext.User.FindFirst("sub")
+                          ?? httpContext.User.FindFirst("id");
 
+        if (userIdClaim is null || !long.TryParse(userIdClaim.Value, out var userId))
+        {
+            return TypedResults.Problem(
+                statusCode: StatusCodes.Status401Unauthorized, 
+                detail: "UserId não encontrado ou inválido no token.");
+        }
+
+        // 2. Cria a requisição com os dados validados do servidor
+        var request = new FocaAi.Domain.StudyContext.UseCases.FlashCard.GenerateEmbeddings.Request(userId, id);
+
+        // 3. Envia a requisição para o handler
+        var response = await mediator.Send(request);
+
+        // 4. Retorna um problema se a operação falhar
+        if (response.StatusCode != 200)
+        {
+            return TypedResults.Problem(
+                statusCode: response.StatusCode, 
+                detail: response.Message);
+        }
+    
+        // 5. Retorna Ok com a resposta em caso de sucesso
+        return TypedResults.Ok(response);
+    }
+    
     private static async Task<Results<Ok<GetByIdFlashCardDomain.Response>, ProblemHttpResult>>
         GetFlashcardByIdEndpoint(
             [FromRoute] Guid id,
@@ -320,6 +378,19 @@ public static class StudyContextEndpoints
             return TypedResults.Problem(statusCode: resp.StatusCode, detail: resp.Message);
         return TypedResults.Ok(resp);
     }
+    public static async Task<Results<Ok<VectorSearchFlashcardDomain.Response>, ProblemHttpResult>> VectorSearchFlashcardQuestionsEndpoint(
+        [FromBody] VectorSearchFlashcardDomain.FlashcardVectorSearchDto dto,
+        [FromServices] IMediator mediator)
+    {
+        var request = new VectorSearchFlashcardDomain.Request(dto);
+        var response = await mediator.Send(request);
+
+        if (response.StatusCode != 200)
+            return TypedResults.Problem(statusCode: response.StatusCode, detail: response.Message);
+
+        return TypedResults.Ok(response);
+    }
+
 
     // DTO enxuto para autosave
     internal sealed record AutosaveDto([property: FromBody] string Statement, string? ContentHash = null);

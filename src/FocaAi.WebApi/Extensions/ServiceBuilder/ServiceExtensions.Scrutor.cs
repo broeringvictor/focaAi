@@ -99,6 +99,8 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IJwtWebTokenService, JwtWebTokenService>();
         // Removido: IAuthService e AuthService (arquitetura migrada para MediatR por caso de uso)
+        
+        services.AddScoped<Domain.StudyContext.UseCases.FlashCard.GenerateEmbeddings.Contracts.IService, Infrastructure.StudyContext.UseCases.FlashCard.GenerateEmbeddings.Service>();
 
         // Sobrescreve IEmailService para Scoped.
         services.AddScoped<IEmailService, EmailService>();

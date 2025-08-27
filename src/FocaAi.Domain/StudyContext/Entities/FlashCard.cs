@@ -87,6 +87,8 @@ public class FlashCard : Entity
     ///     Data e hora da última atualização do FlashCard.
     /// </summary>
     public DateTime UpdatedAt { get; private set; }
+    
+    public byte[]? VectorEmbedding { get; private set; }
 
     /// <summary>
     ///     Adiciona uma nova imagem ou atualiza uma existente com o mesmo nome.
@@ -103,6 +105,11 @@ public class FlashCard : Entity
 
         _images.Add(image);
     }
+    public void SetEmbedding(byte[]? bytes)
+    {
+        VectorEmbedding = bytes;
+    }
+
 
     /// <summary>
     ///     Remove uma imagem do FlashCard com base no seu nome.

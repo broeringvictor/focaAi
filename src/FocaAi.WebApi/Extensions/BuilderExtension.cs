@@ -99,7 +99,7 @@ public static class BuilderExtension
             if (string.IsNullOrEmpty(apiKey))
                 throw new InvalidOperationException("OpenAI API key not configured");
             var client = new OpenAIClient(apiKey);
-            return client.GetChatClient("gpt-4o-mini");
+            return client.GetChatClient("gpt-5");
         });
     }
 }

@@ -94,14 +94,21 @@ public static class InternalContextExtension
                 q.AlternativeD,
                 CorrectAnswer = q.CorrectAnswer.ToString(),
                 q.ExamId,
-                q.SubjectsId,
+                SubjectsId = (int)q.SubjectsId, // Converte SubjectsId para o valor inteiro correspondente
                 q.TopicClusterId,
                 q.CitationsSnapshotJson,
                 VectorEmbeddingBase64 = q.VectorEmbedding != null ? Convert.ToBase64String(q.VectorEmbedding) : null
             })
             .ToListAsync();
 
-        var json = JsonSerializer.Serialize(list, new JsonSerializerOptions { WriteIndented = false });
+        var jsonOptions = new JsonSerializerOptions
+        {
+            WriteIndented = true, // JSON formatado
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping, // Permite caracteres especiais
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase // camelCase para os nomes das propriedades
+        };
+
+        var json = JsonSerializer.Serialize(list, jsonOptions);
         var exportDir = Path.Combine(AppContext.BaseDirectory, "exports");
         Directory.CreateDirectory(exportDir);
         var fileName = $"questions-{DateTime.UtcNow:yyyyMMddHHmmss}.json";

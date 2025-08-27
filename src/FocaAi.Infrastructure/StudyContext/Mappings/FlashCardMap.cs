@@ -57,6 +57,11 @@ public class FlashCardMap : IEntityTypeConfiguration<FlashCard>
                 .HasColumnName("Url")
                 .HasColumnType("NVARCHAR(2000)")
                 .IsRequired();
+            
+            // 1536 floats * 4 bytes = 6144 bytes. Usar tamanho fixo otimiza armazenamento e evita blobs grandes.
+            builder.Property(x => x.VectorEmbedding)
+                .HasColumnType("varbinary(6144)")
+                .IsRequired(false);
         });
     }
 }

@@ -2,5 +2,6 @@ namespace FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings.Contr
 
 public interface IService
 {
-    Task<float[]?> CreateEmbeddingAsync(string input, CancellationToken cancellationToken);
+    public Task<List<float[]?>?> CreateEmbeddingsBatchAsync(List<string> inputs,
+        CancellationToken cancellationToken);
 }

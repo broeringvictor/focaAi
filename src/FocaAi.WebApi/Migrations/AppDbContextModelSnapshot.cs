@@ -204,6 +204,9 @@ namespace FocaAi.WebApi.Migrations
                     b.Property<long>("UserId")
                         .HasColumnType("bigint");
 
+                    b.Property<byte[]>("VectorEmbedding")
+                        .HasColumnType("varbinary(6144)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("UserId");

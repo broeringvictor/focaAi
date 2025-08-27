@@ -1,6 +1,8 @@
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings.Contracts;
 using MediatR;
+using System.Text; // Usado para construir o texto de forma eficiente
 
 namespace FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings;
 
@@ -9,100 +11,109 @@ namespace FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings;
 /// </summary>
 public sealed class Handler(
     IRepository repository,
-    IService service
+    IService service // O IService agora deve suportar processamento em lote
 ) : IRequestHandler<Request, Response>
 {
+    // O ideal é que isso venha de uma configuração para facilitar a troca de modelo (ex: small vs large)
     private const int ExpectedEmbeddingDimension = 1536;
 
     /// <summary>
-    ///     Orchestrates the process of fetching questions, generating embeddings, and saving them.
+    ///     Orchestrates the process of fetching questions, generating embeddings in batch, and saving them.
     /// </summary>
     public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
     {
-        // 1. Fetch questions that need an embedding from the repository.
-        var questions = await repository.GetQuestionsWithEmbeddingsAsync(request.Max, cancellationToken);
-        var questionList = questions.ToList();
+        var questions = (await repository.GetQuestionsWithEmbeddingsAsync(request.Max, cancellationToken)).ToList();
 
-        if (!questionList.Any())
-            return new Response("Nenhuma questão pendente de embedding", 400);
+        if (questions.Count == 0)
+            return new Response("Nenhuma questão pendente de embedding.", 404); // Use 404 para "Não encontrado"
+
+        
+        // Criamos uma lista de textos de alta qualidade (Enunciado + Resposta Correta)
+        var textsToEmbed = questions
+            .Select(BuildFocusedEmbeddingInput) // Usa o método otimizado
+            .ToList();
+
+
+        // Seu IService e a implementação precisam ser adaptados para este método.
+        var embeddings = await service.CreateEmbeddingsBatchAsync(textsToEmbed, cancellationToken);
+
+        if (embeddings is null || embeddings.Count != questions.Count)
+            return new Response("Falha ao gerar embeddings para o lote de questões.", 500); // Erro no serviço
 
         var items = new List<Item>();
         var updatedCount = 0;
 
-        // 2. Process each question to generate and set its embedding.
-        foreach (var question in questionList)
+        // --- OTIMIZAÇÃO 3: Processar os resultados em memória ---
+        for (var i = 0; i < questions.Count; i++)
         {
-            var wasSuccessful = await ProcessQuestionAsync(question, cancellationToken);
-            if (wasSuccessful)
-                updatedCount++;
+            var question = questions[i];
+            var embedding = embeddings[i];
+            var wasSuccessful = false;
 
+            // Validar, normalizar e atribuir o embedding gerado
+            if (embedding is { Length: ExpectedEmbeddingDimension })
+            {
+                NormalizeEmbedding(embedding);
+                var embeddingBytes = ConvertEmbeddingToBytes(embedding);
+                question.SetEmbedding(embeddingBytes);
+                
+                wasSuccessful = true;
+                updatedCount++;
+            }
+            
             items.Add(new Item(question.Id, wasSuccessful));
         }
 
-        // 3. Persist changes to the database if any questions were successfully updated.
         if (updatedCount > 0)
             await repository.SaveChangesAsync(cancellationToken);
 
-        // 4. Return a response summarizing the operation.
-        var message = updatedCount == 0 ? "Falha em gerar embeddings" : "OK";
-        return new Response(questionList.Count, updatedCount, items, message);
+        return new Response(questions.Count, updatedCount, items, "Operação concluída.");
     }
 
     /// <summary>
-    ///     Generates, validates, normalizes, and sets the embedding for a single question.
+    ///     Combina o enunciado apenas com a alternativa correta para gerar um vetor de alta precisão.
     /// </summary>
-    /// <returns>True if the embedding was processed and set successfully; otherwise, false.</returns>
-    private async Task<bool> ProcessQuestionAsync(Question question, CancellationToken cancellationToken)
+    private static string BuildFocusedEmbeddingInput(Question question)
     {
-        var inputText = BuildEmbeddingInput(question);
-        var embedding = await service.CreateEmbeddingAsync(inputText, cancellationToken);
-
-        // Validate the generated embedding.
-        if (embedding is not { Length: ExpectedEmbeddingDimension })
-            if (embedding != null)
-                return false;
-
-        // Normalize the vector to have a magnitude of 1 (unit vector).
-        NormalizeEmbedding(embedding!);
-
-        // Convert the float array to a byte array for database storage.
-        if (embedding != null)
+        var correctAlternativeText = question.CorrectAnswer switch
         {
-            var embeddingBytes = ConvertEmbeddingToBytes(embedding);
+            CorrectAlternative.A => question.AlternativeA,
+            CorrectAlternative.B => question.AlternativeB,
+            CorrectAlternative.C => question.AlternativeC,
+            CorrectAlternative.D => question.AlternativeD,
+            // Adicione os casos E e F se existirem
+            _ => string.Empty // Caso de segurança
+        };
 
-            question.SetEmbedding(embeddingBytes);
-        }
-
-        return true;
+        var sb = new StringBuilder();
+        sb.AppendLine($"Enunciado: {question.Statement}");
+        sb.AppendLine($"Resposta Correta: {correctAlternativeText}");
+        return sb.ToString();
     }
 
     /// <summary>
-    ///     Normalizes a vector by dividing each component by its magnitude.
-    ///     This is useful for distance calculations like cosine similarity.
+    ///     Normaliza o vetor para que ele tenha magnitude 1 (vetor unitário).
+    ///     Isso é essencial para cálculos de similaridade de cosseno.
     /// </summary>
     private static void NormalizeEmbedding(float[] embedding)
     {
         var norm = Math.Sqrt(embedding.Sum(v => (double)v * v));
-        if (norm > 0)
+        if (norm > 1e-5) // Evita divisão por zero
+        {
             for (var i = 0; i < embedding.Length; i++)
+            {
                 embedding[i] = (float)(embedding[i] / norm);
+            }
+        }
     }
 
     /// <summary>
-    ///     Converts a float array representing the embedding into a byte array.
+    ///     Converte o array de floats do embedding para um array de bytes para armazenamento.
     /// </summary>
     private static byte[] ConvertEmbeddingToBytes(float[] embedding)
     {
         var bytes = new byte[embedding.Length * sizeof(float)];
         Buffer.BlockCopy(embedding, 0, bytes, 0, bytes.Length);
         return bytes;
-    }
-
-    /// <summary>
-    ///     Builds the input string for the embedding model from a question's details.
-    /// </summary>
-    private static string BuildEmbeddingInput(Question q)
-    {
-        return $"Enunciado: {q.Statement}\nA){q.AlternativeA} B){q.AlternativeB} C){q.AlternativeC} D){q.AlternativeD}";
     }
 }
