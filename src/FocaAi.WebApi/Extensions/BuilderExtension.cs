@@ -59,7 +59,7 @@ public static class BuilderExtension
                 {
                     // Filter only relevant EF categories (Commands + Schema)
                     if (msg.Contains("Executed DbCommand") || msg.Contains("Command executing") || msg.Contains("Failed executing"))
-                        Console.WriteLine($"[EF-SQL] {msg}");
+                        Console.WriteLine($@"[EF-SQL] {msg}");
                 });
             }
         });

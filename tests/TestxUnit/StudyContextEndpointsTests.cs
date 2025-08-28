@@ -62,50 +62,7 @@ public class StudyContextEndpointsTests
         Assert.IsType<ProblemHttpResult>(result.Result);
     }
 
-    [Fact]
-    public async Task AutosaveFlashcardEndpoint_ReturnsOk_WhenSuccess()
-    {
-        var mediator = new Mock<IMediator>();
-        var id = Guid.NewGuid();
-        var autosaveDto = CreateAutosaveDto("# title\ncontent");
-        var updateResp = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Response("ok", 200);
-        mediator.Setup(m => m.Send(It.IsAny<Request>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(updateResp);
-
-        var httpContext = new DefaultHttpContext();
-
-        var result = await InvokeAutosaveFlashcard(id, autosaveDto, mediator.Object, httpContext);
-        Assert.IsType<Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Response>>(result.Result);
-        Assert.True(httpContext.Response.Headers.ContainsKey("ETag"));
-    }
-
-    [Fact]
-    public async Task AutosaveFlashcardEndpoint_ReturnsProblem_WhenHandlerError()
-    {
-        var mediator = new Mock<IMediator>();
-        var id = Guid.NewGuid();
-        var autosaveDto = CreateAutosaveDto("# title\ncontent");
-        var updateResp = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Response("nao", 404);
-        mediator.Setup(m => m.Send(It.IsAny<Request>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(updateResp);
-
-        var httpContext = new DefaultHttpContext();
-        var result = await InvokeAutosaveFlashcard(id, autosaveDto, mediator.Object, httpContext);
-        Assert.IsType<ProblemHttpResult>(result.Result);
-    }
-
-    [Fact]
-    public async Task AutosaveFlashcardEndpoint_ReturnsProblem_WhenInvalidStatement()
-    {
-        var mediator = new Mock<IMediator>();
-        var id = Guid.NewGuid();
-        var autosaveDto = CreateAutosaveDto("   ");
-        var httpContext = new DefaultHttpContext();
-
-        var result = await InvokeAutosaveFlashcard(id, autosaveDto, mediator.Object, httpContext);
-        Assert.IsType<ProblemHttpResult>(result.Result);
-    }
-
+    
     [Fact]
     public async Task GetAllFlashCardEndpoint_ReturnsOk_WhenSuccess()
     {

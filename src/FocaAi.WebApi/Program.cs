@@ -52,7 +52,7 @@ app.Lifetime.ApplicationStarted.Register(() =>
     var urls = app.Urls?.Any() == true ? string.Join(", ", app.Urls) : "http://localhost:5000; https://localhost:5001";
     app.Logger.LogInformation("FocaAi.WebApi iniciado. Ambiente: {Env}. Escutando em: {Urls}",
         app.Environment.EnvironmentName, urls);
-    Console.WriteLine($"FocaAi.WebApi iniciado. Acesse {urls} (ex.: /scalar ou /health)");
+    Console.WriteLine($@"FocaAi.WebApi iniciado. Acesse {urls}");
 });
 
 #endregion
@@ -71,8 +71,8 @@ app.AppOpenApiConfig(); // Configura a UI do Scalar e o redirecionamento da rota
 
 // Mapeia todos os endpoints de autenticação e da aplicação
 app.ConfigureEndpoints(); // Mapeia todos os endpoints de autenticação (Login, Admin, Lockout, etc.)
-app.MapStudyApiV1(); // Mapeia os endpoints do domínio 'Study'
-app.MapInternalDevEndpoints(); // Mapeia os endpoints de desenvolvimento
+
+
 
 #endregion
 

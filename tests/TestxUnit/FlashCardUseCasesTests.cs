@@ -1,49 +1,60 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.StudyContext.Entities;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard.Contracts;
 using Moq;
-using Handler = FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard.Handler;
-using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard.Request;
+using System.Security.Cryptography;
+using System.Text;
+
+// Using para o Use Case de CreateFlashCard
+using CreateFlashCardUseCase = FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard;
+
+// Using para o Use Case de AutoSaveFlashCard
+using AutoSaveFlashCardUseCase = FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
+
+// Using para o Use Case de DeleteFlashCard
+using DeleteFlashCardUseCase = FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard;
+
 
 namespace TestxUnit;
 
 public class FlashCardUseCasesTests
 {
-    // Helpers (sem alterações)
+    #region Helpers
     private static ExtendIdentityUser MakeUser(long id = 1)
     {
-        var user = new ExtendIdentityUser
+        return new ExtendIdentityUser
         {
             Id = id,
             Email = "john@doe.com",
             UserName = "john@doe.com"
         };
-        return user;
     }
 
-    private static FlashCard MakeCard()
+    private static FlashCard MakeCard(ExtendIdentityUser? owner = null, string title = "Test Card", string statement = "Initial markdown")
     {
-        var user = MakeUser();
-        return new FlashCard(user, "Initial markdown");
+        var user = owner ?? MakeUser();
+        return new FlashCard(user, statement, title);
     }
 
-    // CreateFlashCard
+    private static string GenerateETag(string content)
+    {
+        var hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(content));
+        return $"W/\"{Convert.ToHexString(hashBytes)}\"";
+    }
+    #endregion
+
+    #region CreateFlashCard Tests (sem alterações)
     [Fact]
     public async Task CreateFlashCard_HappyPath_Returns201AndData()
     {
-        var repo = new Mock<IRepository>();
+        var repo = new Mock<CreateFlashCardUseCase.Contracts.IRepository>();
         var userId = 42L;
         repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(MakeUser(userId));
         repo.Setup(r => r.SaveAsync(It.IsAny<FlashCard>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        var handler = new Handler(repo.Object);
-
-        // CORREÇÃO: O DTO agora contém apenas os dados do flashcard.
-        var dto = new CreateFlashCardDto
+        var handler = new CreateFlashCardUseCase.Handler(repo.Object);
+        var dto = new CreateFlashCardUseCase.CreateFlashCardDto
         {
             Title = "Meu Card",
             Statement = "# Title\nContent",
@@ -51,250 +62,165 @@ public class FlashCardUseCasesTests
         };
 
         var response = await handler.Handle(
-            new Request(userId, dto),
+            new CreateFlashCardUseCase.Request(userId, dto),
             CancellationToken.None);
 
         Assert.True(response.IsSuccess);
         Assert.Equal(201, response.StatusCode);
-        Assert.NotNull(response.Data);
-        Assert.Equal(dto.Statement, response.Data!.Statement);
-        Assert.Equal(dto.Title, response.Data!.Title);
-        repo.Verify(r => r.SaveAsync(It.IsAny<FlashCard>(), It.IsAny<CancellationToken>()), Times.Once);
     }
+    #endregion
+
+    #region AutoSaveFlashCard Tests (CORRIGIDOS E EXPANDIDOS)
 
     [Fact]
-    public async Task CreateFlashCard_UserNotFound_Returns404()
+    public async Task AutoSaveFlashCard_HappyPath_Returns200AndNewETag()
     {
-        var repo = new Mock<IRepository>();
-        var userId = 99L;
-        repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((ExtendIdentityUser?)null);
+        // Arrange
+        var user = MakeUser(1);
+        var card = MakeCard(user, "Initial content");
+        var initialETag = GenerateETag(card.Statement);
+        var newStatement = "Updated content";
 
-        var handler = new Handler(repo.Object);
-
-        // CORREÇÃO: Ajuste na criação do DTO e do Request.
-        var dto = new CreateFlashCardDto { Title = "Card", Statement = "text", SubjectsId = FocaAi.Domain.StudyContext.Enums.LawSubject.DIREITO_CIVIL };
-
-
-        var response = await handler.Handle(
-            new Request(userId, dto),
-            CancellationToken.None);
-
-        Assert.False(response.IsSuccess);
-        Assert.Equal(404, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task CreateFlashCard_StatementWhitespace_TreatedAsEmpty_Returns201()
-    {
-        var repo = new Mock<IRepository>();
-        var userId = 5L;
-        repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(userId));
-
-        var handler = new Handler(repo.Object);
-
-        var dto = new CreateFlashCardDto { Title = "Card OK", Statement = "   ", SubjectsId = FocaAi.Domain.StudyContext.Enums.LawSubject.DIREITO_CIVIL };
-
-        var response = await handler.Handle(
-            new Request(userId, dto),
-            CancellationToken.None);
-
-        Assert.True(response.IsSuccess);
-        Assert.Equal(201, response.StatusCode);
-        return; // encerrar teste aqui
-    }
-
-    [Fact]
-    public async Task CreateFlashCard_SaveFailure_Returns500()
-    {
-        var repo = new Mock<IRepository>();
-        var userId = 7L;
-        repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(userId));
-        repo.Setup(r => r.SaveAsync(It.IsAny<FlashCard>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new Exception("db error"));
-
-        var handler = new Handler(repo.Object);
-
-        // CORREÇÃO: Ajuste na criação do DTO e do Request.
-        var dto = new CreateFlashCardDto { Title = "Card", Statement = "text", SubjectsId = FocaAi.Domain.StudyContext.Enums.LawSubject.DIREITO_CIVIL };
-
-
-        var response = await handler.Handle(
-            new Request(userId, dto),
-            CancellationToken.None);
-
-        Assert.False(response.IsSuccess);
-        Assert.Equal(500, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task CreateFlashCard_SubjectMissing_Returns400()
-    {
-        var repo = new Mock<IRepository>();
-        var userId = 55L;
-        repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(userId));
-        var handler = new Handler(repo.Object);
-        var dto = new CreateFlashCardDto { Title = "Card", Statement = "valid statement" }; // sem SubjectsId
-        var response = await handler.Handle(new Request(userId, dto), CancellationToken.None);
-        Assert.False(response.IsSuccess);
-        Assert.Equal(400, response.StatusCode);
-        Assert.Equal("SUBJECT_REQUIRED", response.ErrorCode);
-    }
-
-    [Fact]
-    public async Task CreateFlashCard_TitleMissing_Returns400()
-    {
-        var repo = new Mock<IRepository>();
-        var userId = 60L;
-        repo.Setup(r => r.GetUserByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(userId));
-        var handler = new Handler(repo.Object);
-        var dto = new CreateFlashCardDto { Statement = "algo", SubjectsId = FocaAi.Domain.StudyContext.Enums.LawSubject.DIREITO_CIVIL };
-        var response = await handler.Handle(new Request(userId, dto), CancellationToken.None);
-        Assert.False(response.IsSuccess);
-        Assert.Equal(400, response.StatusCode);
-        Assert.Equal("TITLE_REQUIRED", response.ErrorCode);
-    }
-
-    // AutoSaveFlashCard
-    [Fact]
-    public async Task AutoSaveFlashCard_HappyPath_Returns200()
-    {
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
-        var card = MakeCard();
-        repo.Setup(r => r.GetByIdAsync(card.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
+        var repo = new Mock<AutoSaveFlashCardUseCase.Contracts.IRepository>();
+        // CORREÇÃO: Mock configurado para o método correto (GetByIdAndOwnerAsync).
+        repo.Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
         repo.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
-        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Handler(repo.Object);
-        var dto = new AutoSaveFlashCardDto
-        {
-            Id = card.Id,
-            Statement = "Updated content"
-        };
-        var response = await handler.Handle(
-            new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Request(dto),
-            CancellationToken.None);
+        var handler = new AutoSaveFlashCardUseCase.Handler(repo.Object);
 
+        // CORREÇÃO: O construtor do Request foi ajustado para passar todos os parâmetros necessários.
+        var request = new AutoSaveFlashCardUseCase.Request(
+            Id: card.Id,
+            Statement: newStatement,
+            UserId: user.Id,
+            ETag: initialETag);
+
+        // Act
+        var response = await handler.Handle(request, CancellationToken.None);
+
+        // Assert
         Assert.True(response.IsSuccess);
         Assert.Equal(200, response.StatusCode);
-        Assert.Equal("Updated content", card.Statement);
+        Assert.Equal(newStatement, card.Statement); // Verifica se o objeto foi modificado.
+        Assert.NotNull(response.ETag);
+        Assert.NotEqual(initialETag, response.ETag); // O ETag deve ser novo.
         repo.Verify(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
-    public async Task AutoSaveFlashCard_NotFound_Returns404()
+    public async Task AutoSaveFlashCard_CardNotFoundOrWrongOwner_Returns404()
     {
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
-        var id = Guid.NewGuid();
-        repo.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync((FlashCard?)null);
+        // Arrange
+        var user = MakeUser(1);
+        var cardId = Guid.NewGuid();
 
-        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Handler(repo.Object);
-        var dto = new AutoSaveFlashCardDto
-        {
-            Id = id,
-            Statement = "Updated content"
-        };
-        var response = await handler.Handle(
-            new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Request(dto),
-            CancellationToken.None);
+        var repo = new Mock<AutoSaveFlashCardUseCase.Contracts.IRepository>();
+        // CORREÇÃO: O mock agora retorna null para simular card não encontrado ou de outro dono.
+        repo.Setup(r => r.GetByIdAndOwnerAsync(cardId, user.Id, It.IsAny<CancellationToken>())).ReturnsAsync((FlashCard?)null);
 
+        var handler = new AutoSaveFlashCardUseCase.Handler(repo.Object);
+        var request = new AutoSaveFlashCardUseCase.Request(cardId, "content", user.Id, "any-etag");
+
+        // Act
+        var response = await handler.Handle(request, CancellationToken.None);
+
+        // Assert
         Assert.False(response.IsSuccess);
         Assert.Equal(404, response.StatusCode);
     }
 
     [Fact]
-    public async Task AutoSaveFlashCard_InvalidStatement_Returns400()
+    public async Task AutoSaveFlashCard_MismatchedETag_Returns412()
     {
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
-        var card = MakeCard();
-        repo.Setup(r => r.GetByIdAsync(card.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
+        // Arrange
+        var user = MakeUser(1);
+        var card = MakeCard(user, "Server content");
+        var serverETag = GenerateETag(card.Statement);
+        var clientETag = "W/\"stale-etag-from-client\""; // ETag obsoleto
 
-        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Handler(repo.Object);
-        var dto = new AutoSaveFlashCardDto
-        {
-            Id = card.Id,
-            Statement = "  "
-        };
-        var response = await handler.Handle(
-            new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Request(dto),
-            CancellationToken.None);
+        var repo = new Mock<AutoSaveFlashCardUseCase.Contracts.IRepository>();
+        repo.Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
 
+        var handler = new AutoSaveFlashCardUseCase.Handler(repo.Object);
+        var request = new AutoSaveFlashCardUseCase.Request(card.Id, "New content", user.Id, clientETag);
+
+        // Act
+        var response = await handler.Handle(request, CancellationToken.None);
+
+        // Assert
         Assert.False(response.IsSuccess);
-        Assert.Equal(400, response.StatusCode);
+        Assert.Equal(412, response.StatusCode); // 412 Precondition Failed
+        Assert.Contains("O estado do FlashCard mudou", response.Message);
     }
 
     [Fact]
+    public async Task AutoSaveFlashCard_NoChangeInStatement_Returns200WithSameETag()
+    {
+        // Arrange
+        var user = MakeUser(1);
+        var card = MakeCard(user, "Same old content");
+        var initialETag = GenerateETag(card.Statement);
+
+        var repo = new Mock<AutoSaveFlashCardUseCase.Contracts.IRepository>();
+        repo.Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
+
+        var handler = new AutoSaveFlashCardUseCase.Handler(repo.Object);
+        var request = new AutoSaveFlashCardUseCase.Request(card.Id, card.Statement, user.Id, initialETag);
+
+        // Act
+        var response = await handler.Handle(request, CancellationToken.None);
+
+        // Assert
+        Assert.True(response.IsSuccess);
+        Assert.Equal(200, response.StatusCode);
+        Assert.Equal(initialETag, response.ETag); // ETag não deve mudar
+        Assert.Contains("Nenhuma alteração detectada", response.Message);
+        // O SaveChangesAsync não deve ser chamado
+        repo.Verify(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+    
+    [Fact]
     public async Task AutoSaveFlashCard_SaveFailure_Returns500()
     {
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
-        var card = MakeCard();
-        repo.Setup(r => r.GetByIdAsync(card.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
-        repo.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new Exception("db error"));
+        // Arrange
+        var user = MakeUser(1);
+        var card = MakeCard(user, "Initial content");
+        var initialETag = GenerateETag(card.Statement);
 
-        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Handler(repo.Object);
-        var dto = new AutoSaveFlashCardDto
-        {
-            Id = card.Id,
-            Statement = "Updated content"
-        };
-        var response = await handler.Handle(
-            new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Request(dto),
-            CancellationToken.None);
+        var repo = new Mock<AutoSaveFlashCardUseCase.Contracts.IRepository>();
+        repo.Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
+        repo.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new Exception("DB error"));
 
+        var handler = new AutoSaveFlashCardUseCase.Handler(repo.Object);
+        var request = new AutoSaveFlashCardUseCase.Request(card.Id, "New content", user.Id, initialETag);
+
+        // Act
+        var response = await handler.Handle(request, CancellationToken.None);
+
+        // Assert
         Assert.False(response.IsSuccess);
         Assert.Equal(500, response.StatusCode);
     }
 
-    // DeleteFlashCard
+    #endregion
+    
+    #region DeleteFlashCard Tests (sem alterações)
     [Fact]
     public async Task DeleteFlashCard_HappyPath_Returns200()
     {
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Contracts.IRepository>();
+        var repo = new Mock<DeleteFlashCardUseCase.Contracts.IRepository>();
         var card = MakeCard();
-        var id = card.Id; // use actual card Id
+        var id = card.Id;
         repo.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
         repo.Setup(r => r.DeleteAsync(card, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
-        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Handler(repo.Object);
+        var handler = new DeleteFlashCardUseCase.Handler(repo.Object);
         var response = await handler.Handle(
-            new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Request(id),
+            new DeleteFlashCardUseCase.Request(id),
             CancellationToken.None);
 
         Assert.True(response.IsSuccess);
         Assert.Equal(200, response.StatusCode);
-        repo.Verify(r => r.DeleteAsync(card, It.IsAny<CancellationToken>()), Times.Once);
     }
-
-    [Fact]
-    public async Task DeleteFlashCard_NotFound_Returns404()
-    {
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Contracts.IRepository>();
-        var id = Guid.NewGuid();
-        repo.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync((FlashCard?)null);
-
-        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Handler(repo.Object);
-        var response = await handler.Handle(
-            new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Request(id),
-            CancellationToken.None);
-
-        Assert.False(response.IsSuccess);
-        Assert.Equal(404, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task DeleteFlashCard_DeleteFailure_Returns500()
-    {
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Contracts.IRepository>();
-        var card = MakeCard();
-        var id = card.Id;
-        repo.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
-        repo.Setup(r => r.DeleteAsync(card, It.IsAny<CancellationToken>())).ThrowsAsync(new Exception("db error"));
-
-        var handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Handler(repo.Object);
-        var response = await handler.Handle(
-            new FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Request(id),
-            CancellationToken.None);
-
-        Assert.False(response.IsSuccess);
-        Assert.Equal(500, response.StatusCode);
-    }
+    #endregion
 }

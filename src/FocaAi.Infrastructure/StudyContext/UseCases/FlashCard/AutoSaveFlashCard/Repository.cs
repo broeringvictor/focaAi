@@ -6,9 +6,14 @@ namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.AutoSaveFlashCar
 
 public class Repository(AppDbContext context) : IRepository
 {
-    public Task<Domain.StudyContext.Entities.FlashCard?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    public Task<Domain.StudyContext.Entities.FlashCard?> GetByIdAndOwnerAsync(
+        Guid id, 
+        long ownerId, // Mantendo o tipo Guid conforme a interface IRepository
+        CancellationToken cancellationToken)
     {
-        return context.FlashCards.FirstOrDefaultAsync(f => f.Id == id, cancellationToken);
+        // CORREÇÃO: Adicionada a condição para verificar também o ID do proprietário.
+        return context.FlashCards
+            .FirstOrDefaultAsync(f => f.Id == id && f.UserId == ownerId, cancellationToken);
     }
 
     public Task SaveChangesAsync(CancellationToken cancellationToken)
