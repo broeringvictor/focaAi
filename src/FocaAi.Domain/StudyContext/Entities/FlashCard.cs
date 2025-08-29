@@ -93,6 +93,8 @@ public class FlashCard : Entity
     public DateTime? EmbeddingCreatedAt { get; set; }
 
     public byte[]? VectorEmbedding { get; private set; }
+    
+
 
     
     /// <summary>

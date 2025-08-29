@@ -17,8 +17,8 @@ public class ExtendIdentityUser : IdentityUser<long>
     public DateTime? LastUpdated { get; set; }
     public DateTime? CreatedDate { get; set; }
 
-    // As propriedades Email, PasswordHash, Roles etc. são gerenciadas pela classe base.
 
-    public ICollection<UserQuestionProgress> UserQuestionProgresses { get; private set; } =
-        new List<UserQuestionProgress>();
+    public ICollection<UserQuestionProgress> UserQuestionProgresses { get; private set; } = new List<UserQuestionProgress>();
+
+
 }

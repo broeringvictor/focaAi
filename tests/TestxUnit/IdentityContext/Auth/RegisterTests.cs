@@ -6,6 +6,7 @@ using FocaAi.Domain.SharedContext.UseCases.Contracts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Moq;
+using Handler = FocaAi.Domain.StudyContext.UseCases.Deck.GetNextQuestionBySubject.Handler;
 
 namespace TestxUnit.IdentityContext.Auth;
 
