@@ -31,7 +31,7 @@ builder.Services.AddServicesJwtIdentity(builder.Configuration);
 
 // Adiciona os contextos de domínio específicos
 builder.Services.AddApplicationServices(builder.Configuration);
-builder.Services.AddInternalContext();
+
 
 // Required for AuthService (revoked-token cache) and email helpers using HttpContext
 builder.Services.AddMemoryCache();
@@ -71,8 +71,6 @@ app.AppOpenApiConfig(); // Configura a UI do Scalar e o redirecionamento da rota
 
 // Mapeia todos os endpoints de autenticação e da aplicação
 app.ConfigureEndpoints(); // Mapeia todos os endpoints de autenticação (Login, Admin, Lockout, etc.)
-
-
 
 #endregion
 

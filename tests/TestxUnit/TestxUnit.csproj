@@ -24,9 +24,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\src\FocaAi.Domain\FocaAi.Domain.csproj" />
-      <ProjectReference Include="..\..\src\FocaAi.Infrastructure\FocaAi.Infrastructure.csproj" />
-      <ProjectReference Include="..\..\src\FocaAi.WebApi\FocaAi.WebApi.csproj" />
+        <ProjectReference Include="..\..\src\FocaAi.Domain\FocaAi.Domain.csproj"/>
+        <ProjectReference Include="..\..\src\FocaAi.Infrastructure\FocaAi.Infrastructure.csproj"/>
+        <ProjectReference Include="..\..\src\FocaAi.WebApi\FocaAi.WebApi.csproj"/>
     </ItemGroup>
 
 </Project>

@@ -16,4 +16,9 @@
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0-preview.6.25358.2"/>
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="StudyContext\UseCases\FlashCard\Default\" />
+      <Folder Include="StudyContext\UseCases\FlashCard\Save\" />
+    </ItemGroup>
+
 </Project>

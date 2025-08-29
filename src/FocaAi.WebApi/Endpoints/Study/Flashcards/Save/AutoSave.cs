@@ -3,17 +3,12 @@ using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 // Importante para usar o método de extensão .GetUserId()
-
-
-
 using AutoSaveFlashcard = FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
 
 namespace FocaAi.WebApi.Endpoints.Study.Flashcards.Save;
 
 public static partial class StudyEndpoints
 {
-    
-
     internal static void MapAutoSaveEndpoint(RouteGroupBuilder flashcardsGroup)
     {
         flashcardsGroup.MapPut("{id:guid}/content", AutosaveFlashcardEndpoint)
@@ -36,7 +31,6 @@ public static partial class StudyEndpoints
             [FromServices] IMediator mediator,
             HttpContext httpContext)
     {
-        
         var userId = httpContext.User.GetUserId();
         if (userId is null)
             return TypedResults.Problem(statusCode: 401, detail: "UserId não encontrado no token");
@@ -47,10 +41,10 @@ public static partial class StudyEndpoints
         var etag = httpContext.Request.Headers["If-Match"].ToString();
 
         var request = new AutoSaveFlashcard.Request(
-            Id: id,
-            Statement: dto.Statement,
-            UserId: userId.Value, // Usamos .Value porque userId agora é um long?
-            ETag: etag);
+            id,
+            dto.Statement,
+            userId.Value, // Usamos .Value porque userId agora é um long?
+            etag);
 
         var result = await mediator.Send(request);
 

@@ -1,12 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Summary;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Summary.Contracts;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.Summary;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.Summary.Contracts;
 using Microsoft.Extensions.Logging;
 using Moq;
-using Xunit;
 
 namespace TestxUnit;
 
@@ -19,8 +14,8 @@ public class SummaryUseCasesTests
         var repo = new Mock<IRepository>();
         var items = new List<ResponseItem>
         {
-            new(SubjectsId: 1, Count: 5, LastModifiedUtc: DateTime.UtcNow.AddMinutes(-10)),
-            new(SubjectsId: 2, Count: 2, LastModifiedUtc: DateTime.UtcNow.AddMinutes(-5))
+            new(1, 5, DateTime.UtcNow.AddMinutes(-10)),
+            new(2, 2, DateTime.UtcNow.AddMinutes(-5))
         };
         repo.Setup(r => r.GetSummaryAsync(42, It.IsAny<CancellationToken>()))
             .ReturnsAsync(items);

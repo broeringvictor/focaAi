@@ -6,14 +6,17 @@
         language="en-US">
 
     <Purpose>
-        Improve optimistic workflows (create/delete), reduce round-trips, enable lightweight listing, prepare for future cache invalidation and optimistic concurrency (ETag / If-Match).
+        Improve optimistic workflows (create/delete), reduce round-trips, enable lightweight listing, prepare for future
+        cache invalidation and optimistic concurrency (ETag / If-Match).
     </Purpose>
 
     <CurrentContext>
         <Listing>
             <Endpoint method="GET" path="/api/v1/study/flashcards/get-all/{LawSubject}">
                 <QueryParams>page, pageSize</QueryParams>
-                <Issue>Frontend must query each subject to know which ones contain cards; this harms initial UX and causes burst calls.</Issue>
+                <Issue>Frontend must query each subject to know which ones contain cards; this harms initial UX and
+                    causes burst calls.
+                </Issue>
             </Endpoint>
         </Listing>
         <Creation>
@@ -36,17 +39,20 @@
 
         <Change id="1" name="CreateFlashcardResponse">
             <Endpoint method="POST" path="/api/v1/study/flashcards"/>
-            <RequestExample>{"title":"<string>","subjectsId":<int>}</RequestExample>
+            <RequestExample>{"title":"<string>","subjectsId":<int>}
+            </RequestExample>
             <ResponsePatterns>
                 <Option id="A" style="inline">
                     {"isSuccess":true,"statusCode":201,"id":"<uuid>","title":"<string|null>","subjectsId":<int|null>}
                 </Option>
                 <Option id="B" style="dataWrapper" preferred="true">
-                    {"isSuccess":true,"statusCode":201,"data":{"id":"<uuid>","title":"<string|null>","subjectsId":<int|null>}}
+                    {"isSuccess":true,"statusCode":201,"data":{"id":"<uuid>","title":"<string|null>","subjectsId":<int
+                    |null>}}
                 </Option>
             </ResponsePatterns>
             <Rationale>Enables immediate optimistic insertion into subject list without refetch.</Rationale>
-            <BackwardCompatibility>Keep legacy fields (message,statusCode,isSuccess); add `data` wrapper.</BackwardCompatibility>
+            <BackwardCompatibility>Keep legacy fields (message,statusCode,isSuccess); add `data` wrapper.
+            </BackwardCompatibility>
         </Change>
 
         <Change id="2" name="SummaryEndpoint">
@@ -56,7 +62,8 @@
             </ResponseExample>
             <PolicyOptions>
                 <Option id="A">Return only subjects with count &gt; 0 (smaller payload).</Option>
-                <Option id="B">Return all subjects (frontend filters). Requires authoritative subject enumeration.</Option>
+                <Option id="B">Return all subjects (frontend filters). Requires authoritative subject enumeration.
+                </Option>
             </PolicyOptions>
             <Fields>
                 <Field name="subjectsId" required="true"/>
@@ -64,7 +71,9 @@
                 <Field name="lastModifiedUtc" required="false" format="ISO-8601 UTC"/>
             </Fields>
             <Rationale>Single call for badges, prioritized prefetch, reduces cold-start latency.</Rationale>
-            <Performance>Implement via SELECT subjectsId, COUNT(*), MAX(updatedAt) GROUP BY subjectsId with index (subjectsId).</Performance>
+            <Performance>Implement via SELECT subjectsId, COUNT(*), MAX(updatedAt) GROUP BY subjectsId with index
+                (subjectsId).
+            </Performance>
             <Caching>Consider short TTL (15-60s) or ETag (hash of sorted tuple list).</Caching>
         </Change>
 
@@ -72,7 +81,9 @@
             <ExistingEndpoint method="GET" path="/api/v1/study/flashcards/get-all/{LawSubject}"/>
             <NewQueryParams>
                 <Param name="sort" default="createdDesc" enum="createdDesc,createdAsc,titleAsc,titleDesc"/>
-                <Param name="includeStatement" type="boolean" default="false">When false, omit heavy text fields (statement, answer, richContent).</Param>
+                <Param name="includeStatement" type="boolean" default="false">When false, omit heavy text fields
+                    (statement, answer, richContent).
+                </Param>
             </NewQueryParams>
             <Validation>Invalid sort => 400 with errorCode=INVALID_SORT and list of allowed values.</Validation>
             <Indexes>
@@ -105,7 +116,8 @@
     </ChangeSet>
 
     <ErrorHandling>
-        <Format>{"isSuccess":false,"statusCode":<int>,"message":"<humanReadable>","errorCode":"<DOMAIN_CODE>"}</Format>
+        <Format>{"isSuccess":false,"statusCode":<int>,"message":"<humanReadable>","errorCode":"<DOMAIN_CODE>"}
+        </Format>
         <Codes>
             <Code name="INVALID_SORT" status="400"/>
             <Code name="PRECONDITION_FAILED" status="412" when="ETag mismatch (future)"/>
@@ -129,7 +141,9 @@
 
     <DataModel>
         <Entity name="Flashcard">
-            <Fields>id(UUID), subjectsId(int), title(string), statement(text), createdAt(timestamp), updatedAt(timestamp)</Fields>
+            <Fields>id(UUID), subjectsId(int), title(string), statement(text), createdAt(timestamp),
+                updatedAt(timestamp)
+            </Fields>
             <Indexes>
                 <Index>(subjectsId, createdAt DESC)</Index>
                 <Index>(subjectsId, title)</Index>
@@ -205,11 +219,13 @@
     </OpenQuestions>
 
     <OutputExpectations>
-        <Note>This document is a request blueprint, not an authoritative contract; backend may propose alternatives.</Note>
+        <Note>This document is a request blueprint, not an authoritative contract; backend may propose alternatives.
+        </Note>
     </OutputExpectations>
 
     <StrictReminder>
-        All items were requested from the frontend without awareness of internal domain invariants. Validate before adoption.
+        All items were requested from the frontend without awareness of internal domain invariants. Validate before
+        adoption.
     </StrictReminder>
 
 </BackendPrompt>

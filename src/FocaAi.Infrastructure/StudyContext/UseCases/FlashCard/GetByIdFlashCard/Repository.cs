@@ -1,4 +1,4 @@
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.GetByIdFlashCard.Contracts;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetByIdFlashCard.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,7 +6,8 @@ namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.GetByIdFlashCard
 
 public class Repository(AppDbContext context) : IRepository
 {
-    public async Task<FocaAi.Domain.StudyContext.Entities.FlashCard?> GetByIdAsync(Guid id, long userId, CancellationToken cancellationToken)
+    public async Task<Domain.StudyContext.Entities.FlashCard?> GetByIdAsync(Guid id, long userId,
+        CancellationToken cancellationToken)
     {
         return await context.FlashCards
             .AsNoTracking()
@@ -15,5 +16,3 @@ public class Repository(AppDbContext context) : IRepository
             .FirstOrDefaultAsync(f => f.Id == id && f.UserId == userId, cancellationToken);
     }
 }
-
-

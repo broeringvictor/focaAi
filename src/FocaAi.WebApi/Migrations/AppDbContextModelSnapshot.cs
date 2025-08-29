@@ -186,6 +186,14 @@ namespace FocaAi.WebApi.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETUTCDATE()");
 
+                    b.Property<DateTime?>("EmbeddingCreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<bool>("HasEmbedding")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Statement")
                         .IsRequired()
                         .HasColumnType("NVARCHAR(MAX)");

@@ -12,7 +12,8 @@ public static partial class StudyQuestionsEndpoints
         questionsGroup.MapPost("/generate-embeddings", GenerateEmbeddingsEndpoint)
             .WithName("GenerateEmbeddingsForQuestions")
             .WithSummary("Gera embeddings OpenAI para questões sem embedding")
-            .WithDescription("Processa em batch as questões sem vetor e persiste embeddings normalizados em varbinary(6144)")
+            .WithDescription(
+                "Processa em batch as questões sem vetor e persiste embeddings normalizados em varbinary(6144)")
             .Produces<GenerateEmbeddingsDomain.Response>()
             .ProducesProblem(StatusCodes.Status500InternalServerError);
     }
@@ -28,4 +29,3 @@ public static partial class StudyQuestionsEndpoints
         return TypedResults.Ok(resp);
     }
 }
-

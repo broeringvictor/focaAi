@@ -1,7 +1,10 @@
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using VectorSearchFlashcardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.VectorSearch;
+using FlashcardVectorSearchDto = FocaAi.Domain.StudyContext.UseCases.FlashCard.IA.VectorSearch.FlashcardVectorSearchDto;
+using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.IA.VectorSearch.Request;
+using Response = FocaAi.Domain.StudyContext.UseCases.FlashCard.IA.VectorSearch.Response;
+
 
 namespace FocaAi.WebApi.Endpoints.Study.Flashcards.IA;
 
@@ -13,19 +16,19 @@ public static partial class StudyEndpoints
             .WithName("VectorSearchFlashcardQuestions")
             .WithSummary("VectorSearchQuestions")
             .WithDescription("Retorna as Top K questões mais similares ao vetor de um FlashCard específico.")
-            .Produces<VectorSearchFlashcardDomain.Response>()
+            .Produces<Response>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization();
     }
 
-    private static async Task<Results<Ok<VectorSearchFlashcardDomain.Response>, ProblemHttpResult>>
+    private static async Task<Results<Ok<Response>, ProblemHttpResult>>
         VectorSearchFlashcardQuestionsEndpoint(
-            [FromBody] VectorSearchFlashcardDomain.FlashcardVectorSearchDto dto,
+            [FromBody] FlashcardVectorSearchDto dto,
             [FromServices] IMediator mediator)
     {
-        var request = new VectorSearchFlashcardDomain.Request(dto);
+        var request = new Request(dto);
         var response = await mediator.Send(request);
 
         if (response.StatusCode != 200)
@@ -34,4 +37,3 @@ public static partial class StudyEndpoints
         return TypedResults.Ok(response);
     }
 }
-

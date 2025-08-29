@@ -12,7 +12,8 @@ public static partial class StudyQuestionsEndpoints
         questionsGroup.MapPost("/classify-subjects", ClassifySubjectsEndpoint)
             .WithName("ClassifyQuestionSubjects")
             .WithSummary("Classifica questões sem SubjectsId usando IA")
-            .WithDescription("Utiliza modelo de chat para atribuir SubjectsId (LawSubject) às questões ainda não classificadas")
+            .WithDescription(
+                "Utiliza modelo de chat para atribuir SubjectsId (LawSubject) às questões ainda não classificadas")
             .Produces<ClassifySubjectsDomain.Response>()
             .ProducesProblem(StatusCodes.Status500InternalServerError);
     }
@@ -28,4 +29,3 @@ public static partial class StudyQuestionsEndpoints
         return TypedResults.Ok(resp);
     }
 }
-

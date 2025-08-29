@@ -1,29 +1,30 @@
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions;
-using FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions.Contracts;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace FocaAi.WebApi.Endpoints.Internal;
 
-public static class ImportQuestionsEndpoint
+public static partial class InternalEndpoints
 {
     public static void MapImportQuestionsEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("/internal/import/questions", ImportQuestions)
+        app.MapPost("/import/questions", ImportQuestions)
             .WithName("ImportQuestions")
             .WithSummary("Importa questões a partir de JSON (DEV)")
-            .WithDescription("Aceita JSON array ou multipart 'file'. Flags: parseOnly, ignoreExamIds, defaultExamId=INT, createExamIfMissing. Use case padronizado.")
+            .WithDescription(
+                "Aceita JSON array ou multipart 'file'. Flags: parseOnly, ignoreExamIds, defaultExamId=INT, createExamIfMissing. Use case padronizado.")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .RequireAuthorization();
     }
 
-    private static async Task<IResult> ImportQuestions(HttpContext httpContext, [FromServices] IWebHostEnvironment env, [FromServices] IMediator mediator)
+    private static async Task<IResult> ImportQuestions(HttpContext httpContext, [FromServices] IWebHostEnvironment env,
+        [FromServices] IMediator mediator)
     {
         if (!IsAdmin(httpContext))
             return Results.Unauthorized();
@@ -99,6 +100,7 @@ public static class ImportQuestionsEndpoint
                             if (!string.IsNullOrWhiteSpace(s) && Enum.TryParse<LawSubject>(s, true, out var enumVal))
                                 return (int)enumVal;
                         }
+
                         return null;
                     }
 
@@ -140,12 +142,5 @@ public static class ImportQuestionsEndpoint
             : Results.Problem(statusCode: resp.StatusCode, detail: resp.Message);
     }
 
-    private static bool IsAdmin(HttpContext httpContext)
-    {
-        return httpContext.User.Claims.Any(c =>
-            (c.Type == ClaimTypes.Role && c.Value == "admin") ||
-            (c.Type == "role" && c.Value == "admin") ||
-            (c.Type == "admin" && c.Value == "true"));
-    }
-}
 
+}

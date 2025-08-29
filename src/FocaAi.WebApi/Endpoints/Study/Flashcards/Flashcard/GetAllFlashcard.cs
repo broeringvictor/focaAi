@@ -1,22 +1,15 @@
 using System.Security.Claims;
 using FocaAi.Domain.SharedContext.ValueObjects;
 using FocaAi.Domain.StudyContext.Enums;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard;
-
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetAllFlashCard;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-
-
 namespace FocaAi.WebApi.Endpoints.Study.Flashcards.Flashcard;
-
-
 
 public static partial class StudyEndpoints
 {
-
-
     internal static void MapGetAllFlashcardEndpoint(RouteGroupBuilder flashcardsGroup)
     {
         flashcardsGroup.MapGet("get-all/{LawSubject:int}", GetAllFlashCardEndpoint)
@@ -27,8 +20,8 @@ public static partial class StudyEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization();
-       
     }
+
     private static async Task<Results<Ok<PaginedResponse>, ProblemHttpResult>>
         GetAllFlashCardEndpoint(
             [FromRoute] int? lawSubject,
@@ -52,7 +45,7 @@ public static partial class StudyEndpoints
 
         var paginedRequest = new PaginedRequest(page ?? 1, pageSize ?? 10);
 
-        var request = new Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard.Request(subjectsId, userId, paginedRequest);
+        var request = new Request(subjectsId, userId, paginedRequest);
         var response = await mediator.Send(request);
 
         if (response.StatusCode != 200)

@@ -18,7 +18,7 @@ public sealed class Service(ChatClient client, ILogger<Service> logger) : IServi
             var prompt = BuildPrompt(statement, a, b, c, d);
             var response = await client.CompleteChatAsync([
                 new UserChatMessage(prompt)
-            ], new ChatCompletionOptions { }, ct);
+            ], new ChatCompletionOptions(), ct);
             Console.WriteLine(response.Value.Content[0].Text);
 
             var content = response.Value.Content[0].Text.Trim();
@@ -117,9 +117,7 @@ public sealed class Service(ChatClient client, ILogger<Service> logger) : IServi
         sb.AppendLine();
         sb.AppendLine("Responda apenas com o número do enum:");
         Console.WriteLine(sb.ToString()); // Descomentar para debug
-        
+
         return sb.ToString();
     }
-
-
 }

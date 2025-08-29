@@ -20,13 +20,14 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         // 2. OPTIMISTIC CONCURRENCY: Check the ETag.
         var currentHash = GenerateHash(card.Statement);
         var currentETag = $"W/\"{currentHash}\"";
-        
+
         // The If-Match header is mandatory for this operation.
         if (string.IsNullOrWhiteSpace(request.ETag))
-             return new Response("A requisição deve incluir o cabeçalho If-Match.", 412);
+            return new Response("A requisição deve incluir o cabeçalho If-Match.", 412);
 
         if (!string.Equals(currentETag, request.ETag, StringComparison.OrdinalIgnoreCase))
-            return new Response("O estado do FlashCard mudou. Por favor, recarregue os dados.", 412); // 412 Precondition Failed
+            return new Response("O estado do FlashCard mudou. Por favor, recarregue os dados.",
+                412); // 412 Precondition Failed
 
         // Avoid unnecessary database updates if content is identical.
         if (card.Statement == request.Statement)

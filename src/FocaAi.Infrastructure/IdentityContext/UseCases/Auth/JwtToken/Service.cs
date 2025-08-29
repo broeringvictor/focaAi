@@ -7,6 +7,7 @@ using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
 using FocaAi.Infrastructure.Configuration;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+
 // Adicionado
 // Adicionado
 

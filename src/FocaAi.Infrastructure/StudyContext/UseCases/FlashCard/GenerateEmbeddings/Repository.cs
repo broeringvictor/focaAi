@@ -1,5 +1,4 @@
-
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.GenerateEmbeddings.Contracts;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.IA.GenerateEmbeddings.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,7 +6,8 @@ namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.GenerateEmbeddin
 
 public class Repository(AppDbContext context) : IRepository
 {
-    public async Task<FocaAi.Domain.StudyContext.Entities.FlashCard?> GetByIdAsync(Guid id, long userId, CancellationToken cancellationToken)
+    public async Task<Domain.StudyContext.Entities.FlashCard?> GetByIdAsync(Guid id, long userId,
+        CancellationToken cancellationToken)
     {
         return await context.FlashCards
             // .Include(f => f.Images) // Assuming Images is a navigation property in FlashCard
@@ -19,5 +19,3 @@ public class Repository(AppDbContext context) : IRepository
         return context.SaveChangesAsync(cancellationToken);
     }
 }
-
-

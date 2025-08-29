@@ -5,6 +5,7 @@ using FocaAi.Domain.SharedContext.UseCases.Contracts;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+
 // Para IEmailService
 
 namespace FocaAi.Domain.IdentityContext.UseCases.Auth.Register;

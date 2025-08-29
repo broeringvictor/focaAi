@@ -1,8 +1,10 @@
+using System.Text;
 using FocaAi.Domain.StudyContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings.Contracts;
 using MediatR;
-using System.Text; // Usado para construir o texto de forma eficiente
+
+// Usado para construir o texto de forma eficiente
 
 namespace FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings;
 
@@ -27,7 +29,7 @@ public sealed class Handler(
         if (questions.Count == 0)
             return new Response("Nenhuma questão pendente de embedding.", 404); // Use 404 para "Não encontrado"
 
-        
+
         // Criamos uma lista de textos de alta qualidade (Enunciado + Resposta Correta)
         var textsToEmbed = questions
             .Select(BuildFocusedEmbeddingInput) // Usa o método otimizado
@@ -56,11 +58,11 @@ public sealed class Handler(
                 NormalizeEmbedding(embedding);
                 var embeddingBytes = ConvertEmbeddingToBytes(embedding);
                 question.SetEmbedding(embeddingBytes);
-                
+
                 wasSuccessful = true;
                 updatedCount++;
             }
-            
+
             items.Add(new Item(question.Id, wasSuccessful));
         }
 
@@ -99,12 +101,8 @@ public sealed class Handler(
     {
         var norm = Math.Sqrt(embedding.Sum(v => (double)v * v));
         if (norm > 1e-5) // Evita divisão por zero
-        {
             for (var i = 0; i < embedding.Length; i++)
-            {
                 embedding[i] = (float)(embedding[i] / norm);
-            }
-        }
     }
 
     /// <summary>

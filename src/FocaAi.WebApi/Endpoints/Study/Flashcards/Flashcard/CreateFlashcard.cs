@@ -1,19 +1,17 @@
 using System.Security.Claims;
 
-using FocaAi.WebApi.Contracts.Study;
-
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using CreateFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard;
+using CreateFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.CreateFlashCard;
+using CreateFlashCardDto = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.CreateFlashCard.CreateFlashCardDto;
+using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.CreateFlashCard.Request;
+using Response = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.CreateFlashCard.Response;
+
 namespace FocaAi.WebApi.Endpoints.Study.Flashcards.Flashcard;
-
-
 
 public static partial class StudyEndpoints
 {
-
-
     internal static void MapCreateFlashcardEndpoint(RouteGroupBuilder flashcardsGroup)
     {
         flashcardsGroup.MapPost("", CreateFlashcardEndpoint)
@@ -21,17 +19,16 @@ public static partial class StudyEndpoints
             .WithSummary("Cria um novo FlashCard em markdown")
             .WithDescription("Cria e retorna os dados básicos do FlashCard")
             .WithTags("Study.FlashCards")
-            .Produces<CreateFlashCardDomain.Response>(StatusCodes.Status201Created)
+            .Produces<Response>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization();
-       
     }
-    
-    private static async Task<Results<Created<CreateFlashCardDomain.Response>, ProblemHttpResult>>
+
+    private static async Task<Results<Created<Response>, ProblemHttpResult>>
         CreateFlashcardEndpoint(
-            [FromBody] CreateFlashcardInput input,
+            [FromBody] CreateFlashCardDto input,
             [FromServices] IMediator mediator,
             HttpContext httpContext)
     {
@@ -42,14 +39,14 @@ public static partial class StudyEndpoints
             return TypedResults.Problem(statusCode: 401, detail: "UserId não encontrado no token");
 
         // 2. Cria o DTO APENAS com os dados do corpo da requisição
-        var dto = new CreateFlashCardDomain.CreateFlashCardDto
+        var dto = new CreateFlashCardDto
         {
             Statement = input.Statement,
             Title = input.Title,
             SubjectsId = input.SubjectsId
         };
 
-        var request = new CreateFlashCardDomain.Request(userId, dto);
+        var request = new Request(userId, dto);
         var result = await mediator.Send(request);
 
         if (!result.IsSuccess)

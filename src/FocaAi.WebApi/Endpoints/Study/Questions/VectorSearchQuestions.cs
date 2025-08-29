@@ -30,4 +30,3 @@ public static partial class StudyQuestionsEndpoints
         return TypedResults.Ok(result);
     }
 }
-

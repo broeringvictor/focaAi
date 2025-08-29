@@ -1,5 +1,6 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using Microsoft.AspNetCore.Identity;
+
 // O SignInResult é uma exceção, mas aceitável. Poderíamos criar um DTO customizado para um purismo ainda maior.
 
 namespace FocaAi.Domain.IdentityContext.UseCases.Auth.Login.Contracts;

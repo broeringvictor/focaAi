@@ -4,12 +4,14 @@ using FocaAi.Domain;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
 using FocaAi.Domain.SharedContext.UseCases.Contracts;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.IA.GenerateEmbeddings.Contracts;
 using FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken;
 using FocaAi.Infrastructure.SharedContext.Services;
 using FocaAi.WebApi.Services;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
+
 // Usings para os serviços de infraestrutura
 // Usings para os contratos do domínio
 
@@ -99,8 +101,8 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IJwtWebTokenService, JwtWebTokenService>();
         // Removido: IAuthService e AuthService (arquitetura migrada para MediatR por caso de uso)
-        
-        services.AddScoped<Domain.StudyContext.UseCases.FlashCard.GenerateEmbeddings.Contracts.IService, Infrastructure.StudyContext.UseCases.FlashCard.GenerateEmbeddings.Service>();
+
+        services.AddScoped<IService, Infrastructure.StudyContext.UseCases.FlashCard.GenerateEmbeddings.Service>();
 
         // Sobrescreve IEmailService para Scoped.
         services.AddScoped<IEmailService, EmailService>();

@@ -2,7 +2,9 @@ using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using GetByIdFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.GetByIdFlashCard;
+
+using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetByIdFlashCard.Request;
+using Response = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetByIdFlashCard.Response;
 
 namespace FocaAi.WebApi.Endpoints.Study.Flashcards.Flashcard;
 
@@ -14,13 +16,13 @@ public static partial class StudyEndpoints
             .WithName("GetFlashcardById")
             .WithSummary("GetById")
             .WithDescription("Retorna os detalhes completos de um FlashCard pertencente ao usuário")
-            .Produces<GetByIdFlashCardDomain.Response>()
+            .Produces<Response>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization();
     }
 
-    private static async Task<Results<Ok<GetByIdFlashCardDomain.Response>, ProblemHttpResult>>
+    private static async Task<Results<Ok<Response>, ProblemHttpResult>>
         GetFlashcardByIdEndpoint(
             [FromRoute] Guid id,
             [FromServices] IMediator mediator,
@@ -32,11 +34,10 @@ public static partial class StudyEndpoints
         if (userIdClaim is null || !long.TryParse(userIdClaim.Value, out var userId))
             return TypedResults.Problem(statusCode: 401, detail: "UserId não encontrado no token");
 
-        var request = new GetByIdFlashCardDomain.Request(id, userId);
+        var request = new Request(id, userId);
         var resp = await mediator.Send(request);
         if (!resp.IsSuccess)
             return TypedResults.Problem(statusCode: resp.StatusCode, detail: resp.Message);
         return TypedResults.Ok(resp);
     }
 }
-

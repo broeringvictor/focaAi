@@ -1,6 +1,9 @@
 // É recomendável remover o alias 'using FlashcardEndpoints' pois ele não ajuda neste caso.
 
 
+using FocaAi.WebApi.Endpoints.Study.Flashcards.Flashcard;
+using FocaAi.WebApi.Endpoints.Study.Questions;
+
 
 namespace FocaAi.WebApi.Endpoints.Study;
 
@@ -13,26 +16,27 @@ public static class StudyApiV1
 
         // Agrupa os endpoints relacionados a Flashcards
         var flashcardsGroup = group.MapGroup("/flashcards").WithTags("Flashcards");
-        Flashcards.Flashcard.StudyEndpoints.MapCreateFlashcardEndpoint(flashcardsGroup);
-        Flashcards.Flashcard.StudyEndpoints.MapDeleteFlashcardEndpoint(flashcardsGroup);
-        Flashcards.Flashcard.StudyEndpoints.MapGetAllFlashcardEndpoint(flashcardsGroup);
-        Flashcards.Flashcard.StudyEndpoints.MapSummaryFlashcardEndpoint(flashcardsGroup);
-        Flashcards.Flashcard.StudyEndpoints.MapGetFlashcardByIdEndpoint(flashcardsGroup);
+        StudyEndpoints.MapCreateFlashcardEndpoint(flashcardsGroup);
+        StudyEndpoints.MapDeleteFlashcardEndpoint(flashcardsGroup);
+        StudyEndpoints.MapGetAllFlashcardEndpoint(flashcardsGroup);
+        StudyEndpoints.MapSummaryFlashcardEndpoint(flashcardsGroup);
+        StudyEndpoints.MapGetFlashcardByIdEndpoint(flashcardsGroup);
 
-        
+
         var flashcardsSaveGroup = group.MapGroup("/flashcards").WithTags("Flashcards - Save");
         Flashcards.Save.StudyEndpoints.MapAutoSaveEndpoint(flashcardsSaveGroup);
         Flashcards.Save.StudyEndpoints.MapSaveQuestionsEndpoint(flashcardsSaveGroup);
-        
+
         var flashcardsIaGroup = group.MapGroup("/flashcards").WithTags("Flashcards - IA");
         Flashcards.IA.StudyEndpoints.MapGenerateFlashcardEmbeddingEndpoint(flashcardsIaGroup);
         Flashcards.IA.StudyEndpoints.MapVectorSearchFlashcardQuestionsEndpoint(flashcardsIaGroup);
-        
-        var questionsGroup = group.MapGroup("/questions");
-        Questions.StudyQuestionsEndpoints.MapVectorSearchQuestionsEndpoint(questionsGroup);
-        Questions.StudyQuestionsEndpoints.MapGenerateEmbeddingsQuestionsEndpoint(questionsGroup);
-        Questions.StudyQuestionsEndpoints.MapClassifySubjectsQuestionsEndpoint(questionsGroup);
-        
+        Flashcards.IA.StudyEndpoints.MapHasEmbeddingsEndpoint(flashcardsIaGroup);
+
+        var questionsGroup = group.MapGroup("/questions").WithTags("Questions");
+        StudyQuestionsEndpoints.MapVectorSearchQuestionsEndpoint(questionsGroup);
+        StudyQuestionsEndpoints.MapGenerateEmbeddingsQuestionsEndpoint(questionsGroup);
+        StudyQuestionsEndpoints.MapClassifySubjectsQuestionsEndpoint(questionsGroup);
+
         return routes;
     }
 }

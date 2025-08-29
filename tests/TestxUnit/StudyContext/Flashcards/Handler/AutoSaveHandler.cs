@@ -10,24 +10,14 @@ namespace TestxUnit.StudyContext.Flashcards.Handler;
 
 public class AutoSaveHandler
 {
-    private readonly Mock<IRepository> _repositoryMock;
     private readonly FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Handler _handler;
+    private readonly Mock<IRepository> _repositoryMock;
 
     public AutoSaveHandler()
     {
         _repositoryMock = new Mock<IRepository>();
         _handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Handler(_repositoryMock.Object);
     }
-
-    #region Helpers
-    private static ExtendIdentityUser MakeUser(long id = 1L) => new() { Id = id };
-    private static FlashCard MakeCard(ExtendIdentityUser owner, string statement) => new(owner, statement);
-    private static string GenerateETag(string content)
-    {
-        var hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(content));
-        return $"W/\"{Convert.ToHexString(hashBytes)}\"";
-    }
-    #endregion
 
     [Fact]
     public async Task Handle_WhenCardNotFoundOrBelongsToAnotherUser_ShouldReturn404()
@@ -53,7 +43,7 @@ public class AutoSaveHandler
         // Arrange
         var user = MakeUser();
         var card = MakeCard(user, "initial content");
-        var request = new Request(card.Id, "new content", user.Id, ETag: null); // ETag nulo
+        var request = new Request(card.Id, "new content", user.Id, null); // ETag nulo
         _repositoryMock
             .Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(card);
@@ -73,7 +63,7 @@ public class AutoSaveHandler
         // Arrange
         var user = MakeUser();
         var card = MakeCard(user, "server content");
-        var request = new Request(card.Id, "new content", user.Id, ETag: "stale-client-etag");
+        var request = new Request(card.Id, "new content", user.Id, "stale-client-etag");
         _repositoryMock
             .Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(card);
@@ -180,15 +170,24 @@ public class AutoSaveHandler
         Assert.Equal(newStatement, card.Statement); // Verifica se o estado do objeto mudou
         _repositoryMock.Verify(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
+
+    #region Helpers
+
+    private static ExtendIdentityUser MakeUser(long id = 1L)
+    {
+        return new ExtendIdentityUser { Id = id };
+    }
+
+    private static FlashCard MakeCard(ExtendIdentityUser owner, string statement)
+    {
+        return new FlashCard(owner, statement);
+    }
+
+    private static string GenerateETag(string content)
+    {
+        var hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(content));
+        return $"W/\"{Convert.ToHexString(hashBytes)}\"";
+    }
+
+    #endregion
 }
-
-
-
-
-
-
-
-
-
-
-

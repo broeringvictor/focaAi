@@ -1,10 +1,5 @@
-using System;
-using System.Linq;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Summary;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Summary.Contracts;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.Summary;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.Summary.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

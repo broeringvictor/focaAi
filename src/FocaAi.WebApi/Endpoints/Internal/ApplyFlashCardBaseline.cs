@@ -1,24 +1,24 @@
+using System.Security.Claims;
 using FocaAi.Infrastructure.Data;
-using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Http.HttpResults;
-using System.Security.Claims;
 
 namespace FocaAi.WebApi.Endpoints.Internal;
 
-public static class ApplyFlashCardBaselineEndpoint
+public static partial class InternalEndpoints
 {
     public static void MapApplyFlashCardBaselineEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("/internal/db/flashcard-baseline-v10", ApplyFlashCardBaseline)
+        app.MapGet("db/flashcard-baseline-v10", ApplyFlashCardBaseline)
             .WithName("FlashCardBaselineV10")
             .WithSummary("Aplica baseline idempotente de FlashCards (DEV)")
-            .WithDescription("Executa comandos SQL idempotentes para alinhar baseline de FlashCards em ambiente de desenvolvimento.")
+            .WithDescription(
+                "Executa comandos SQL idempotentes para alinhar baseline de FlashCards em ambiente de desenvolvimento.")
             .RequireAuthorization();
     }
 
-    private static async Task<IResult> ApplyFlashCardBaseline([FromServices] IServiceProvider sp, [FromServices] IWebHostEnvironment env, HttpContext httpContext)
+    private static async Task<IResult> ApplyFlashCardBaseline([FromServices] IServiceProvider sp,
+        [FromServices] IWebHostEnvironment env, HttpContext httpContext)
     {
         if (!IsAdmin(httpContext))
             return Results.Unauthorized();
@@ -58,4 +58,3 @@ public static class ApplyFlashCardBaselineEndpoint
             (c.Type == "admin" && c.Value == "true"));
     }
 }
-

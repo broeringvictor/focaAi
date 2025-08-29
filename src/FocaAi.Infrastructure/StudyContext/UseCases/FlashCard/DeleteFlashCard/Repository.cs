@@ -1,4 +1,4 @@
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.DeleteFlashCard.Contracts;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.DeleteFlashCard.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

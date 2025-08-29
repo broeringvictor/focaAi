@@ -58,7 +58,8 @@ public static class BuilderExtension
                 options.LogTo(msg =>
                 {
                     // Filter only relevant EF categories (Commands + Schema)
-                    if (msg.Contains("Executed DbCommand") || msg.Contains("Command executing") || msg.Contains("Failed executing"))
+                    if (msg.Contains("Executed DbCommand") || msg.Contains("Command executing") ||
+                        msg.Contains("Failed executing"))
                         Console.WriteLine($@"[EF-SQL] {msg}");
                 });
             }

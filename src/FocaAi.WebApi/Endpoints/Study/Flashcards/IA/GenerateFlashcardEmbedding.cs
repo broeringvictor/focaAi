@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.IA.GenerateEmbeddings;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -13,15 +14,14 @@ public static partial class StudyEndpoints
             .WithName("GenerateFlashcardEmbedding")
             .WithSummary("GenerateFlashcardEmbedding")
             .WithDescription("Calcula e salva o embedding vetorial para o conteúdo de um FlashCard específico.")
-      
-            .Produces<FocaAi.Domain.StudyContext.UseCases.FlashCard.GenerateEmbeddings.Response>()
+            .Produces<Response>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization();
     }
-
-    private static async Task<Results<Ok<FocaAi.Domain.StudyContext.UseCases.FlashCard.GenerateEmbeddings.Response>, ProblemHttpResult>>
+    //TODO: Implementar um endpoint para verificar se a nota de estudos já possui um embedding. E se é na ultima versão.
+    private static async Task<Results<Ok<Response>, ProblemHttpResult>>
         GenerateFlashcardEmbeddingEndpoint(
             [FromRoute] Guid id,
             [FromServices] IMediator mediator,
@@ -32,22 +32,17 @@ public static partial class StudyEndpoints
                           ?? httpContext.User.FindFirst("id");
 
         if (userIdClaim is null || !long.TryParse(userIdClaim.Value, out var userId))
-        {
             return TypedResults.Problem(
-                statusCode: StatusCodes.Status401Unauthorized, 
+                statusCode: StatusCodes.Status401Unauthorized,
                 detail: "UserId não encontrado ou inválido no token.");
-        }
 
-        var request = new FocaAi.Domain.StudyContext.UseCases.FlashCard.GenerateEmbeddings.Request(userId, id);
+        var request = new Request(userId, id);
         var response = await mediator.Send(request);
 
         if (response.StatusCode != 200)
-        {
             return TypedResults.Problem(
-                statusCode: response.StatusCode, 
+                statusCode: response.StatusCode,
                 detail: response.Message);
-        }
         return TypedResults.Ok(response);
     }
 }
-

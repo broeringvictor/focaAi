@@ -10,8 +10,6 @@ namespace TestxUnit.StudyContext.Flashcards.Endpoints;
 
 public class AutosaveEndpointTests
 {
-
-
     // NOVO: Adicionado um teste crucial para o fluxo de autorização.
     [Fact]
     public async Task AutosaveFlashcardEndpoint_ReturnsProblem_WhenUserIsUnauthenticated()
@@ -104,9 +102,10 @@ public class AutosaveEndpointTests
     }
 
     #region Helpers
+
     /// <summary>
-    /// MÉTODO HELPER NOVO: Cria um HttpContext com um usuário autenticado e um ID específico.
-    /// Isso é essencial para passar na verificação de autorização do endpoint.
+    ///     MÉTODO HELPER NOVO: Cria um HttpContext com um usuário autenticado e um ID específico.
+    ///     Isso é essencial para passar na verificação de autorização do endpoint.
     /// </summary>
     private static HttpContext CreateAuthenticatedContext(long userId)
     {
@@ -119,6 +118,6 @@ public class AutosaveEndpointTests
             User = claimsPrincipal
         };
     }
+
     #endregion
 }
-

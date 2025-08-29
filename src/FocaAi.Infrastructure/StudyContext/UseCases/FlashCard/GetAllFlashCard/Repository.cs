@@ -1,7 +1,7 @@
 using FocaAi.Domain.SharedContext.ValueObjects;
 using FocaAi.Domain.StudyContext.Enums;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.GetAllFlashCard.Contracts;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetAllFlashCard;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetAllFlashCard.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -41,7 +41,6 @@ public class Repository(AppDbContext context) : IRepository
 
         List<ResponseData> data;
         if (includeStatement)
-        {
             data = await paged
                 .Select(f => new ResponseData(
                     f.Id,
@@ -49,9 +48,7 @@ public class Repository(AppDbContext context) : IRepository
                     f.SubjectsId
                 ))
                 .ToListAsync(cancellationToken);
-        }
         else
-        {
             // Projection without Statement column to reduce payload
             data = await paged
                 .Select(f => new ResponseData(
@@ -60,7 +57,6 @@ public class Repository(AppDbContext context) : IRepository
                     f.SubjectsId
                 ))
                 .ToListAsync(cancellationToken);
-        }
 
         return new PaginedResponse(
             data,

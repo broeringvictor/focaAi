@@ -1,31 +1,24 @@
 using System.Security.Claims;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Summary;
+using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.Summary;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-
-
 namespace FocaAi.WebApi.Endpoints.Study.Flashcards.Flashcard;
-
-
 
 public static partial class StudyEndpoints
 {
-
-
     internal static void MapSummaryFlashcardEndpoint(RouteGroupBuilder flashcardsGroup)
     {
-        flashcardsGroup.MapGet("/flashcards/summary", SummaryFlashcardsEndpoint)
+        flashcardsGroup.MapGet("/summary", SummaryFlashcardsEndpoint)
             .WithName("SummaryFlashcards")
             .WithSummary("Summary")
             .WithDescription("Retorna contagem e última modificação por SubjectsId do usuário")
-        
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization();
-       
     }
+
     private static async Task<Results<Ok<Response>, ProblemHttpResult>>
         SummaryFlashcardsEndpoint(
             [FromServices] IMediator mediator,

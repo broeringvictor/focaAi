@@ -1,9 +1,0 @@
-using FocaAi.Domain.IdentityContext.Entities;
-
-namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.CreateFlashCard.Contracts;
-
-public interface IRepository
-{
-    Task<ExtendIdentityUser?> GetUserByIdAsync(long userId, CancellationToken cancellationToken);
-    Task SaveAsync(Entities.FlashCard card, CancellationToken cancellationToken);
-}

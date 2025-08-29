@@ -1,4 +1,3 @@
-using System;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.SharedContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
@@ -81,15 +80,21 @@ public class FlashCard : Entity
     /// <summary>
     ///     Data e hora em que o FlashCard foi criado.
     /// </summary>
-    public DateTime CreatedAt { get; private set; }
+    public DateTime CreatedAt { get; }
 
     /// <summary>
     ///     Data e hora da última atualização do FlashCard.
     /// </summary>
     public DateTime UpdatedAt { get; private set; }
     
+    public bool HasEmbedding { get; set; } = false;
+    
+   
+    public DateTime? EmbeddingCreatedAt { get; set; }
+
     public byte[]? VectorEmbedding { get; private set; }
 
+    
     /// <summary>
     ///     Adiciona uma nova imagem ou atualiza uma existente com o mesmo nome.
     /// </summary>
@@ -104,10 +109,18 @@ public class FlashCard : Entity
         if (existingImage != null) _images.Remove(existingImage);
 
         _images.Add(image);
+        
     }
+    
+    
+    
+    
+
     public void SetEmbedding(byte[]? bytes)
     {
         VectorEmbedding = bytes;
+        HasEmbedding = true;
+        EmbeddingCreatedAt = DateTime.UtcNow;
     }
 
 
