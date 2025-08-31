@@ -5,7 +5,7 @@ public class Response : SharedContext.UseCases.Response
     protected Response() {}
 
     // Construtor para sucesso (200 OK)
-    public Response(string message, NextQuestionDto data)
+    public Response(string message, ResponseData data)
     {
         Message = message;
         StatusCode = 200;
@@ -26,5 +26,5 @@ public class Response : SharedContext.UseCases.Response
         StatusCode = statusCode;
     }
 
-    public NextQuestionDto? Data { get; private set; }
+    public ResponseData? Data { get; private set; }
 }

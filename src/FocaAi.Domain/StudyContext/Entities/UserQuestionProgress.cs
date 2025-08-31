@@ -1,6 +1,7 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.SharedContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
+using FocaAi.Domain.StudyContext.ValueObjects;
 
 namespace FocaAi.Domain.StudyContext.Entities;
 
@@ -18,9 +19,9 @@ public class UserQuestionProgress : Entity
         ArgumentNullException.ThrowIfNull(question, nameof(question));
 
         ExtendIdentityUser = extendIdentityUser;
-        UserId = extendIdentityUser.Id; // Atribui o ID
+        UserId = extendIdentityUser.Id; 
         Question = question;
-        QuestionId = question.Id; // Atribui o ID
+        QuestionId = question.Id; 
 
         // Valores padrão do algoritmo SM-2
         EaseFactor = 2.5;
@@ -28,6 +29,17 @@ public class UserQuestionProgress : Entity
         NextReviewDate = DateTime.UtcNow;
         CardStatus = CardStatus.NEW;
         LapsedCount = 0;
+    }
+    /// <summary>
+    /// Atualiza o estado de progresso com base no resultado de uma revisão.
+    /// </summary>
+    public void UpdateProgress(ReviewResult result)
+    {
+        EaseFactor = result.NewEaseFactor;
+        IntervalDays = result.NewIntervalDays;
+        NextReviewDate = result.NewNextReviewDate;
+        CardStatus = result.NewCardStatus;
+        LapsedCount = result.NewLapsedCount;
     }
 
     // --- Chaves Estrangeiras e Navegação ---

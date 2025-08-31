@@ -1,200 +1,101 @@
-/*
+using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Enums;
 
+namespace FocaAi.Domain.StudyContext.ValueObjects;
 
 /// <summary>
-/// Implementa um algoritmo de repetição espaçada inspirado no SuperMemo 2 (SM-2),
-/// com modificações para simplificar o agendamento em certos cenários e melhorar a experiência do usuário.
-/// Este algoritmo calcula a próxima data de revisão de um card com base no histórico de revisão
-/// e na qualidade da resposta fornecida pelo usuário.
+/// Implementa um algoritmo de repetição espaçada estático, inspirado no SM-2 e Anki.
 /// </summary>
-/// <remarks>
-/// Modificações em relação ao SM-2 clássico:
-/// - Introduz um estado de "Aprendizagem" explícito para novos cards e para cards após um lapso.
-/// - Utiliza intervalos fixos para respostas "Difícil" (Hard) e "Fácil" (Easy) em cards em revisão,
-///   em vez de sempre calcular com base no Fator de Facilidade.
-/// - Aplica penalidades específicas ao Fator de Facilidade para "Difícil" e "De Novo" (Again).
-/// </remarks>
-[Obsolete("Esta implementação (Sm2InspiredAlgorithm) ainda não está finalizada e não deve ser usada. Utilize uma implementação alternativa.", true)]
-public class Sm2InspiredAlgorithm
+public static class Sm2InspiredAlgorithm
 {
-
-    #region Constantes de Configuração do Algoritmo
-
-    /// <summary>
-    /// O valor mínimo que o Fator de Facilidade (Ease Factor) pode atingir.
-    /// Previne que os intervalos de revisão se tornem muito curtos ou decresçam indefinidamente.
-    /// O valor padrão do SM-2 é 1.3.
-    /// </summary>
     private const double MinEaseFactor = 1.3;
-
-    /// <summary>
-    /// A penalidade a ser subtraída do Fator de Facilidade quando o usuário esquece um card (resposta "Again").
-    /// Esta é a maior penalidade, refletindo um lapso de memória significativo.
-    /// </summary>
     private const double EaseFactorPenaltyOnLapse = 0.20;
-
-    /// <summary>
-    /// A penalidade a ser subtraída do Fator de Facilidade quando o usuário responde "Hard".
-    /// É uma penalidade menor que a de um lapso, indicando dificuldade, mas não esquecimento completo.
-    /// </summary>
     private const double EaseFactorPenaltyOnHard = 0.15;
-
-    // --- Constantes para Intervalos de Agendamento ---
-
-    /// <summary>
-    /// O intervalo em dias para um card que está na fase de aprendizagem.
-    /// Usado para novos cards e após um lapso de memória (resposta "Again").
-    /// </summary>
     private const int LearningIntervalDays = 1;
+    private const int FirstReviewIntervalDays = 3; // Primeiro intervalo após "graduar"
 
     /// <summary>
-    /// O intervalo fixo em dias para um card em revisão cuja resposta foi "Hard".
-    /// Garante que cards difíceis sejam revistos em um futuro próximo (uma semana).
+    /// Calcula as novas informações de revisão para um progresso com base na qualidade da resposta.
     /// </summary>
-    private const int HardReviewIntervalDays = 7;
-
-    /// <summary>
-    /// O intervalo fixo em dias para um card em revisão cuja resposta foi "Easy".
-    /// Define um salto significativo no tempo de revisão para cards considerados muito fáceis.
-    /// </summary>
-    private const int EasyReviewIntervalDays = 21;
-
-    #endregion
-
-    #region Algoritmo Principal
-
-
-
-
-    /// <summary>
-    /// Calcula as novas informações de revisão para um card com base na qualidade da resposta do usuário.
-    /// Este é o ponto de entrada principal do algoritmo.
-    /// </summary>
-    /// <param name="currentInfo">As informações de revisão atuais do card.</param>
-    /// <param name="quality">A qualidade da resposta fornecida pelo usuário (ex: Again, Hard, Good, Easy).</param>
-    /// <returns>Um novo objeto <see cref="ReviewInfo"/> com os dados de revisão atualizados.</returns>
-    public ReviewInfo CalculateNextReview(ReviewInfo currentInfo, AnswerQuality quality)
+    public static ReviewResult CalculateNextReview(UserQuestionProgress currentProgress, AnswerQuality quality)
     {
         if (quality == AnswerQuality.Again)
         {
-            return HandleLapse(currentInfo);
+            return HandleLapse(currentProgress);
         }
 
-        if (currentInfo.Status is CardStatus.New or CardStatus.Learning)
+        if (currentProgress.CardStatus is CardStatus.NEW or CardStatus.LEARNING)
         {
-            return HandleLearning(currentInfo, quality);
+            return HandleLearning(currentProgress, quality);
+        }
+        
+        // Se já passou pelos outros, é um card em REVIEW
+        return HandleReview(currentProgress, quality);
+    }
+    
+    private static ReviewResult HandleReview(UserQuestionProgress currentProgress, AnswerQuality quality)
+    {
+        double newEaseFactor;
+        int newInterval;
+
+        switch (quality)
+        {
+            case AnswerQuality.Hard:
+                // Reduz um pouco o EaseFactor e baseia o intervalo no anterior
+                newEaseFactor = Math.Max(MinEaseFactor, currentProgress.EaseFactor - EaseFactorPenaltyOnHard);
+                newInterval = (int)Math.Round(currentProgress.IntervalDays * 1.2);
+                break;
+
+            case AnswerQuality.Easy:
+                 // Aumenta o EaseFactor e dá um bônus no intervalo
+                newEaseFactor = CalculateNewEaseFactor(currentProgress.EaseFactor, quality);
+                newInterval = (int)Math.Round(currentProgress.IntervalDays * newEaseFactor * 1.3);
+                break;
+            
+            default: // AnswerQuality.Good
+                // Lógica padrão do SM-2 para respostas "Boas"
+                newEaseFactor = CalculateNewEaseFactor(currentProgress.EaseFactor, quality);
+                newInterval = (int)Math.Round(currentProgress.IntervalDays * newEaseFactor);
+                break;
         }
 
-        //return HandleReview(currentInfo, quality);
-        return throw new NotImplementedException("A lógica para Sm2InspiredAlgorithm ainda não foi finalizada.");
+        // Garante que o intervalo sempre aumente para não ficar preso
+        newInterval = Math.Max(newInterval, currentProgress.IntervalDays + 1);
 
+        var nextReviewDate = DateTime.UtcNow.Date.AddDays(newInterval);
+        return new ReviewResult(newEaseFactor, newInterval, nextReviewDate, CardStatus.REVIEW, currentProgress.LapsedCount);
     }
 
-    #endregion
-
-        /// <summary>
-        /// Processa a revisão de um card que já está na fase de "Revisão" (graduado).
-        /// </summary>
-        /// <param name="currentInfo">As informações de revisão atuais do card.</param>
-        /// <param name="quality">A qualidade da resposta (Hard, Good ou Easy).</param>
-        /// <returns>Um novo objeto <see cref="ReviewInfo"/> com os dados de revisão atualizados.</returns>
-        private ReviewInfo HandleReview(ReviewInfo currentInfo, AnswerQuality quality)
+    private static ReviewResult HandleLearning(UserQuestionProgress currentProgress, AnswerQuality quality)
+    {
+        // Se a resposta for Hard, o usuário repete o passo de aprendizado de 1 dia.
+        if (quality == AnswerQuality.Hard)
         {
-            int newInterval;
-            double newEaseFactor;
-
-            switch (quality)
-            {
-                case AnswerQuality.Hard:
-                    newInterval = HardReviewIntervalDays;
-                    // Aplicamos uma penalidade menor ao fator de facilidade para "Hard"
-                    newEaseFactor = Math.Max(MinEaseFactor, currentInfo.EaseFactor - EaseFactorPenaltyOnHard);
-                    break;
-
-                case AnswerQuality.Easy:
-                    newInterval = EasyReviewIntervalDays;
-                    // A resposta "Fácil" também melhora o fator de facilidade para o futuro
-                    newEaseFactor = CalculateNewEaseFactor(currentInfo.EaseFactor, quality);
-                    break;
-
-                case AnswerQuality.Good:
-                default:
-                    // A lógica principal do SM-2 é mantida para "Good"
-                    newEaseFactor = CalculateNewEaseFactor(currentInfo.EaseFactor, quality);
-                    newInterval = (int)Math.Round(currentInfo.IntervalDays * newEaseFactor);
-                    break;
-            }
-
-            var nextReviewDate = DateTime.UtcNow.AddDays(newInterval);
-            return currentInfo.CreateUpdated(newEaseFactor, newInterval, nextReviewDate, CardStatus.Review, hasLapsed: false);
+            var nextDate = DateTime.UtcNow.Date.AddDays(LearningIntervalDays);
+            return new ReviewResult(currentProgress.EaseFactor, LearningIntervalDays, nextDate, CardStatus.LEARNING, currentProgress.LapsedCount);
         }
 
-        /// <summary>
-        /// Processa a revisão de um card que é "Novo" ou está em "Aprendizagem".
-        /// </summary>
-        /// <param name="currentInfo">As informações de revisão atuais do card.</param>
-        /// <param name="quality">A qualidade da resposta (Hard, Good ou Easy).</param>
-        /// <returns>Um novo objeto <see cref="ReviewInfo"/> com os dados de revisão atualizados.</returns>
-        /// <remarks>
-        /// Se a resposta for "Hard", o card permanece em "Aprendizagem" e será revisto em 1 dia.
-        /// Se a resposta for "Good" ou "Easy", o card "gradua", passando para o estado de "Revisão".
-        /// </remarks>
-        private ReviewInfo HandleLearning(ReviewInfo currentInfo, AnswerQuality quality)
-        {
-            // "Hard" faz repetir o passo de 1 dia, mantendo o card em aprendizado.
-            // "Good" ou "Easy" graduam o card para o modo de revisão.
-            if (quality == AnswerQuality.Hard)
-            {
-                var nextDate = DateTime.UtcNow.AddDays(LearningIntervalDays);
-                // Mantém em "Learning" para a próxima revisão em 1 dia.
-                return currentInfo.CreateUpdated(currentInfo.EaseFactor, LearningIntervalDays, nextDate, CardStatus.Learning, hasLapsed: false);
-            }
-
-            // Graduação: O card passa para a fase de revisão com o primeiro intervalo de 1 dia.
-            var graduationDate = DateTime.UtcNow.AddDays(LearningIntervalDays);
-            double newEaseFactor = CalculateNewEaseFactor(currentInfo.EaseFactor, quality);
-            return currentInfo.CreateUpdated(newEaseFactor, LearningIntervalDays, graduationDate, CardStatus.Review, hasLapsed: false);
-        }
-
-        /// <summary>
-        /// Processa um lapso de memória, que ocorre quando o usuário responde "Again".
-        /// </summary>
-        /// <param name="currentInfo">As informações de revisão atuais do card.</param>
-        /// <returns>Um novo objeto <see cref="ReviewInfo"/> com os dados de revisão resetados para a fase de aprendizagem.</returns>
-        /// <remarks>
-        /// O Fator de Facilidade é penalizado, e o card retorna ao estado de "Aprendizagem",
-        /// com seu intervalo de revisão resetado para o valor padrão de aprendizagem.
-        /// </remarks>
-        private ReviewInfo HandleLapse(ReviewInfo currentInfo)
-        {
-            // Reduz o Fator de Facilidade (penalidade máxima por esquecer).
-            double newEaseFactor = Math.Max(MinEaseFactor, currentInfo.EaseFactor - EaseFactorPenaltyOnLapse);
-
-            // Reinicia o card na fase de aprendizado com um intervalo padrão.
-            var nextReviewDate = DateTime.UtcNow.AddDays(LearningIntervalDays);
-
-            // O intervalo é definido para o primeiro passo de aprendizado e o status volta para 'Learning'.
-            return currentInfo.CreateUpdated(newEaseFactor, LearningIntervalDays, nextReviewDate, CardStatus.Learning, hasLapsed: true);
-        }
-
-        /// <summary>
-        /// Calcula o novo Fator de Facilidade (Ease Factor) usando a fórmula do algoritmo SM-2.
-        /// </summary>
-        /// <param name="oldEaseFactor">O Fator de Facilidade atual do card.</param>
-        /// <param name="quality">A qualidade da resposta do usuário (um valor de 0 a 5).</param>
-        /// <returns>O novo Fator de Facilidade, com um valor mínimo de 1.3.</returns>
-        /// <remarks>
-        /// A fórmula é: EF' = EF + [0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)], onde EF é o Fator de Facilidade antigo e q é a qualidade da resposta.
-        /// </remarks>
-        private double CalculateNewEaseFactor(double oldEaseFactor, AnswerQuality quality)
-        {
-            // Fórmula padrão do SM-2 para atualizar o Fator de Facilidade.
-            double q = (int)quality;
-            double updatedEaseFactor = oldEaseFactor + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
-            return Math.Max(MinEaseFactor, updatedEaseFactor);
-        }
+        // Se a resposta for Good ou Easy, o card "gradua" para o estado de Revisão.
+        var graduationDate = DateTime.UtcNow.Date.AddDays(FirstReviewIntervalDays);
+        double newEaseFactor = CalculateNewEaseFactor(currentProgress.EaseFactor, quality);
+        return new ReviewResult(newEaseFactor, FirstReviewIntervalDays, graduationDate, CardStatus.REVIEW, currentProgress.LapsedCount);
     }
 
+    private static ReviewResult HandleLapse(UserQuestionProgress currentProgress)
+    {
+        // Penaliza o Fator de Facilidade
+        double newEaseFactor = Math.Max(MinEaseFactor, currentProgress.EaseFactor - EaseFactorPenaltyOnLapse);
+        int newLapsedCount = currentProgress.LapsedCount + 1;
+
+        // O card volta para a fase de aprendizado
+        var nextReviewDate = DateTime.UtcNow.Date.AddDays(LearningIntervalDays);
+        return new ReviewResult(newEaseFactor, LearningIntervalDays, nextReviewDate, CardStatus.LEARNING, newLapsedCount);
+    }
+
+    private static double CalculateNewEaseFactor(double oldEaseFactor, AnswerQuality quality)
+    {
+        double q = (int)quality;
+        double updatedEaseFactor = oldEaseFactor + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
+        return Math.Max(MinEaseFactor, updatedEaseFactor);
+    }
 }
-*/
-
