@@ -1,4 +1,4 @@
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts;
+using FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

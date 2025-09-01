@@ -1,4 +1,4 @@
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.IA.GenerateEmbeddings.Contracts;
+using FocaAi.Application.StudyContext.FlashCard.IA.GenerateEmbeddings.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

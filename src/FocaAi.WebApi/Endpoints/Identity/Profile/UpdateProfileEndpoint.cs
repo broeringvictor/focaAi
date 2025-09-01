@@ -1,5 +1,5 @@
 using FocaAi.Application.IdentityContext.Enums;
-using FocaAi.Application.IdentityContext.UseCases.Profile.Update;
+using FocaAi.Application.IdentityContext.Profile.Update;
 using FocaAi.Application.Shared.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
 using MediatR;

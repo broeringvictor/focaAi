@@ -1,4 +1,4 @@
-using FocaAi.Application.IdentityContext.UseCases.Tokens.Revoke;
+using FocaAi.Application.IdentityContext.Tokens.Revoke;
 using MediatR;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Tokens;

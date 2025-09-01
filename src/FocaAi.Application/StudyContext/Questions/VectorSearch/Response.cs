@@ -1,0 +1,28 @@
+namespace FocaAi.Application.StudyContext.Questions.VectorSearch;
+
+/// <summary>
+///     Resposta da busca vetorial de questões.
+/// </summary>
+public class Response : SharedContext.Responses.Response
+{
+    public Response(string message, int statusCode) : base(message, statusCode)
+    {
+    }
+
+    public Response(List<QuestionResult> items, string? message = null)
+    {
+        StatusCode = 200;
+        Items = items;
+        Message = message ?? string.Empty;
+    }
+
+    public List<QuestionResult> Items { get; set; } = new();
+}
+
+/// <summary>
+///     Item de resultado contendo questão e score de similaridade.
+/// </summary>
+/// <param name="Id">Id da questão.</param>
+/// <param name="Statement">Enunciado.</param>
+/// <param name="Score">Score de similaridade (cosseno).</param>
+public record QuestionResult(Guid Id, string Statement, float Score);

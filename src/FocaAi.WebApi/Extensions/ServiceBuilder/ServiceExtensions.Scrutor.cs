@@ -1,10 +1,10 @@
 using Amazon;
 using Amazon.SimpleEmail;
-using FocaAi.Application.IdentityContext.UseCases.Auth.Shared.Contracts;
 using FocaAi.Application.Shared.Contracts;
+using FocaAi.Application.StudyContext.FlashCard.IA.GenerateEmbeddings.Contracts;
 using FocaAi.Domain;
+using FocaAi.Domain.IdentityContext.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.IA.GenerateEmbeddings.Contracts;
 using FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken;
 using FocaAi.Infrastructure.SharedContext.Services;
 using FocaAi.WebApi.Services;

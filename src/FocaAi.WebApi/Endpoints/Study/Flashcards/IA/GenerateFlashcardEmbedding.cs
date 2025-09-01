@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.IA.GenerateEmbeddings;
+using FocaAi.Application.StudyContext.FlashCard.IA.GenerateEmbeddings;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

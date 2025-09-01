@@ -1,6 +1,6 @@
 using System.Text;
+using FocaAi.Application.StudyContext.Questions.ClassifySubjects.Contracts;
 using FocaAi.Domain.StudyContext.Enums;
-using FocaAi.Domain.StudyContext.UseCases.Questions.ClassifySubjects.Contracts;
 using Microsoft.Extensions.Logging;
 using OpenAI.Chat;
 

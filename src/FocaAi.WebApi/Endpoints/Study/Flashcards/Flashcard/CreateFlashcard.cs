@@ -3,10 +3,10 @@ using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using CreateFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.CreateFlashCard;
-using CreateFlashCardDto = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.CreateFlashCard.CreateFlashCardDto;
-using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.CreateFlashCard.Request;
-using Response = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.CreateFlashCard.Response;
+
+using CreateFlashCardDto = FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.CreateFlashCardDto;
+using Request = FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Request;
+using Response = FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Response;
 
 namespace FocaAi.WebApi.Endpoints.Study.Flashcards.Flashcard;
 

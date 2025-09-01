@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Application.IdentityContext.UseCases.Tokens.Revoke.Contracts;
+using FocaAi.Application.IdentityContext.Tokens.Revoke.Contracts;
 
 namespace FocaAi.Infrastructure.IdentityContext.UseCases.Tokens.Revoke;
 

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Application.IdentityContext.UseCases.Profile.Get.Contracts;
+using FocaAi.Application.IdentityContext.Profile.Get.Contracts;
 
 namespace FocaAi.Infrastructure.IdentityContext.UseCases.Profile.Get;
 

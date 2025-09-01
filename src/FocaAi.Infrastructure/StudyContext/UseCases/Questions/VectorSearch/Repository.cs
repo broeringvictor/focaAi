@@ -1,6 +1,6 @@
+using FocaAi.Application.StudyContext.Questions.VectorSearch.Contracts;
 using FocaAi.Domain.StudyContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
-using FocaAi.Domain.StudyContext.UseCases.Questions.VectorSearch.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

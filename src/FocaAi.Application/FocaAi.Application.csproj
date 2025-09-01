@@ -16,7 +16,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="IdentityContext\Entities\" />
+      <Folder Include="IdentityContext\Auth\Shared\" />
+      <Folder Include="IdentityContext\UseCases\" />
     </ItemGroup>
 
 </Project>

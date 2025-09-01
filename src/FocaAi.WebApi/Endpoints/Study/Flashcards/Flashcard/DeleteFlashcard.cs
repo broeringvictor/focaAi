@@ -1,9 +1,9 @@
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using DeleteFlashCardDomain = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.DeleteFlashCard;
-using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.DeleteFlashCard.Request;
-using Response = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.DeleteFlashCard.Response;
+
+using Request = FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard.Request;
+using Response = FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard.Response;
 
 
 namespace FocaAi.WebApi.Endpoints.Study.Flashcards.Flashcard;

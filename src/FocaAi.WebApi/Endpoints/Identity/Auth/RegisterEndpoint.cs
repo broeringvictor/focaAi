@@ -1,6 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using userRegister = FocaAi.Application.IdentityContext.UseCases.Auth.Register;
+using userRegister = FocaAi.Application.IdentityContext.Auth.Register;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Auth;
 

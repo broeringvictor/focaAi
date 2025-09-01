@@ -1,8 +1,8 @@
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.Summary;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.Summary.Contracts;
+using FocaAi.Application.StudyContext.FlashCard.Default.Summary;
+using FocaAi.Application.StudyContext.FlashCard.Default.Summary.Contracts;
 using Microsoft.Extensions.Logging;
 using Moq;
-using Handler = FocaAi.Domain.StudyContext.UseCases.Deck.GetNextQuestionBySubject.Handler;
+using Handler = FocaAi.Application.StudyContext.Deck.GetNextQuestionBySubject.Handler;
 
 namespace TestxUnit;
 

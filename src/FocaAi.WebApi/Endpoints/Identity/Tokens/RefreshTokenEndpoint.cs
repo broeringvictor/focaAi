@@ -1,4 +1,4 @@
-using FocaAi.Application.IdentityContext.UseCases.Tokens.Refresh;
+using FocaAi.Application.IdentityContext.Tokens.Refresh;
 using MediatR;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Tokens;

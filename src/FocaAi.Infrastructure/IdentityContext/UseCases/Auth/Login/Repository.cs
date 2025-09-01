@@ -1,4 +1,4 @@
-using FocaAi.Application.IdentityContext.UseCases.Auth.Login.Contracts;
+using FocaAi.Application.IdentityContext.Auth.Login.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;

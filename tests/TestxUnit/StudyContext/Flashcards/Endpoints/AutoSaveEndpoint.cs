@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
+using FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;

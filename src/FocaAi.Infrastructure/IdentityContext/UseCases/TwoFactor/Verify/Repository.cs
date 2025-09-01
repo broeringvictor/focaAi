@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Application.IdentityContext.UseCases.TwoFactor.Verify.Contracts;
+using FocaAi.Application.IdentityContext.TwoFactor.Verify.Contracts;
 
 namespace FocaAi.Infrastructure.IdentityContext.UseCases.TwoFactor.Verify;
 

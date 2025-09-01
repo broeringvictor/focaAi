@@ -1,20 +1,21 @@
 using System.Security.Cryptography;
 using System.Text;
+using FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Contracts;
 using FocaAi.Domain.StudyContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.CreateFlashCard.Contracts;
 using Moq;
-
+using AutoSaveFlashCard_Handler = FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Handler;
+using AutoSaveFlashCard_Request = FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Request;
 
 // Using para o Use Case de AutoSaveFlashCard
 using AutoSaveFlashCardUseCase = FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
-using CreateFlashCardDto = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.CreateFlashCard.CreateFlashCardDto;
-using DeleteFlashCard_Handler = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.DeleteFlashCard.Handler;
-using DeleteFlashCard_Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.DeleteFlashCard.Request;
+using CreateFlashCardDto = FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.CreateFlashCardDto;
+using DeleteFlashCard_Handler = FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard.Handler;
+using DeleteFlashCard_Request = FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard.Request;
 
 
-using Handler = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.CreateFlashCard.Handler;
-using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.CreateFlashCard.Request;
+using Handler = FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Handler;
+using Request = FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Request;
 
 
 namespace TestxUnit;
@@ -56,7 +57,7 @@ public class FlashCardUseCasesTests
     [Fact]
     public async Task DeleteFlashCard_HappyPath_Returns200()
     {
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.DeleteFlashCard.Contracts.IRepository>();
+        var repo = new Mock<FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard.Contracts.IRepository>();
         var card = MakeCard();
         var id = card.Id;
         repo.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
@@ -111,15 +112,15 @@ public class FlashCardUseCasesTests
         var initialETag = GenerateETag(card.Statement);
         var newStatement = "Updated content";
 
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
+        var repo = new Mock<FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
         // CORREÇÃO: Mock configurado para o método correto (GetByIdAndOwnerAsync).
         repo.Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
         repo.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
-        var handler = new AutoSaveFlashCardUseCase.Handler(repo.Object);
+        var handler = new AutoSaveFlashCard_Handler(repo.Object);
 
         // CORREÇÃO: O construtor do Request foi ajustado para passar todos os parâmetros necessários.
-        var request = new AutoSaveFlashCardUseCase.Request(
+        var request = new AutoSaveFlashCard_Request(
             card.Id,
             newStatement,
             user.Id,
@@ -144,13 +145,13 @@ public class FlashCardUseCasesTests
         var user = MakeUser();
         var cardId = Guid.NewGuid();
 
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
+        var repo = new Mock<FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
         // CORREÇÃO: O mock agora retorna null para simular card não encontrado ou de outro dono.
         repo.Setup(r => r.GetByIdAndOwnerAsync(cardId, user.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync((FlashCard?)null);
 
-        var handler = new AutoSaveFlashCardUseCase.Handler(repo.Object);
-        var request = new AutoSaveFlashCardUseCase.Request(cardId, "content", user.Id, "any-etag");
+        var handler = new AutoSaveFlashCard_Handler(repo.Object);
+        var request = new AutoSaveFlashCard_Request(cardId, "content", user.Id, "any-etag");
 
         // Act
         var response = await handler.Handle(request, CancellationToken.None);
@@ -169,11 +170,11 @@ public class FlashCardUseCasesTests
         var serverETag = GenerateETag(card.Statement);
         var clientETag = "W/\"stale-etag-from-client\""; // ETag obsoleto
 
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
+        var repo = new Mock<FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
         repo.Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
 
-        var handler = new AutoSaveFlashCardUseCase.Handler(repo.Object);
-        var request = new AutoSaveFlashCardUseCase.Request(card.Id, "New content", user.Id, clientETag);
+        var handler = new AutoSaveFlashCard_Handler(repo.Object);
+        var request = new AutoSaveFlashCard_Request(card.Id, "New content", user.Id, clientETag);
 
         // Act
         var response = await handler.Handle(request, CancellationToken.None);
@@ -192,11 +193,11 @@ public class FlashCardUseCasesTests
         var card = MakeCard(user, "Same old content");
         var initialETag = GenerateETag(card.Statement);
 
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
+        var repo = new Mock<FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
         repo.Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
 
-        var handler = new AutoSaveFlashCardUseCase.Handler(repo.Object);
-        var request = new AutoSaveFlashCardUseCase.Request(card.Id, card.Statement, user.Id, initialETag);
+        var handler = new AutoSaveFlashCard_Handler(repo.Object);
+        var request = new AutoSaveFlashCard_Request(card.Id, card.Statement, user.Id, initialETag);
 
         // Act
         var response = await handler.Handle(request, CancellationToken.None);
@@ -218,12 +219,12 @@ public class FlashCardUseCasesTests
         var card = MakeCard(user, "Initial content");
         var initialETag = GenerateETag(card.Statement);
 
-        var repo = new Mock<FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
+        var repo = new Mock<FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Contracts.IRepository>();
         repo.Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
         repo.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new Exception("DB error"));
 
-        var handler = new AutoSaveFlashCardUseCase.Handler(repo.Object);
-        var request = new AutoSaveFlashCardUseCase.Request(card.Id, "New content", user.Id, initialETag);
+        var handler = new AutoSaveFlashCard_Handler(repo.Object);
+        var request = new AutoSaveFlashCard_Request(card.Id, "New content", user.Id, initialETag);
 
         // Act
         var response = await handler.Handle(request, CancellationToken.None);

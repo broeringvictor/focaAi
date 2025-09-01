@@ -1,4 +1,4 @@
-using FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings.Contracts;
+using FocaAi.Application.StudyContext.Questions.GenerateEmbeddings.Contracts;
 using Microsoft.Extensions.Logging;
 using Microsoft.ML.Tokenizers;
 using OpenAI.Embeddings;

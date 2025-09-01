@@ -1,4 +1,4 @@
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Save.SaveQuestions;
+using FocaAi.Application.StudyContext.FlashCard.Save.SaveQuestions;
 using FocaAi.WebApi.Extensions;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;

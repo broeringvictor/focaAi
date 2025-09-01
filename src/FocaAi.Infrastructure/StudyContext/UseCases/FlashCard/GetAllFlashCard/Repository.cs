@@ -1,7 +1,7 @@
+using FocaAi.Application.StudyContext.FlashCard.Default.GetAllFlashCard;
+using FocaAi.Application.StudyContext.FlashCard.Default.GetAllFlashCard.Contracts;
 using FocaAi.Domain.SharedContext.ValueObjects;
 using FocaAi.Domain.StudyContext.Enums;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetAllFlashCard;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetAllFlashCard.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

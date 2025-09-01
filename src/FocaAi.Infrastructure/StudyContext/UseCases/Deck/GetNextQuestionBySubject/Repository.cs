@@ -3,15 +3,16 @@ using FocaAi.Domain.StudyContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Contracts_IRepository = FocaAi.Application.StudyContext.Deck.GetNextQuestionBySubject.Contracts.IRepository;
 // Certifique-se de que o namespace da interface está correto
-using IRepository = FocaAi.Domain.StudyContext.UseCases.Deck.GetNextQuestionBySubject.Contracts.IRepository;
+using IRepository = FocaAi.Application.StudyContext.Deck.GetNextQuestionBySubject.Contracts.IRepository;
 
 namespace FocaAi.Infrastructure.StudyContext.UseCases.Deck.GetNextQuestionBySubject;
 
 /// <summary>
 /// Implementação do repositório para o caso de uso de obtenção da próxima questão para estudo.
 /// </summary>
-public class Repository(AppDbContext context) : IRepository
+public class Repository(AppDbContext context) : Contracts_IRepository
 {
     /// <inheritdoc />
     public async Task<List<Guid>> GetQuestionIdsBySubjectAsync(LawSubject subject, CancellationToken cancellationToken)

@@ -1,7 +1,7 @@
 using System.Security.Claims;
+using FocaAi.Application.StudyContext.FlashCard.Default.GetAllFlashCard;
 using FocaAi.Domain.SharedContext.ValueObjects;
 using FocaAi.Domain.StudyContext.Enums;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetAllFlashCard;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

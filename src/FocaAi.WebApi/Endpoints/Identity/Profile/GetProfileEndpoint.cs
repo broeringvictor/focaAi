@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using FocaAi.Application.IdentityContext.UseCases.Profile.Get;
+using FocaAi.Application.IdentityContext.Profile.Get;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 

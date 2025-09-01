@@ -2,7 +2,7 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using FocaAi.Application.IdentityContext.UseCases.Auth.Shared.Contracts;
+using FocaAi.Domain.IdentityContext.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Infrastructure.Configuration;
 using Microsoft.Extensions.Options;

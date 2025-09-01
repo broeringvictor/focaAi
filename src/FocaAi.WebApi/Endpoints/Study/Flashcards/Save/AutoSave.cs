@@ -3,7 +3,10 @@ using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 // Importante para usar o método de extensão .GetuserId()
-using AutoSaveFlashcard = FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
+
+using AutoSaveFlashCardDto = FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.AutoSaveFlashCardDto;
+using Request = FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Request;
+using Response = FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Response;
 
 namespace FocaAi.WebApi.Endpoints.Study.Flashcards.Save;
 
@@ -15,7 +18,7 @@ public static partial class StudyEndpoints
             .WithName("Autosave")
             .WithSummary("Auto-save")
             .WithDescription("Atualiza o statement do FlashCard de forma idempotente; retorna ETag do conteúdo")
-            .Produces<AutoSaveFlashcard.Response>()
+            .Produces<Response>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound)
@@ -24,10 +27,10 @@ public static partial class StudyEndpoints
             .RequireAuthorization();
     }
 
-    public static async Task<Results<Ok<AutoSaveFlashcard.Response>, ProblemHttpResult>>
+    public static async Task<Results<Ok<Response>, ProblemHttpResult>>
         AutosaveFlashcardEndpoint(
             [FromRoute] Guid id,
-            [FromBody] AutoSaveFlashcard.AutoSaveFlashCardDto dto,
+            [FromBody] AutoSaveFlashCardDto dto,
             [FromServices] IMediator mediator,
             HttpContext httpContext)
     {
@@ -40,7 +43,7 @@ public static partial class StudyEndpoints
 
         var etag = httpContext.Request.Headers["If-Match"].ToString();
 
-        var request = new AutoSaveFlashcard.Request(
+        var request = new Request(
             id,
             dto.Statement,
             userId, // Usamos .Value porque userId agora é um long?

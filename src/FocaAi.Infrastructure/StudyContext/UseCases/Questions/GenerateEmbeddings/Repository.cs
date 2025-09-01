@@ -1,5 +1,5 @@
+using FocaAi.Application.StudyContext.Questions.GenerateEmbeddings.Contracts;
 using FocaAi.Domain.StudyContext.Entities;
-using FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

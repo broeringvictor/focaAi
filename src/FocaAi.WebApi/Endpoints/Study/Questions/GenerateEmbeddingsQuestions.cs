@@ -1,7 +1,9 @@
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using GenerateEmbeddingsDomain = FocaAi.Domain.StudyContext.UseCases.Questions.GenerateEmbeddings;
+
+using Request = FocaAi.Application.StudyContext.Questions.GenerateEmbeddings.Request;
+using Response = FocaAi.Application.StudyContext.Questions.GenerateEmbeddings.Response;
 
 namespace FocaAi.WebApi.Endpoints.Study.Questions;
 
@@ -14,13 +16,13 @@ public static partial class StudyQuestionsEndpoints
             .WithSummary("Gera embeddings OpenAI para questões sem embedding")
             .WithDescription(
                 "Processa em batch as questões sem vetor e persiste embeddings normalizados em varbinary(6144)")
-            .Produces<GenerateEmbeddingsDomain.Response>()
+            .Produces<Response>()
             .ProducesProblem(StatusCodes.Status500InternalServerError);
     }
 
-    private static async Task<Results<Ok<GenerateEmbeddingsDomain.Response>, ProblemHttpResult>>
+    private static async Task<Results<Ok<Response>, ProblemHttpResult>>
         GenerateEmbeddingsEndpoint(
-            [FromBody] GenerateEmbeddingsDomain.Request request,
+            [FromBody] Request request,
             [FromServices] IMediator mediator)
     {
         var resp = await mediator.Send(request);

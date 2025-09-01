@@ -1,21 +1,21 @@
 using System.Security.Cryptography;
 using System.Text;
+using FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard;
+using FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Contracts;
 using FocaAi.Domain.StudyContext.Entities;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts;
 using Moq;
 
 namespace TestxUnit.StudyContext.Flashcards.Handler;
 
 public class AutoSaveHandler
 {
-    private readonly FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Handler _handler;
+    private readonly FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Handler _handler;
     private readonly Mock<IRepository> _repositoryMock;
 
     public AutoSaveHandler()
     {
         _repositoryMock = new Mock<IRepository>();
-        _handler = new FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Handler(_repositoryMock.Object);
+        _handler = new FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Handler(_repositoryMock.Object);
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-using FocaAi.Application.IdentityContext.UseCases.Email.ResendConfirmation;
+using FocaAi.Application.IdentityContext.Email.ResendConfirmation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 

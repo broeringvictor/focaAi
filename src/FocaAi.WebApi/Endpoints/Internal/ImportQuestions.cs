@@ -2,8 +2,8 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using FocaAi.Application.StudyContext.Questions.ImportQuestions;
 using FocaAi.Domain.StudyContext.Enums;
-using FocaAi.Domain.StudyContext.UseCases.Questions.ImportQuestions;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 

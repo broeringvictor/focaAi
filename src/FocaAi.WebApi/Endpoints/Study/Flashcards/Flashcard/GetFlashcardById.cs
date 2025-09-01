@@ -3,8 +3,8 @@ using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetByIdFlashCard.Request;
-using Response = FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetByIdFlashCard.Response;
+using Request = FocaAi.Application.StudyContext.FlashCard.Default.GetByIdFlashCard.Request;
+using Response = FocaAi.Application.StudyContext.FlashCard.Default.GetByIdFlashCard.Response;
 
 namespace FocaAi.WebApi.Endpoints.Study.Flashcards.Flashcard;
 

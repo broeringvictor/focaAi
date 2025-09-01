@@ -20,12 +20,25 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="IdentityContext\Attributes\" />
-      <Folder Include="IdentityContext\Enums\" />
-      <Folder Include="IdentityContext\ValueObjects\" />
-      <Folder Include="SharedContext\UseCases\Contracts\" />
+      <Folder Include="SharedContext\UseCases\" />
+      <Folder Include="StudyContext\UseCases\Deck\GetNextQuestionBySubject\Contracts\" />
+      <Folder Include="StudyContext\UseCases\Deck\ReviewQuestion\Contracts\" />
+      <Folder Include="StudyContext\UseCases\FlashCard\AutoSaveFlashCard\Contracts\" />
       <Folder Include="StudyContext\UseCases\FlashCard\Default\" />
+      <Folder Include="StudyContext\UseCases\FlashCard\Default\CreateFlashCard\Contracts\" />
+      <Folder Include="StudyContext\UseCases\FlashCard\Default\DeleteFlashCard\Contracts\" />
+      <Folder Include="StudyContext\UseCases\FlashCard\Default\GetAllFlashCard\Contracts\" />
+      <Folder Include="StudyContext\UseCases\FlashCard\Default\GetByIdFlashCard\Contracts\" />
+      <Folder Include="StudyContext\UseCases\FlashCard\Default\Summary\Contracts\" />
+      <Folder Include="StudyContext\UseCases\FlashCard\IA\GenerateEmbeddings\Contracts\" />
+      <Folder Include="StudyContext\UseCases\FlashCard\IA\HasEmbeddings\Contracts\" />
+      <Folder Include="StudyContext\UseCases\FlashCard\IA\VectorSearch\Contracts\" />
       <Folder Include="StudyContext\UseCases\FlashCard\Save\" />
+      <Folder Include="StudyContext\UseCases\FlashCard\Save\SaveQuestions\Contracts\" />
+      <Folder Include="StudyContext\UseCases\Questions\ClassifySubjects\Contracts\" />
+      <Folder Include="StudyContext\UseCases\Questions\GenerateEmbeddings\Contracts\" />
+      <Folder Include="StudyContext\UseCases\Questions\ImportQuestions\Contracts\" />
+      <Folder Include="StudyContext\UseCases\Questions\VectorSearch\Contracts\" />
     </ItemGroup>
 
 </Project>

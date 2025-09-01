@@ -1,6 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using FocaAi.Application.IdentityContext.UseCases.Password.Forgot.VerifyByEmail;
+using FocaAi.Application.IdentityContext.Password.Forgot.VerifyByEmail;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Password;
 

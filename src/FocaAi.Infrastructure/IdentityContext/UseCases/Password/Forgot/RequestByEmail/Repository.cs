@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Identity;
-using FocaAi.Application.IdentityContext.UseCases.Password.Forgot.RequestByEmail.Contracts;
+using FocaAi.Application.IdentityContext.Password.Forgot.RequestByEmail.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
 
 namespace FocaAi.Infrastructure.IdentityContext.UseCases.Password.Forgot.RequestByEmail;

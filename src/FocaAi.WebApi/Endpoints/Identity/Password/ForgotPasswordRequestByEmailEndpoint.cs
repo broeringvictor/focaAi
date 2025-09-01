@@ -1,7 +1,7 @@
-using FocaAi.Application.IdentityContext.UseCases.Password.Forgot.RequestByEmail;
+using FocaAi.Application.IdentityContext.Password.Forgot.RequestByEmail;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Request = FocaAi.Application.IdentityContext.UseCases.Password.Forgot.RequestByEmail.Request;
+using Request = FocaAi.Application.IdentityContext.Password.Forgot.RequestByEmail.Request;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Password;
 

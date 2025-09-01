@@ -1,0 +1,20 @@
+namespace FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard;
+
+public class Response : SharedContext.Responses.Response
+{
+    public Response(string message, int statusCode)
+    {
+        Message = message;
+        StatusCode = statusCode;
+    }
+
+    public Response(string message)
+    {
+        Message = message;
+        StatusCode = 200;
+    }
+
+    // Added for autosave ETag groundwork
+    public string? ETag { get; set; }
+    public string? ContentHash { get; set; }
+}

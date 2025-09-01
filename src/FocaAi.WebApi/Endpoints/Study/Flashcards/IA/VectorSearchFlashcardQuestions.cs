@@ -1,9 +1,9 @@
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using FlashcardVectorSearchDto = FocaAi.Domain.StudyContext.UseCases.FlashCard.IA.VectorSearch.FlashcardVectorSearchDto;
-using Request = FocaAi.Domain.StudyContext.UseCases.FlashCard.IA.VectorSearch.Request;
-using Response = FocaAi.Domain.StudyContext.UseCases.FlashCard.IA.VectorSearch.Response;
+using FlashcardVectorSearchDto = FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch.FlashcardVectorSearchDto;
+using Request = FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch.Request;
+using Response = FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch.Response;
 
 
 namespace FocaAi.WebApi.Endpoints.Study.Flashcards.IA;

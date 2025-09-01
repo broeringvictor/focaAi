@@ -1,5 +1,5 @@
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.Summary;
-using FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.Summary.Contracts;
+using FocaAi.Application.StudyContext.FlashCard.Default.Summary;
+using FocaAi.Application.StudyContext.FlashCard.Default.Summary.Contracts;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
