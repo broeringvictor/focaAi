@@ -6,7 +6,7 @@ namespace FocaAi.Domain.StudyContext.ValueObjects;
 /// <summary>
 ///     Value Object que representa uma imagem, contendo a sua URL e um nome descritivo.
 /// </summary>
-public class Image : ValueObject
+public record Image : ValueObject
 {
     /// <summary>
     ///     Construtor para o Entity Framework.

@@ -6,7 +6,7 @@ namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetAllFlashCard.
 public interface IRepository
 {
     Task<PaginedResponse> GetAllFlashCardsAsync(
-        long userId,
+        Guid userId,
         LawSubject? subjectsId, // opcional
         PaginedRequest paginedRequest,
         string sort,

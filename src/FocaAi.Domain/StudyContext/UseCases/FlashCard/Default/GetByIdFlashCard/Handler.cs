@@ -10,7 +10,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         Entities.FlashCard? card;
         try
         {
-            card = await repository.GetByIdAsync(request.Id, request.UserId, cancellationToken);
+            card = await repository.GetByIdAsync(request.Id, request.userId, cancellationToken);
             if (card is null)
             {
                 var resp = new Response("FlashCard não encontrado", 404);
@@ -27,7 +27,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
 
         var data = new ResponseData(
             card.Id,
-            card.UserId,
+            card.userId,
             card.Title,
             card.SubjectsId,
             card.Questions.Select(q => q.Id).ToList(),

@@ -7,12 +7,12 @@ namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.Summary;
 
 public class Repository(AppDbContext context) : IRepository
 {
-    public async Task<List<ResponseItem>> GetSummaryAsync(long userId, CancellationToken cancellationToken)
+    public async Task<List<ResponseItem>> GetSummaryAsync(Guid userId, CancellationToken cancellationToken)
     {
         // Simplified for EF translation: single aggregate per field
         return await context.FlashCards
             .AsNoTracking()
-            .Where(f => f.UserId == userId)
+            .Where(f => f.userId == userId)
             .GroupBy(f => f.SubjectsId)
             .Select(g => new
             {

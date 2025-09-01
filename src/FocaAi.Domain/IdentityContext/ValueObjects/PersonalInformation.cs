@@ -3,7 +3,7 @@ using FocaAi.Domain.SharedContext.ValueObjects.Documents;
 
 namespace FocaAi.Domain.IdentityContext.ValueObjects;
 
-public class PersonalInformation : ValueObject
+public record PersonalInformation : ValueObject
 {
     public DateTime? BirthDate { get; private set; }
 

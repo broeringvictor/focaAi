@@ -107,7 +107,7 @@ public class AutosaveEndpointTests
     ///     MÉTODO HELPER NOVO: Cria um HttpContext com um usuário autenticado e um ID específico.
     ///     Isso é essencial para passar na verificação de autorização do endpoint.
     /// </summary>
-    private static HttpContext CreateAuthenticatedContext(long userId)
+    private static HttpContext CreateAuthenticatedContext(Guid userId)
     {
         var claims = new[] { new Claim(ClaimTypes.NameIdentifier, userId.ToString()) };
         var identity = new ClaimsIdentity(claims, "TestAuth");

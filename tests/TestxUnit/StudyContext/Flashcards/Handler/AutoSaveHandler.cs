@@ -25,7 +25,7 @@ public class AutoSaveHandler
         // Arrange
         var request = new Request(Guid.NewGuid(), "some statement", 1L, "any-etag");
         _repositoryMock
-            .Setup(r => r.GetByIdAndOwnerAsync(request.Id, request.UserId, It.IsAny<CancellationToken>()))
+            .Setup(r => r.GetByIdAndOwnerAsync(request.Id, request.userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((FlashCard?)null);
 
         // Act

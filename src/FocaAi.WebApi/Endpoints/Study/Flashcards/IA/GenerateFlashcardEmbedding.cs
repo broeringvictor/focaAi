@@ -31,10 +31,10 @@ public static partial class StudyEndpoints
                           ?? httpContext.User.FindFirst("sub")
                           ?? httpContext.User.FindFirst("id");
 
-        if (userIdClaim is null || !long.TryParse(userIdClaim.Value, out var userId))
+        if (userIdClaim is null || !Guid.TryParse(userIdClaim.Value, out var userId))
             return TypedResults.Problem(
                 statusCode: StatusCodes.Status401Unauthorized,
-                detail: "UserId não encontrado ou inválido no token.");
+                detail: "userId não encontrado ou inválido no token.");
 
         var request = new Request(userId, id);
         var response = await mediator.Send(request);

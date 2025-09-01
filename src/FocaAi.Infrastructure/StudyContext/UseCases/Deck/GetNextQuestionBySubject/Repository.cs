@@ -24,7 +24,7 @@ public class Repository(AppDbContext context) : IRepository
     }
 
     /// <inheritdoc />
-    public async Task<UserQuestionProgress?> GetMostOverdueReviewAsync(long userId, List<Guid> questionIds, CancellationToken cancellationToken)
+    public async Task<UserQuestionProgress?> GetMostOverdueReviewAsync(Guid userId, List<Guid> questionIds, CancellationToken cancellationToken)
     {
         // Se a lista de Ids for vazia, não há o que buscar.
         if (questionIds.Count == 0)
@@ -32,7 +32,7 @@ public class Repository(AppDbContext context) : IRepository
             
         return await context.UserQuestionProgresses
             .AsNoTracking()
-            .Where(p => p.UserId == userId &&
+            .Where(p => p.userId == userId &&
                         questionIds.Contains(p.QuestionId) &&
                         p.NextReviewDate <= DateTime.UtcNow)
             .OrderBy(p => p.NextReviewDate) // A data mais antiga primeiro
@@ -40,7 +40,7 @@ public class Repository(AppDbContext context) : IRepository
     }
 
     /// <inheritdoc />
-    public async Task<Question?> GetFirstNewQuestionAsync(long userId, List<Guid> questionIds, CancellationToken cancellationToken)
+    public async Task<Question?> GetFirstNewQuestionAsync(Guid userId, List<Guid> questionIds, CancellationToken cancellationToken)
     {
          // Se a lista de Ids for vazia, não há o que buscar.
         if (questionIds.Count == 0)
@@ -52,7 +52,7 @@ public class Repository(AppDbContext context) : IRepository
         return await context.Questions
             .AsNoTracking()
             .Where(q => questionIds.Contains(q.Id) &&
-                        !context.UserQuestionProgresses.Any(p => p.UserId == userId && p.QuestionId == q.Id))
+                        !context.UserQuestionProgresses.Any(p => p.userId == userId && p.QuestionId == q.Id))
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -71,7 +71,7 @@ public class Repository(AppDbContext context) : IRepository
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<ExtendIdentityUser?> GetUserByIdAsync(long userId, CancellationToken cancellationToken)
+    public async Task<ExtendIdentityUser?> GetUserByIdAsync(Guid userId, CancellationToken cancellationToken)
     {
         return await context.Users.FindAsync(new object[] { userId }, cancellationToken: cancellationToken);
     }

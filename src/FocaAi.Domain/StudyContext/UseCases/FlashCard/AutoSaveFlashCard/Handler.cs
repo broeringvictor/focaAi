@@ -13,7 +13,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
     {
         // 1. AUTHORIZATION: Fetch the card ensuring it belongs to the authenticated user.
         // NOTE: This assumes your repository has a method like GetByIdAndOwnerAsync.
-        var card = await repository.GetByIdAndOwnerAsync(request.Id, request.UserId, cancellationToken);
+        var card = await repository.GetByIdAndOwnerAsync(request.Id, request.userId, cancellationToken);
         if (card is null)
             return new Response("FlashCard não encontrado ou pertence a outro usuário", 404);
 

@@ -19,7 +19,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         ExtendIdentityUser? user;
         try
         {
-            user = await repository.GetUserByIdAsync(request.UserId, cancellationToken);
+            user = await repository.GetUserByIdAsync(request.userId, cancellationToken);
             if (user is null)
             {
                 var notFound = new Response("Usuário não encontrado", 404);
@@ -88,7 +88,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
 
         return new Response(
             "FlashCard criado",
-            new ResponseData(card.Id, card.UserId, card.Statement, card.Title, card.SubjectsId)
+            new ResponseData(card.Id, card.userId, card.Statement, card.Title, card.SubjectsId)
         );
     }
 }

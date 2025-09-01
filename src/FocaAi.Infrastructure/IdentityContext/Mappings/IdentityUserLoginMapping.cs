@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace FocaAi.Infrastructure.IdentityContext.Mappings;
 
 public class IdentityUserLoginMapping
-    : IEntityTypeConfiguration<IdentityUserLogin<long>>
+    : IEntityTypeConfiguration<IdentityUserLogin<Guid>>
 {
-    public void Configure(EntityTypeBuilder<IdentityUserLogin<long>> builder)
+    public void Configure(EntityTypeBuilder<IdentityUserLogin<Guid>> builder)
     {
         builder.ToTable("IdentityUserLogin");
         builder.HasKey(l => new { l.LoginProvider, l.ProviderKey });

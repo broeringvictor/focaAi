@@ -2,5 +2,5 @@ namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.IA.HasEmbeddings.Contrac
 
 public interface IRepository
 {
-    Task<bool> CheckIfEmbeddingsExistForUserAsync(Guid id, long userId, CancellationToken cancellationToken);
+    Task<bool> CheckIfEmbeddingsExistForUserAsync(Guid id, Guid userId, CancellationToken cancellationToken);
 }

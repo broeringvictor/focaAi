@@ -22,7 +22,7 @@ public sealed class Handler(
     public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
     {
         // 1. Buscar o FlashCard específico pelo ID.
-        var flashCard = await repository.GetByIdAsync(request.FlashcardId, request.UserId, cancellationToken);
+        var flashCard = await repository.GetByIdAsync(request.FlashcardId, request.userId, cancellationToken);
         if (flashCard is null)
             return new Response("FlashCard não encontrado.", 404);
 

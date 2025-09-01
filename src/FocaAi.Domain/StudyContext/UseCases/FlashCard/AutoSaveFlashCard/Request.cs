@@ -7,5 +7,5 @@ namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
 public record Request(
     Guid Id,
     string Statement,
-    long UserId,
+    Guid? userId,
     string? ETag) : IRequest<Response>;

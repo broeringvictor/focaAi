@@ -125,7 +125,7 @@ namespace FocaAi.WebApi.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    UserId = table.Column<long>(type: "bigint", nullable: false),
+                    userId = table.Column<long>(type: "bigint", nullable: false),
                     ClaimType = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     ClaimValue = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true)
                 },
@@ -133,8 +133,8 @@ namespace FocaAi.WebApi.Migrations
                 {
                     table.PrimaryKey("PK_IdentityClaim", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_IdentityClaim_Identity_UserId",
-                        column: x => x.UserId,
+                        name: "FK_IdentityClaim_Identity_userId",
+                        column: x => x.userId,
                         principalTable: "Identity",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -147,14 +147,14 @@ namespace FocaAi.WebApi.Migrations
                     LoginProvider = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
                     ProviderKey = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
                     ProviderDisplayName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
-                    UserId = table.Column<long>(type: "bigint", nullable: false)
+                    userId = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_IdentityUserLogin", x => new { x.LoginProvider, x.ProviderKey });
                     table.ForeignKey(
-                        name: "FK_IdentityUserLogin_Identity_UserId",
-                        column: x => x.UserId,
+                        name: "FK_IdentityUserLogin_Identity_userId",
+                        column: x => x.userId,
                         principalTable: "Identity",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -164,17 +164,17 @@ namespace FocaAi.WebApi.Migrations
                 name: "IdentityUserToken",
                 columns: table => new
                 {
-                    UserId = table.Column<long>(type: "bigint", nullable: false),
+                    userId = table.Column<long>(type: "bigint", nullable: false),
                     LoginProvider = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
                     Name = table.Column<string>(type: "nvarchar(180)", maxLength: 180, nullable: false),
                     Value = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_IdentityUserToken", x => new { x.UserId, x.LoginProvider, x.Name });
+                    table.PrimaryKey("PK_IdentityUserToken", x => new { x.userId, x.LoginProvider, x.Name });
                     table.ForeignKey(
-                        name: "FK_IdentityUserToken_Identity_UserId",
-                        column: x => x.UserId,
+                        name: "FK_IdentityUserToken_Identity_userId",
+                        column: x => x.userId,
                         principalTable: "Identity",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -205,12 +205,12 @@ namespace FocaAi.WebApi.Migrations
                 name: "IdentityUserRole",
                 columns: table => new
                 {
-                    UserId = table.Column<long>(type: "bigint", nullable: false),
+                    userId = table.Column<long>(type: "bigint", nullable: false),
                     RoleId = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_IdentityUserRole", x => new { x.UserId, x.RoleId });
+                    table.PrimaryKey("PK_IdentityUserRole", x => new { x.userId, x.RoleId });
                     table.ForeignKey(
                         name: "FK_IdentityUserRole_IdentityRole_RoleId",
                         column: x => x.RoleId,
@@ -218,8 +218,8 @@ namespace FocaAi.WebApi.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_IdentityUserRole_Identity_UserId",
-                        column: x => x.UserId,
+                        name: "FK_IdentityUserRole_Identity_userId",
+                        column: x => x.userId,
                         principalTable: "Identity",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -247,7 +247,7 @@ namespace FocaAi.WebApi.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    UserId = table.Column<long>(type: "bigint", nullable: false),
+                    userId = table.Column<long>(type: "bigint", nullable: false),
                     Statement = table.Column<string>(type: "NVARCHAR(MAX)", nullable: false),
                     Title = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     SubjectsId = table.Column<int>(type: "int", nullable: true)
@@ -256,8 +256,8 @@ namespace FocaAi.WebApi.Migrations
                 {
                     table.PrimaryKey("PK_FlashCard", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_FlashCard_Identity_UserId",
-                        column: x => x.UserId,
+                        name: "FK_FlashCard_Identity_userId",
+                        column: x => x.userId,
                         principalTable: "Identity",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -384,7 +384,7 @@ namespace FocaAi.WebApi.Migrations
                 name: "UserQuestionProgress",
                 columns: table => new
                 {
-                    UserId = table.Column<long>(type: "bigint", nullable: false),
+                    userId = table.Column<long>(type: "bigint", nullable: false),
                     QuestionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     EaseFactor = table.Column<double>(type: "float", nullable: false),
                     IntervalDays = table.Column<int>(type: "int", nullable: false),
@@ -394,10 +394,10 @@ namespace FocaAi.WebApi.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_UserQuestionProgress", x => new { x.UserId, x.QuestionId });
+                    table.PrimaryKey("PK_UserQuestionProgress", x => new { x.userId, x.QuestionId });
                     table.ForeignKey(
-                        name: "FK_UserQuestionProgress_Identity_UserId",
-                        column: x => x.UserId,
+                        name: "FK_UserQuestionProgress_Identity_userId",
+                        column: x => x.userId,
                         principalTable: "Identity",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
@@ -434,9 +434,9 @@ namespace FocaAi.WebApi.Migrations
                 column: "SubjectsId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_FlashCard_UserId",
+                name: "IX_FlashCard_userId",
                 table: "FlashCard",
-                column: "UserId");
+                column: "userId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_FlashCardImage_FlashCardId",
@@ -463,9 +463,9 @@ namespace FocaAi.WebApi.Migrations
                 filter: "[NormalizedUserName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_IdentityClaim_UserId",
+                name: "IX_IdentityClaim_userId",
                 table: "IdentityClaim",
-                column: "UserId");
+                column: "userId");
 
             migrationBuilder.CreateIndex(
                 name: "RoleNameIndex",
@@ -480,9 +480,9 @@ namespace FocaAi.WebApi.Migrations
                 column: "RoleId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_IdentityUserLogin_UserId",
+                name: "IX_IdentityUserLogin_userId",
                 table: "IdentityUserLogin",
-                column: "UserId");
+                column: "userId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_IdentityUserRole_RoleId",

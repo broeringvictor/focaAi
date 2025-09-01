@@ -10,13 +10,13 @@ namespace FocaAi.Infrastructure.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<
         ExtendIdentityUser,
-        IdentityRole<long>,
-        long,
-        IdentityUserClaim<long>,
-        IdentityUserRole<long>,
-        IdentityUserLogin<long>,
-        IdentityRoleClaim<long>,
-        IdentityUserToken<long>
+        IdentityRole<Guid>,
+        Guid,
+        IdentityUserClaim<Guid>,
+        IdentityUserRole<Guid>,
+        IdentityUserLogin<Guid>,
+        IdentityRoleClaim<Guid>,
+        IdentityUserToken<Guid>
     >(options)
 {
     public DbSet<FlashCard> FlashCards { get; set; } = null!;

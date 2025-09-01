@@ -6,11 +6,11 @@ namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.SaveQuestions;
 
 public class Repository(AppDbContext context) : IRepository
 {
-    public async Task<Domain.StudyContext.Entities.FlashCard?> GetByIdAsync(Guid id, long userId,
+    public async Task<Domain.StudyContext.Entities.FlashCard?> GetByIdAsync(Guid id, Guid? userId,
         CancellationToken cancellationToken)
     {
         return await context.FlashCards
-            .FirstOrDefaultAsync(f => f.Id == id && f.UserId == userId, cancellationToken);
+            .FirstOrDefaultAsync(f => f.Id == id && f.userId == userId, cancellationToken);
     }
 
 

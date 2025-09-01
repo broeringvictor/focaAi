@@ -98,4 +98,9 @@ public static class Sm2InspiredAlgorithm
         double updatedEaseFactor = oldEaseFactor + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
         return Math.Max(MinEaseFactor, updatedEaseFactor);
     }
+
+    public static ReviewResult CalculateNextReview(double currentProgressEaseFactor, int currentProgressIntervalDays, CardStatus currentProgressCardStatus, int currentProgressLapsedCount, AnswerQuality aggregatedQuality)
+    {
+        throw new NotImplementedException();
+    }
 }

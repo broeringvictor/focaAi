@@ -21,7 +21,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
     /// 3. Caso não haja revisão vencida, busca a primeira questão nova e cria o progresso inicial.
     /// 4. Se não houver itens para revisar nem novas questões, retorna resposta indicando que o usuário está em dia.
     /// </summary>
-    /// <param name="request">Objeto que contém dados da requisição (UserId e Subject).</param>
+    /// <param name="request">Objeto que contém dados da requisição (userId e Subject).</param>
     /// <param name="cancellationToken">Token para cancelamento da operação assíncrona.</param>
     /// <returns>
     /// Uma instância de <see cref="Response"/> contendo:
@@ -40,7 +40,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
 
         // --- Lógica de Curadoria ---
         // Prioridade 1: Buscar a revisão mais vencida.
-        var overdueReview = await repository.GetMostOverdueReviewAsync(request.UserId, candidateQuestionIds, cancellationToken);
+        var overdueReview = await repository.GetMostOverdueReviewAsync(request.userId, candidateQuestionIds, cancellationToken);
         if (overdueReview is not null)
         {
             var questionToReview = await repository.GetQuestionByIdAsync(overdueReview.QuestionId, cancellationToken);
@@ -58,10 +58,10 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
             return new Response("Questão de revisão encontrada.", data);
         }
 
-        var newQuestion = await repository.GetFirstNewQuestionAsync(request.UserId, candidateQuestionIds, cancellationToken);
+        var newQuestion = await repository.GetFirstNewQuestionAsync(request.userId, candidateQuestionIds, cancellationToken);
         if (newQuestion is not null)
         {
-            var user = await repository.GetUserByIdAsync(request.UserId, cancellationToken);
+            var user = await repository.GetUserByIdAsync(request.userId, cancellationToken);
             if (user is null)
                 return new Response("Usuário da requisição não encontrado.", 404);
 

@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace FocaAi.Infrastructure.IdentityContext.Mappings;
 
 public class IdentityRoleMapping
-    : IEntityTypeConfiguration<IdentityRole<long>>
+    : IEntityTypeConfiguration<IdentityRole<Guid>>
 {
-    public void Configure(EntityTypeBuilder<IdentityRole<long>> builder)
+    public void Configure(EntityTypeBuilder<IdentityRole<Guid>> builder)
     {
         builder.ToTable("IdentityRole");
         builder.HasKey(r => r.Id);

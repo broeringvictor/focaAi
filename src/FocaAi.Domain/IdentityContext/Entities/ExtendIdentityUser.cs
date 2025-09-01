@@ -7,7 +7,7 @@ namespace FocaAi.Domain.IdentityContext.Entities;
 ///     Representa um usuário no sistema. Responsável pela autenticação,
 ///     gerenciamento de perfil e permissões.
 /// </summary>
-public class ExtendIdentityUser : IdentityUser<long>
+public class ExtendIdentityUser : IdentityUser<Guid>
 {
     public string? FullName { get; set; } = string.Empty;
 

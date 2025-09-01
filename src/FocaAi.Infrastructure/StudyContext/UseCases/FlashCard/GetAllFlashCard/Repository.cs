@@ -10,7 +10,7 @@ namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.GetAllFlashCard;
 public class Repository(AppDbContext context) : IRepository
 {
     public async Task<PaginedResponse> GetAllFlashCardsAsync(
-        long userId,
+        Guid userId,
         LawSubject? subjectsId,
         PaginedRequest paginedRequest,
         string sort,
@@ -19,7 +19,7 @@ public class Repository(AppDbContext context) : IRepository
     {
         var query = context.FlashCards
             .AsNoTracking()
-            .Where(f => f.UserId == userId);
+            .Where(f => f.userId == userId);
 
         if (subjectsId.HasValue) query = query.Where(f => f.SubjectsId == subjectsId.Value);
 

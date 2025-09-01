@@ -35,7 +35,7 @@ public class FlashCard : Entity
         LawSubject? subjectsId = null)
     {
         ExtendIdentityUser = extendIdentityUser;
-        UserId = extendIdentityUser.Id;
+        userId = extendIdentityUser.Id;
         Statement = statement;
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
         SubjectsId = subjectsId;
@@ -61,7 +61,7 @@ public class FlashCard : Entity
     /// </summary>
     public ExtendIdentityUser ExtendIdentityUser { get; private set; }
 
-    public long UserId { get; private set; }
+    public Guid userId { get; private set; }
 
     public string Statement { get; set; }
 

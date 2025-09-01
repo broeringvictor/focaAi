@@ -70,7 +70,7 @@ public static class ServiceExtensionsBuilderJwtIdentity
             });
 
         // Register Identity services
-        services.AddIdentity<ExtendIdentityUser, IdentityRole<long>>(options =>
+        services.AddIdentity<ExtendIdentityUser, IdentityRole<Guid>>(options =>
             {
                 // Enforce password rules - For example: P@ssw0rd
                 options.Password.RequiredLength = 8;

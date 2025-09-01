@@ -14,7 +14,7 @@ public interface IRepository
     /// <returns>
     ///     A entidade FlashCard se encontrada e pertencente ao usuário; caso contrário, retorna null.
     /// </returns>
-    Task<Entities.FlashCard?> GetByIdAndOwnerAsync(Guid id, long ownerId, CancellationToken cancellationToken);
+    Task<Entities.FlashCard?> GetByIdAndOwnerAsync(Guid id, Guid? ownerId, CancellationToken cancellationToken);
 
     /// <summary>
     ///     Persiste todas as alterações rastreadas na base de dados (Padrão Unit of Work).

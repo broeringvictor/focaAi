@@ -11,7 +11,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         try
         {
             // 1. A chamada ao repositório agora retorna 'bool?' diretamente
-            hasEmbedding = await repository.CheckIfEmbeddingsExistForUserAsync(request.Id, request.UserId, cancellationToken);
+            hasEmbedding = await repository.CheckIfEmbeddingsExistForUserAsync(request.Id, request.userId, cancellationToken);
         }
         catch
         {

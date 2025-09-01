@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace FocaAi.Infrastructure.IdentityContext.Mappings;
 
 public class IdentityRoleClaimMapping
-    : IEntityTypeConfiguration<IdentityRoleClaim<long>>
+    : IEntityTypeConfiguration<IdentityRoleClaim<Guid>>
 {
-    public void Configure(EntityTypeBuilder<IdentityRoleClaim<long>> builder)
+    public void Configure(EntityTypeBuilder<IdentityRoleClaim<Guid>> builder)
     {
         builder.ToTable("IdentityRoleClaim");
         builder.HasKey(rc => rc.Id);

@@ -11,8 +11,8 @@ public class UserQuestionProgressMap : IEntityTypeConfiguration<UserQuestionProg
         builder.ToTable("UserQuestionProgress");
 
         // --- Chave Primária Composta ---
-        // Define que a combinação de UserId e QuestionId é única.
-        builder.HasKey(x => new { x.UserId, x.QuestionId });
+        // Define que a combinação de userId e QuestionId é única.
+        builder.HasKey(x => new { x.userId, x.QuestionId });
 
         // --- Mapeamento das Propriedades da Entidade ---
         builder.Property(x => x.EaseFactor)
@@ -33,7 +33,7 @@ public class UserQuestionProgressMap : IEntityTypeConfiguration<UserQuestionProg
         // --- Relacionamento com User ---
         builder.HasOne(x => x.ExtendIdentityUser)
             .WithMany(u => u.UserQuestionProgresses)
-            .HasForeignKey(x => x.UserId)
+            .HasForeignKey(x => x.userId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // --- Relacionamento com Question ---

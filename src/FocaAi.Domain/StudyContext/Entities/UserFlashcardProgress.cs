@@ -1,0 +1,47 @@
+using FocaAi.Domain.IdentityContext.Entities;
+using FocaAi.Domain.SharedContext.Entities;
+using FocaAi.Domain.StudyContext.Enums;
+using FocaAi.Domain.StudyContext.ValueObjects;
+
+namespace FocaAi.Domain.StudyContext.Entities;
+
+public class UserFlashCardProgress : Entity
+{
+    protected UserFlashCardProgress()
+    {
+    }
+
+    public UserFlashCardProgress(ExtendIdentityUser user, FlashCard flashCard)
+    {
+        userId = user.Id;
+        FlashCardId = flashCard.Id;
+        FlashCard = flashCard;
+
+        EaseFactor = 2.5;
+        IntervalDays = 1;
+        NextReviewDate = DateTime.UtcNow.Date;
+        CardStatus = CardStatus.NEW;
+        LapsedCount = 0;
+    }
+
+    public Guid userId { get; private set; }
+    public ExtendIdentityUser User { get; private set; }
+
+    public Guid FlashCardId { get; private set; }
+    public FlashCard FlashCard { get; private set; }
+
+    public double EaseFactor { get; private set; }
+    public int IntervalDays { get; private set; }
+    public DateTime NextReviewDate { get; private set; }
+    public CardStatus CardStatus { get; private set; }
+    public int LapsedCount { get; private set; }
+
+    public void UpdateProgress(ReviewResult result)
+    {
+        EaseFactor = result.NewEaseFactor;
+        IntervalDays = result.NewIntervalDays;
+        NextReviewDate = result.NewNextReviewDate;
+        CardStatus = result.NewCardStatus;
+        LapsedCount = result.NewLapsedCount;
+    }
+}

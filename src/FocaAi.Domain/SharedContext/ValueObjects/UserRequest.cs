@@ -2,5 +2,5 @@ namespace FocaAi.Domain.SharedContext.ValueObjects;
 
 public class UserRequest
 {
-    public long userId { get; set; }
+    public Guid userId { get; set; }
 }

@@ -2,5 +2,5 @@ namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.Summary.Contract
 
 public interface IRepository
 {
-    Task<List<ResponseItem>> GetSummaryAsync(long userId, CancellationToken cancellationToken);
+    Task<List<ResponseItem>> GetSummaryAsync(Guid userId, CancellationToken cancellationToken);
 }

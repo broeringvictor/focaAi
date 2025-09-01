@@ -15,13 +15,13 @@ public interface IRepository
     /// Encontra o progresso de revisão mais antigo (vencido) para um usuário
     /// dentro de um conjunto específico de questões.
     /// </summary>
-    Task<UserQuestionProgress?> GetMostOverdueReviewAsync(long userId, List<Guid> questionIds, CancellationToken cancellationToken);
+    Task<UserQuestionProgress?> GetMostOverdueReviewAsync(Guid userId, List<Guid> questionIds, CancellationToken cancellationToken);
 
     /// <summary>
     /// Encontra a primeira questão "nova" (nunca estudada pelo usuário)
     /// dentro de um conjunto específico de questões.
     /// </summary>
-    Task<Question?> GetFirstNewQuestionAsync(long userId, List<Guid> questionIds, CancellationToken cancellationToken);
+    Task<Question?> GetFirstNewQuestionAsync(Guid userId, List<Guid> questionIds, CancellationToken cancellationToken);
     
     /// <summary>
     /// Obtém uma entidade de Questão completa pelo seu ID.
@@ -34,5 +34,5 @@ public interface IRepository
     Task CreateInitialProgressAsync(ExtendIdentityUser user, Question question, CancellationToken cancellationToken);
     
     // Adicione também um método para buscar o usuário, que será necessário.
-    Task<ExtendIdentityUser?> GetUserByIdAsync(long userId, CancellationToken cancellationToken);
+    Task<ExtendIdentityUser?> GetUserByIdAsync(Guid userId, CancellationToken cancellationToken);
 }

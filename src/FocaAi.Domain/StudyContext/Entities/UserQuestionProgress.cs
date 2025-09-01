@@ -19,7 +19,7 @@ public class UserQuestionProgress : Entity
         ArgumentNullException.ThrowIfNull(question, nameof(question));
 
         ExtendIdentityUser = extendIdentityUser;
-        UserId = extendIdentityUser.Id; 
+        userId = extendIdentityUser.Id; 
         Question = question;
         QuestionId = question.Id; 
 
@@ -43,7 +43,7 @@ public class UserQuestionProgress : Entity
     }
 
     // --- Chaves Estrangeiras e Navegação ---
-    public long UserId { get; private set; } // CHAVE ADICIONADA
+    public Guid userId { get; private set; } // CHAVE ADICIONADA
     public ExtendIdentityUser ExtendIdentityUser { get; private set; }
 
     public Guid QuestionId { get; private set; } // CHAVE ADICIONADA

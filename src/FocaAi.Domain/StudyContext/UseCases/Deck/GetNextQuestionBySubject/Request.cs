@@ -7,6 +7,6 @@ namespace FocaAi.Domain.StudyContext.UseCases.Deck.GetNextQuestionBySubject;
 /// Representa a requisição para obter a próxima questão de estudo
 /// baseada em uma área do direito específica.
 /// </summary>
-/// <param name="UserId">ID do usuário autenticado.</param>
+/// <param name="userId">ID do usuário autenticado.</param>
 /// <param name="Subject">A área do direito (assunto) para a sessão de estudo.</param>
-public record Request(long UserId, LawSubject Subject) : IRequest<Response>;
+public record Request(Guid userId, LawSubject Subject) : IRequest<Response>;

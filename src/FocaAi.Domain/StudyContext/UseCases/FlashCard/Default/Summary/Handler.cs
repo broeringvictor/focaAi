@@ -10,12 +10,12 @@ public sealed class Handler(IRepository repository, ILogger<Handler> logger) : I
     {
         try
         {
-            var items = await repository.GetSummaryAsync(request.UserId, cancellationToken);
+            var items = await repository.GetSummaryAsync(request.userId, cancellationToken);
             return new Response("Resumo gerado", items);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Erro ao gerar resumo de FlashCards para UserId={UserId}", request.UserId);
+            logger.LogError(ex, "Erro ao gerar resumo de FlashCards para userId={userId}", request.userId);
 
             var needsMigration = ex.Message.Contains("Invalid column name", StringComparison.OrdinalIgnoreCase) &&
                                  (ex.Message.Contains("CreatedAt", StringComparison.OrdinalIgnoreCase) ||

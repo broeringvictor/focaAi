@@ -11,7 +11,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
     public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
     {
         // 1. Buscar o progresso atual no banco
-        var currentProgress = await repository.GetUserQuestionProgressAsync(request.UserId, request.QuestionId, cancellationToken);
+        var currentProgress = await repository.GetUserQuestionProgressAsync(request.userId, request.QuestionId, cancellationToken);
         if (currentProgress is null)
             return new Response("Progresso para esta questão não encontrado.", 404);
 

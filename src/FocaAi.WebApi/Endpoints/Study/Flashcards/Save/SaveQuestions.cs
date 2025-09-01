@@ -28,11 +28,11 @@ public static partial class StudyEndpoints
             [FromServices] IMediator mediator,
             HttpContext httpContext)
     {
-        var userId = httpContext.User.GetUserId();
+        Guid? userId = httpContext.User.GetuserId();
         if (userId is null)
-            return TypedResults.Problem(statusCode: 401, detail: "UserId não encontrado no token");
+            return TypedResults.Problem(statusCode: 401, detail: "userId não encontrado no token");
 
-        var request = new Request(dto, userId.Value);
+        var request = new Request(dto, userId);
 
         var result = await mediator.Send(request);
 

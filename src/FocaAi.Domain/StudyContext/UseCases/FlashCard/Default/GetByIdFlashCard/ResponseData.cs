@@ -4,7 +4,7 @@ namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetByIdFlashCard
 
 public sealed record ResponseData(
     Guid Id,
-    long UserId,
+    Guid userId,
     string? Title,
     LawSubject? SubjectsId,
     List<Guid> QuestionIds,

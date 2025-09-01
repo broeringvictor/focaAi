@@ -9,13 +9,13 @@ public static class ClaimsPrincipalExtensions
     /// </summary>
     /// <param name="principal">O ClaimsPrincipal (User).</param>
     /// <returns>O ID do usuário como long?, ou null se não for encontrado.</returns>
-    public static long? GetUserId(this ClaimsPrincipal principal)
+    public static Guid? GetuserId(this ClaimsPrincipal principal)
     {
         var userIdClaim = principal.FindFirst(ClaimTypes.NameIdentifier)
                           ?? principal.FindFirst("sub")
                           ?? principal.FindFirst("id");
 
-        if (userIdClaim is not null && long.TryParse(userIdClaim.Value, out var userId)) return userId;
+        if (userIdClaim is not null && Guid.TryParse(userIdClaim.Value, out var userId)) return userId;
 
         return null;
     }

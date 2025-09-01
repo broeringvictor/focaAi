@@ -30,8 +30,8 @@ public static partial class StudyEndpoints
         var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)
                           ?? httpContext.User.FindFirst("sub")
                           ?? httpContext.User.FindFirst("id");
-        if (userIdClaim is null || !long.TryParse(userIdClaim.Value, out var userId))
-            return TypedResults.Problem(statusCode: 401, detail: "UserId não encontrado no token");
+        if (userIdClaim is null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            return TypedResults.Problem(statusCode: 401, detail: "userId não encontrado no token");
 
         var request = new Request(id, userId);
         var resp = await mediator.Send(request);

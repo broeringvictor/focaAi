@@ -29,7 +29,7 @@ public class FlashCardMap : IEntityTypeConfiguration<FlashCard>
 
         builder.HasOne(x => x.ExtendIdentityUser)
             .WithMany()
-            .HasForeignKey(x => x.UserId)
+            .HasForeignKey(x => x.userId)
             .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
 
