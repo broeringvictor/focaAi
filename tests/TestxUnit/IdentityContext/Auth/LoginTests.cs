@@ -1,7 +1,3 @@
-using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.UseCases.Auth.Login;
-using FocaAi.Domain.IdentityContext.UseCases.Auth.Login.Contracts;
-using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Moq;

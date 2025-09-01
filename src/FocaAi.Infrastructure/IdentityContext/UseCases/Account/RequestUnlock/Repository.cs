@@ -1,7 +1,7 @@
 // filepath: c:\Users\User\RiderProjects\project\src\FocaAi.Infrastructure\IdentityContext\UseCases\Account\RequestUnlock\Repository.cs
 
+using FocaAi.Application.IdentityContext.UseCases.Account.RequestUnlock.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.UseCases.Account.RequestUnlock.Contracts;
 using Microsoft.AspNetCore.Identity;
 
 namespace FocaAi.Infrastructure.IdentityContext.UseCases.Account.RequestUnlock;

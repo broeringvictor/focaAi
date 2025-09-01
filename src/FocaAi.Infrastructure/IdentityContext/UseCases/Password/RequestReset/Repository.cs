@@ -1,5 +1,5 @@
+using FocaAi.Application.IdentityContext.UseCases.Password.RequestReset.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.UseCases.Password.RequestReset.Contracts;
 using Microsoft.AspNetCore.Identity;
 
 namespace FocaAi.Infrastructure.IdentityContext.UseCases.Password.RequestReset;

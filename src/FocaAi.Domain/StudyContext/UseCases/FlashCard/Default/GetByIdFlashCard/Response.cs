@@ -1,6 +1,6 @@
 namespace FocaAi.Domain.StudyContext.UseCases.FlashCard.Default.GetByIdFlashCard;
 
-public sealed class Response : SharedContext.UseCases.Response
+public sealed class Response : Domain.SharedContext.UseCases.Response
 {
     public Response(string message, int statusCode)
     {

@@ -9,7 +9,7 @@ public class Repository(AppDbContext context) : IRepository
 {
     public Task<ExtendIdentityUser?> GetUserByIdAsync(Guid userId, CancellationToken cancellationToken)
     {
-        return context.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        return context.Users?.FirstOrDefaultAsync<ExtendIdentityUser>(u => u.Id == userId, cancellationToken);
     }
 
     public async Task SaveAsync(Domain.StudyContext.Entities.FlashCard card, CancellationToken cancellationToken)

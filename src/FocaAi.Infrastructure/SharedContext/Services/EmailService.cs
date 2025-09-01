@@ -1,5 +1,5 @@
-using FocaAi.Domain.IdentityContext.Enums;
-using FocaAi.Domain.SharedContext.UseCases.Contracts;
+using FocaAi.Application.IdentityContext.Enums;
+using FocaAi.Application.Shared.Contracts;
 using FocaAi.Infrastructure.IdentityContext.Resources;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity.UI.Services;

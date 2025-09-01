@@ -1,6 +1,6 @@
 namespace FocaAi.Domain.StudyContext.UseCases.Deck.ReviewQuestion;
 /*
-public class Response : SharedContext.UseCases.Response
+public class Response : Domain.SharedContext.UseCases.Response
 {
     protected Response() {}
 

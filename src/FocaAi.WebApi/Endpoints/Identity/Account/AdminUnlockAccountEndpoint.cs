@@ -1,6 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using AdminUnlock = FocaAi.Domain.IdentityContext.UseCases.Account.AdminUnlock;
+using AdminUnlock = FocaAi.Application.IdentityContext.UseCases.Account.AdminUnlock;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Account;
 

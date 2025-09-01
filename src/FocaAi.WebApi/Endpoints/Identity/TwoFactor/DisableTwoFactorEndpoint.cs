@@ -1,4 +1,4 @@
-using FocaAi.Domain.IdentityContext.UseCases.TwoFactor.Disable;
+using FocaAi.Application.IdentityContext.UseCases.TwoFactor.Disable;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 

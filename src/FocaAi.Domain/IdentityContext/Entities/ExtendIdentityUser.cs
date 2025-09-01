@@ -18,7 +18,6 @@ public class ExtendIdentityUser : IdentityUser<Guid>
     public DateTime? CreatedDate { get; set; }
 
 
-    public ICollection<UserQuestionProgress> UserQuestionProgresses { get; private set; } = new List<UserQuestionProgress>();
-
-
+    public ICollection<UserQuestionProgress> UserQuestionProgresses { get; private set; } =
+        new List<UserQuestionProgress>();
 }

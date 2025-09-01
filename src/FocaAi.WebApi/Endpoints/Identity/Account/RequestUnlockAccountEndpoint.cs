@@ -1,6 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using RequestUnlock = FocaAi.Domain.IdentityContext.UseCases.Account.RequestUnlock;
+using RequestUnlock = FocaAi.Application.IdentityContext.UseCases.Account.RequestUnlock;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Account;
 

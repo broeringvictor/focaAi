@@ -1,6 +1,6 @@
-using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.UseCases.TwoFactor.Disable.Contracts;
 using Microsoft.AspNetCore.Identity;
+using FocaAi.Domain.IdentityContext.Entities;
+using FocaAi.Application.IdentityContext.UseCases.TwoFactor.Disable.Contracts;
 
 namespace FocaAi.Infrastructure.IdentityContext.UseCases.TwoFactor.Disable;
 

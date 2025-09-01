@@ -1,5 +1,5 @@
+using FocaAi.Application.IdentityContext.UseCases.Email.ConfirmEmail.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.UseCases.Email.ConfirmEmail.Contracts;
 using Microsoft.AspNetCore.Identity;
 
 namespace FocaAi.Infrastructure.IdentityContext.UseCases.Email.ConfirmEmail;

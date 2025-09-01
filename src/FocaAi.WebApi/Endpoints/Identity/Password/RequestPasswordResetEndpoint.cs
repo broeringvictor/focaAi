@@ -1,4 +1,4 @@
-using FocaAi.Domain.IdentityContext.UseCases.Password.RequestReset;
+using FocaAi.Application.IdentityContext.UseCases.Password.RequestReset;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 

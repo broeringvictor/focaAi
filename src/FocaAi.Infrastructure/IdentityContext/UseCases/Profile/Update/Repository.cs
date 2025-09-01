@@ -1,6 +1,6 @@
-using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.UseCases.Profile.Update.Contracts;
 using Microsoft.AspNetCore.Identity;
+using FocaAi.Domain.IdentityContext.Entities;
+using FocaAi.Application.IdentityContext.UseCases.Profile.Update.Contracts;
 
 namespace FocaAi.Infrastructure.IdentityContext.UseCases.Profile.Update;
 

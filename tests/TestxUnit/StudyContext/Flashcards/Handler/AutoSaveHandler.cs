@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.StudyContext.Entities;
 using FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
 using FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Contracts;

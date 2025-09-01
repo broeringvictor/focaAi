@@ -1,7 +1,7 @@
+using FocaAi.Application.IdentityContext.Enums;
+using FocaAi.Application.IdentityContext.UseCases.Profile.Update;
+using FocaAi.Application.Shared.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.Enums;
-using FocaAi.Domain.IdentityContext.UseCases.Profile.Update;
-using FocaAi.Domain.SharedContext.UseCases.Contracts;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

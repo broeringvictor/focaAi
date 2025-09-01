@@ -2,6 +2,8 @@ using FocaAi.Domain.StudyContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.ValueObjects;
 
+// Adicionado para ExtendIdentityUser
+
 namespace TestxUnit.StudyContext.Flashcards;
 
 // Mock/Stub de entidades necessárias para os testes.

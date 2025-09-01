@@ -1,5 +1,5 @@
+using FocaAi.Application.IdentityContext.UseCases.Auth.Register.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.UseCases.Auth.Register.Contracts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 

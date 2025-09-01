@@ -1,11 +1,11 @@
+using FocaAi.Application.IdentityContext.UseCases.Auth.Shared.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.UseCases.Auth.Shared.Contracts;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using userLogin = FocaAi.Domain.IdentityContext.UseCases.Auth.Login;
+using userLogin = FocaAi.Application.IdentityContext.UseCases.Auth.Login;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Auth;
 

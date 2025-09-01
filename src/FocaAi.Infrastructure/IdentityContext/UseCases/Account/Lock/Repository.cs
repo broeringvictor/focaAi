@@ -1,7 +1,7 @@
 // filepath: c:\Users\User\RiderProjects\project\src\FocaAi.Infrastructure\IdentityContext\UseCases\Account\Lock\Repository.cs
 
+using FocaAi.Application.IdentityContext.UseCases.Account.Lock.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.IdentityContext.UseCases.Account.Lock.Contracts;
 using Microsoft.AspNetCore.Identity;
 
 namespace FocaAi.Infrastructure.IdentityContext.UseCases.Account.Lock;

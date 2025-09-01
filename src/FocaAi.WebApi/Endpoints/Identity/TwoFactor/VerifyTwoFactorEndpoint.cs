@@ -1,4 +1,4 @@
-using FocaAi.Domain.IdentityContext.UseCases.TwoFactor.Verify;
+using FocaAi.Application.IdentityContext.UseCases.TwoFactor.Verify;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
