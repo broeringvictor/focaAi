@@ -1,5 +1,6 @@
 using Amazon;
 using Amazon.SimpleEmail;
+using FocaAi.Application;
 using FocaAi.Application.Shared.Contracts;
 using FocaAi.Application.StudyContext.FlashCard.IA.GenerateEmbeddings.Contracts;
 using FocaAi.Domain;
@@ -46,7 +47,7 @@ public static class ServiceCollectionExtensions
     {
         services.Scan(scan => scan
             .FromAssemblies(
-                typeof(AssemblyReference).Assembly,
+                typeof(Application.AssemblyReference).Assembly,
                 typeof(Infrastructure.AssemblyReference).Assembly)
 
             // FINAL CORRECTION: Add filters to ignore DTOs and other specific types.
