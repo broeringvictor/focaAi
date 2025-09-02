@@ -1,5 +1,4 @@
 using FocaAi.Domain.StudyContext.Entities;
-using FocaAi.Domain.StudyContext.Enums;
 
 namespace FocaAi.Application.StudyContext.Questions.ImportQuestions.Contracts;
 
@@ -11,7 +10,6 @@ public interface IRepository
         bool createExamIfMissing, CancellationToken ct);
 
     Task AddQuestionAsync(Question question, CancellationToken ct);
-    Task<HashSet<LawSubject>> GetExistingSubjectsAsync(List<LawSubject> ids, CancellationToken ct);
 
     Task SaveAsync(CancellationToken ct);
 }

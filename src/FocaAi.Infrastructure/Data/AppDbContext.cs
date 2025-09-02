@@ -23,7 +23,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Question> Questions { get; set; } = null!;
     public DbSet<Exam> Exams { get; set; } = null!;
     public DbSet<UserQuestionProgress> UserQuestionProgresses { get; set; } = null!;
-    public DbSet<TopicCluster> TopicClusters { get; set; } = null!;
+
     public DbSet<LegalCitation> LegalCitations { get; set; } = null!;
     public DbSet<QuestionCitation> QuestionCitations { get; set; } = null!;
 

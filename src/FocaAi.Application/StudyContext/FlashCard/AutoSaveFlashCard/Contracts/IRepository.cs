@@ -3,7 +3,7 @@ namespace FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Contracts;
 /// <summary>
 ///     Define o contrato de persistência de dados para o caso de uso de Flashcard.
 /// </summary>
-public interface IRepository
+public interface IRepository : Domain.SharedContext.Repository.Abstractions.IRepository<Domain.StudyContext.Entities.Flashcard>
 {
     /// <summary>
     ///     Busca um Flashcard pelo seu ID, garantindo que ele pertença ao usuário especificado. 🔑

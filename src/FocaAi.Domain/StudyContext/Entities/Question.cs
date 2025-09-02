@@ -74,13 +74,13 @@ public class Question : Entity, IAggregateRoot
     public string AlternativeC { get; private set; }
     public string AlternativeD { get; private set; }
     public CorrectAlternative CorrectAnswer { get; private set; }
-    public TopicCluster? TopicCluster { get; private set; }
-    public int? TopicClusterId { get; private set; }
+
+
 
     public ICollection<Flashcard> FlashCards { get; private set; } = new List<Flashcard>();
 
 
-    // Navegação para prova (Exam) - Exam.Id agora é int
+
     public Exam? Exam { get; private set; }
     public int? ExamId { get; private set; }
     // Replaced Subjects entity + SubjectsId with Subject value object

@@ -5,7 +5,7 @@ using FocaAi.Domain.StudyContext.ValueObjects;
 
 namespace FocaAi.Domain.StudyContext.Entities;
 
-public class UserQuestionProgress : Entity
+public class UserQuestionProgress
 {
     // Construtor para EF Core
     protected UserQuestionProgress()

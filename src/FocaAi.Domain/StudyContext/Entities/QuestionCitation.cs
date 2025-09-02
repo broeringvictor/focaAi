@@ -5,7 +5,7 @@ namespace FocaAi.Domain.StudyContext.Entities;
 /// <summary>
 ///     Junção entre Question e LegalCitation com metadados da menção.
 /// </summary>
-public class QuestionCitation : Entity
+public class QuestionCitation
 {
     protected QuestionCitation()
     {

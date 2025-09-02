@@ -5,7 +5,7 @@ namespace FocaAi.Domain.StudyContext.Entities;
 /// <summary>
 ///     Representa uma citação legal (artigo de lei, súmula, etc.) normalizada e reutilizável.
 /// </summary>
-public class LegalCitation : Entity
+public class LegalCitation
 {
     protected LegalCitation()
     {

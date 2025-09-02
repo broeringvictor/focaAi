@@ -27,13 +27,6 @@ public sealed class Handler : IRequestHandler<Command, Response>
         var duplicates = new List<DuplicateItem>();
         var errors = new List<ErrorItem>();
 
-        var distinctSubjects = command.Items
-            .Where(i => i.SubjectsId.HasValue)
-            .Select(i => i.SubjectsId!.Value)
-            .Distinct()
-            .ToList();
-        var existingSubjects = await _repository.GetExistingSubjectsAsync(distinctSubjects, cancellationToken);
-
         foreach (var iq in command.Items)
             try
             {
@@ -67,20 +60,8 @@ public sealed class Handler : IRequestHandler<Command, Response>
                     typeof(Question).GetProperty("ExamId")!.SetValue(question, examId.Value);
                 if (iq.SubjectsId.HasValue)
                 {
-                    var subjId = iq.SubjectsId.Value;
-                    if (existingSubjects.Contains(subjId))
-                    {
-                        question.SetSubject(subjId, _dateTimeProvider);
-                    }
-                    else if (command.IgnoreInvalidSubjects)
-                    {
-                        // Ignora silently
-                    }
-                    else
-                    {
-                        errors.Add(new ErrorItem(iq.Statement, "SubjectsId inexistente"));
-                        continue;
-                    }
+                    // Agora qualquer LawSubject válido é aceito diretamente (não existe tabela Subjects)
+                    question.SetSubject(iq.SubjectsId.Value, _dateTimeProvider);
                 }
 
                 if (iq.TopicClusterId.HasValue)

@@ -64,15 +64,7 @@ public sealed class Repository : IRepository
         return _db.AddAsync(question, ct).AsTask();
     }
 
-    public async Task<HashSet<LawSubject>> GetExistingSubjectsAsync(List<LawSubject> ids, CancellationToken ct)
-    {
-        var list = await _db.Set<Subjects>()
-            .AsNoTracking()
-            .Where(s => ids.Contains(s.AreaDoDireito))
-            .Select(s => s.AreaDoDireito)
-            .ToListAsync(ct);
-        return list.ToHashSet();
-    }
+
 
     public Task SaveAsync(CancellationToken ct)
     {
