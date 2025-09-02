@@ -6,6 +6,7 @@ using FocaAi.Application.StudyContext.FlashCard.IA.GenerateEmbeddings.Contracts;
 using FocaAi.Domain;
 using FocaAi.Domain.IdentityContext.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
+using FocaAi.Domain.SharedContext.Abstractions;
 using FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken;
 using FocaAi.Infrastructure.SharedContext.Services;
 using FocaAi.WebApi.Services;
@@ -107,6 +108,9 @@ public static class ServiceCollectionExtensions
 
         // Sobrescreve IEmailService para Scoped.
         services.AddScoped<IEmailService, EmailService>();
+
+        // DateTime provider singleton
+        services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
 
         return services;
     }
