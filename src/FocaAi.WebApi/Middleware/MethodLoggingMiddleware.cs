@@ -18,7 +18,7 @@ public class MethodLoggingMiddleware
         var path = context.Request.Path;
 
         // Log the method and path
-        _logger.LogInformation("Request received: {Method} {Path}", method, path);
+        _logger.LogInformation("Command received: {Method} {Path}", method, path);
 
         // Call the next middleware in the pipeline
         await _next(context);

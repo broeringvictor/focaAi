@@ -3,7 +3,7 @@ using MediatR;
 namespace FocaAi.Application.StudyContext.Questions.ImportQuestions;
 
 /// <summary>
-///     Request para importação de questões.
+///     Command para importação de questões.
 /// </summary>
 public sealed record Request(
     List<ImportQuestionsItemDto> Items,

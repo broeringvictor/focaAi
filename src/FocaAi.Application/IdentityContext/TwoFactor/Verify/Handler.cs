@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace FocaAi.Application.IdentityContext.TwoFactor.Verify;
 
-public class Handler : IRequestHandler<Request, Response>
+public class Handler : IRequestHandler<Command, Response>
 {
     private readonly IEmailService _emailService;
     private readonly IRepository _repository;
@@ -17,20 +17,20 @@ public class Handler : IRequestHandler<Request, Response>
         _emailService = emailService;
     }
 
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.UserName))
+        if (string.IsNullOrWhiteSpace(command.UserName))
             return new Response("Nome de usuário é obrigatório.", 400);
-        if (string.IsNullOrWhiteSpace(request.VerificationCode))
+        if (string.IsNullOrWhiteSpace(command.VerificationCode))
             return new Response("Código de verificação é obrigatório.", 400);
 
-        var user = await _repository.FindByNameAsync(request.UserName);
+        var user = await _repository.FindByNameAsync(command.UserName);
         if (user is null)
             return new Response("Usuário não encontrado.", 404);
 
         var isValid =
             await _repository.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider,
-                request.VerificationCode);
+                command.VerificationCode);
         if (!isValid)
             return new Response("Código inválido ou expirado.", 400);
 

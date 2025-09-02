@@ -18,7 +18,7 @@ public static partial class IdentityEndpoints
                     if (string.IsNullOrWhiteSpace(userName))
                         return Results.Problem(statusCode: 401, detail: "Usuário não autenticado.");
 
-                    var resp = await mediator.Send(new Request(userName));
+                    var resp = await mediator.Send(new Command(userName));
                     return resp.IsSuccess
                         ? Results.Ok(resp.Data)
                         : Results.Problem(statusCode: resp.StatusCode, detail: resp.Message);

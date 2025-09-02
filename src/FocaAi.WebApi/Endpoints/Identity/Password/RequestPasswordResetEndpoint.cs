@@ -17,7 +17,7 @@ public static partial class IdentityEndpoints
                     if (string.IsNullOrWhiteSpace(jwt))
                         return Results.BadRequest("JWT não encontrado nos cookies.");
 
-                    var response = await mediator.Send(new Request(jwt));
+                    var response = await mediator.Send(new Command(jwt));
                     return response.IsSuccess
                         ? Results.Ok(response.Message)
                         : Results.Problem(statusCode: response.StatusCode, detail: response.Message);

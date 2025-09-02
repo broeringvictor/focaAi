@@ -5,7 +5,7 @@ using MediatR;
 
 namespace FocaAi.Application.IdentityContext.Password.Forgot.RequestByEmail;
 
-public class Handler : IRequestHandler<Request, Response>
+public class Handler : IRequestHandler<Command, Response>
 {
     private readonly IEmailService _emailService;
     private readonly IRepository _repository;
@@ -16,9 +16,9 @@ public class Handler : IRequestHandler<Request, Response>
         _emailService = emailService;
     }
 
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        var email = request.Data.Email;
+        var email = command.Data.Email;
         if (string.IsNullOrWhiteSpace(email))
             return new Response("E-mail é obrigatório.", 400);
 

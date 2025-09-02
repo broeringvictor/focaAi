@@ -5,20 +5,20 @@ using MediatR;
 
 namespace FocaAi.Application.IdentityContext.Account.VerifyUnlock;
 
-public class Handler(IRepository repository) : IRequestHandler<Request, Response>
+public class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.UserName))
+        if (string.IsNullOrWhiteSpace(command.UserName))
             return new Response("Username is missing", 400);
-        if (string.IsNullOrWhiteSpace(request.Token))
+        if (string.IsNullOrWhiteSpace(command.Token))
             return new Response("Token is missing", 400);
 
-        var user = await repository.FindByNameAsync(request.UserName);
+        var user = await repository.FindByNameAsync(command.UserName);
         if (user is null)
             return new Response("Invalid credentials supplied.", 400);
 
-        var valid = await repository.VerifyUnlockTokenAsync(user, request.Token);
+        var valid = await repository.VerifyUnlockTokenAsync(user, command.Token);
         if (!valid)
             return new Response("Invalid or expired token.", 400);
 
@@ -29,6 +29,6 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
             return new Response(errorMessage, 400);
         }
 
-        return new Response($"User {request.UserName}'s account has been unlocked.", 200);
+        return new Response($"User {command.UserName}'s account has been unlocked.", 200);
     }
 }

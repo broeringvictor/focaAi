@@ -16,7 +16,7 @@ public static partial class IdentityEndpoints
                     if (string.IsNullOrWhiteSpace(dto.UserName))
                         return Results.BadRequest("Usuário não encontrado.");
 
-                    var resp = await mediator.Send(new Request(dto.UserName));
+                    var resp = await mediator.Send(new Command(dto.UserName));
                     return resp.IsSuccess
                         ? Results.Ok(resp.Message)
                         : Results.Problem(statusCode: resp.StatusCode, detail: resp.Message);

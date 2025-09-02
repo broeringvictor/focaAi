@@ -6,7 +6,7 @@ using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-// added for UpdateDto and Request
+// added for UpdateDto and Command
 // IEmailService
 
 namespace FocaAi.WebApi.Endpoints.Identity.Profile;
@@ -27,7 +27,7 @@ public static partial class IdentityEndpoints
                     if (string.IsNullOrWhiteSpace(userName))
                         return TypedResults.BadRequest("Usuário não autenticado.");
 
-                    var updateResp = await mediator.Send(new Request(userName, userUpdateDetails));
+                    var updateResp = await mediator.Send(new Command(userName, userUpdateDetails));
                     if (!updateResp.IsSuccess)
                         return TypedResults.BadRequest(updateResp.Message);
 

@@ -3,7 +3,7 @@ using MediatR;
 
 namespace FocaAi.Application.IdentityContext.Password.Forgot.VerifyByEmail;
 
-public class Handler : IRequestHandler<Request, Response>
+public class Handler : IRequestHandler<Command, Response>
 {
     private readonly IRepository _repository;
 
@@ -12,9 +12,9 @@ public class Handler : IRequestHandler<Request, Response>
         _repository = repository;
     }
 
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        var data = request.Data;
+        var data = command.Data;
         if (string.IsNullOrWhiteSpace(data.Email) || string.IsNullOrWhiteSpace(data.Token) ||
             string.IsNullOrWhiteSpace(data.NewPassword))
             return new Response("Dados inválidos.", 400);

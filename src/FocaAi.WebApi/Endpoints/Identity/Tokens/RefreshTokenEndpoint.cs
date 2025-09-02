@@ -19,7 +19,7 @@ public static partial class IdentityEndpoints
                 if (string.IsNullOrWhiteSpace(jwt) || string.IsNullOrWhiteSpace(refresh))
                     return Results.BadRequest("Tokens não encontrados nos cookies.");
 
-                var resp = await mediator.Send(new Request(jwt, refresh));
+                var resp = await mediator.Send(new Command(jwt, refresh));
                 if (!resp.IsSuccess || resp.Data is null)
                     return Results.Problem(statusCode: resp.StatusCode, detail: resp.Message);
 

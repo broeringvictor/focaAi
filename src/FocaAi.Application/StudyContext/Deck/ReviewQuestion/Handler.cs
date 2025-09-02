@@ -6,9 +6,9 @@ using MediatR;
 
 namespace FocaAi.Domain.StudyContext.UseCases.Deck.ReviewQuestion;
 
-public class Handler(IRepository repository) : IRequestHandler<Request, Response>
+public class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command request, CancellationToken cancellationToken)
     {
         // 1. Buscar o progresso atual no banco
         var currentProgress = await repository.GetUserQuestionProgressAsync(request.userId, request.QuestionId, cancellationToken);

@@ -2,4 +2,4 @@ using MediatR;
 
 namespace FocaAi.Application.IdentityContext.TwoFactor.Disable;
 
-public record Request(string UserName) : IRequest<Response>;
+public record Command(string UserName) : IRequest<Response>;

@@ -3,7 +3,7 @@ using MediatR;
 
 namespace FocaAi.Application.IdentityContext.Profile.Get;
 
-public class Handler : IRequestHandler<Request, Response>
+public class Handler : IRequestHandler<Command, Response>
 {
     private readonly IRepository _repository;
 
@@ -12,12 +12,12 @@ public class Handler : IRequestHandler<Request, Response>
         _repository = repository;
     }
 
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.UserName))
+        if (string.IsNullOrWhiteSpace(command.UserName))
             return new Response("Usuário não autenticado.", 401);
 
-        var user = await _repository.FindByNameAsync(request.UserName);
+        var user = await _repository.FindByNameAsync(command.UserName);
         if (user is null)
             return new Response("Usuário não encontrado.", 404);
 

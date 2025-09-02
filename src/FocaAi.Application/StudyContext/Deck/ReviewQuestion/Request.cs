@@ -8,5 +8,5 @@ namespace FocaAi.Domain.StudyContext.UseCases.Deck.ReviewQuestion;
 /// </summary>
 /// <param name="userId">ID do usuário autenticado.</param>
 /// <param name="Subject">A área do direito (assunto) para a sessão de estudo.</param>
-public record Request(Guid userId, LawSubject Subject) : IRequest<Response>;
+public record Command(Guid userId, LawSubject Subject) : IRequest<Response>;
 */

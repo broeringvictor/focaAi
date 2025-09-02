@@ -4,7 +4,7 @@ using MediatR;
 
 namespace FocaAi.Application.IdentityContext.Tokens.Revoke;
 
-public class Handler : IRequestHandler<Request, Response>
+public class Handler : IRequestHandler<Command, Response>
 {
     private readonly IJwtTokenService _jwtTokenService;
     private readonly IRepository _repository;
@@ -15,12 +15,12 @@ public class Handler : IRequestHandler<Request, Response>
         _jwtTokenService = jwtTokenService;
     }
 
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.JwtToken))
+        if (string.IsNullOrWhiteSpace(command.JwtToken))
             return new Response("JWT não fornecido.", 400);
 
-        var principal = _jwtTokenService.GetPrincipalFromExpiredToken(request.JwtToken);
+        var principal = _jwtTokenService.GetPrincipalFromExpiredToken(command.JwtToken);
         var userName = principal.Identity?.Name;
         if (string.IsNullOrWhiteSpace(userName))
             return new Response("JWT inválido.", 401);

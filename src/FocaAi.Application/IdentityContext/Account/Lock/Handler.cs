@@ -9,14 +9,14 @@ using Microsoft.Extensions.Configuration;
 namespace FocaAi.Application.IdentityContext.Account.Lock;
 
 public class Handler(IRepository repository, IEmailService emailService, IConfiguration configuration)
-    : IRequestHandler<Request, Response>
+    : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.UserName))
+        if (string.IsNullOrWhiteSpace(command.UserName))
             return new Response("Invalid credentials supplied.", 400);
 
-        var user = await repository.FindByNameAsync(request.UserName);
+        var user = await repository.FindByNameAsync(command.UserName);
         if (user is null)
             return new Response("Invalid credentials supplied.", 400);
 
@@ -31,6 +31,6 @@ public class Handler(IRepository repository, IEmailService emailService, IConfig
         }
 
         await emailService.SendTransactionalEmailAsync(new EmailRequest(user, EmailType.AccountLocked));
-        return new Response($"User {request.UserName}'s account has been locked.", 200);
+        return new Response($"User {command.UserName}'s account has been locked.", 200);
     }
 }

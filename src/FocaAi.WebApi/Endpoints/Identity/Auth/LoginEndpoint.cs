@@ -25,7 +25,7 @@ public static partial class IdentityEndpoints
                     [FromServices] IHttpContextAccessor httpContextAccessor,
                     HttpContext httpContext) =>
                 {
-                    var resp = await mediator.Send(new userLogin.Request(dto));
+                    var resp = await mediator.Send(new userLogin.Command(dto));
                     if (!resp.IsSuccess || resp.Data is null)
                         return Results.Problem(statusCode: resp.StatusCode, detail: resp.Message);
 

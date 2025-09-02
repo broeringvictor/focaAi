@@ -1,7 +1,6 @@
 using FocaAi.Application.IdentityContext.Password.Forgot.RequestByEmail;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Request = FocaAi.Application.IdentityContext.Password.Forgot.RequestByEmail.Request;
 
 namespace FocaAi.WebApi.Endpoints.Identity.Password;
 
@@ -14,7 +13,7 @@ public static partial class IdentityEndpoints
                     [FromBody] ForgotPasswordRequestDto dto,
                     [FromServices] IMediator mediator) =>
                 {
-                    var response = await mediator.Send(new Request(dto));
+                    var response = await mediator.Send(new Command(dto));
                     return response.IsSuccess
                         ? Results.Ok(response.Message)
                         : Results.Problem(statusCode: response.StatusCode, detail: response.Message);

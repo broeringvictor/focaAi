@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 
 namespace FocaAi.Application.IdentityContext.Auth.Register;
 
-public class Handler : IRequestHandler<Request, Response>
+public class Handler : IRequestHandler<Command, Response>
 {
     private const string DefaultRole = "User";
     private readonly IEmailService _emailService;
@@ -27,24 +27,24 @@ public class Handler : IRequestHandler<Request, Response>
         _identityOptions = identityOptions;
     }
 
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
         // 1. Validar se o e-mail já existe (regra de negócio)
-        if (await _repository.ExistsByEmailAsync(request.Data.Email, cancellationToken))
-            return new Response($"O e-mail '{request.Data.Email}' já está em uso.", 400);
+        if (await _repository.ExistsByEmailAsync(command.Data.Email, cancellationToken))
+            return new Response($"O e-mail '{command.Data.Email}' já está em uso.", 400);
 
         // 2. Criar a entidade do usuário
         var identityUser = new ExtendIdentityUser
         {
-            UserName = request.Data.Email,
-            Email = request.Data.Email,
-            FullName = request.Data.FullName,
+            UserName = command.Data.Email,
+            Email = command.Data.Email,
+            FullName = command.Data.FullName,
             LastUpdated = DateTime.UtcNow,
             EmailConfirmed = !_identityOptions.Value.SignIn.RequireConfirmedEmail
         };
 
         // 3. Persistir o usuário usando o repositório
-        var success = await _repository.CreateUserAsync(identityUser, request.Data.Password, cancellationToken);
+        var success = await _repository.CreateUserAsync(identityUser, command.Data.Password, cancellationToken);
         if (!success)
             return new Response("Ocorreu uma falha ao criar o usuário.", 500);
 

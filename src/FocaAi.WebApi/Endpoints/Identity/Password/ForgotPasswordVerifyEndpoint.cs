@@ -13,7 +13,7 @@ public static partial class IdentityEndpoints
                     [FromBody] ForgotPasswordVerifyDto dto,
                     [FromServices] IMediator mediator) =>
                 {
-                    var response = await mediator.Send(new Request(dto));
+                    var response = await mediator.Send(new Command(dto));
                     return response.IsSuccess
                         ? Results.Ok(response.Message)
                         : Results.Problem(statusCode: response.StatusCode, detail: response.Message);

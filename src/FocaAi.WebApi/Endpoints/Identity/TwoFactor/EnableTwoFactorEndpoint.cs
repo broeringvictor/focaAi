@@ -14,7 +14,7 @@ public static partial class IdentityEndpoints
                     [FromBody] UserNameDto dto,
                     [FromServices] IMediator mediator) =>
                 {
-                    var resp = await mediator.Send(new Request(dto.UserName));
+                    var resp = await mediator.Send(new Command(dto.UserName));
                     return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
             .WithName("Identity.TwoFactor.Enable")

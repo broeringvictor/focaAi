@@ -119,7 +119,7 @@ public class FlashCardUseCasesTests
 
         var handler = new AutoSaveFlashCard_Handler(repo.Object);
 
-        // CORREÇÃO: O construtor do Request foi ajustado para passar todos os parâmetros necessários.
+        // CORREÇÃO: O construtor do Command foi ajustado para passar todos os parâmetros necessários.
         var request = new AutoSaveFlashCard_Request(
             card.Id,
             newStatement,

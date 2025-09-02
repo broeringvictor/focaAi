@@ -14,7 +14,7 @@ public static partial class IdentityEndpoints
                     [FromServices] IMediator mediator) => // Injetamos o Mediator
                 {
                     // Criamos o request e enviamos para o handler correspondente
-                    var request = new userRegister.Request(registerDto);
+                    var request = new userRegister.Command(registerDto);
                     var response = await mediator.Send(request);
 
                     // Retornamos o resultado com base no status code da resposta

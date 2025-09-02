@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace FocaAi.Application.IdentityContext.Auth.Login;
 
-public class Handler : IRequestHandler<Request, Response>
+public class Handler : IRequestHandler<Command, Response>
 {
     private readonly IRepository _authRepository;
     private readonly IConfiguration _configuration;
@@ -21,9 +21,9 @@ public class Handler : IRequestHandler<Request, Response>
         _configuration = configuration;
     }
 
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        var identityUser = await _authRepository.FindByEmailAsync(request.Data.Email);
+        var identityUser = await _authRepository.FindByEmailAsync(command.Data.Email);
 
         if (identityUser is null)
             return new Response("E-mail ou senha inválidos.", 400);
@@ -39,8 +39,8 @@ public class Handler : IRequestHandler<Request, Response>
         }
 
         var loginResult =
-            await _authRepository.CheckPasswordSignInAsync(identityUser, request.Data.Password,
-                request.Data.IsPersistent);
+            await _authRepository.CheckPasswordSignInAsync(identityUser, command.Data.Password,
+                command.Data.IsPersistent);
 
         if (loginResult.Succeeded)
         {

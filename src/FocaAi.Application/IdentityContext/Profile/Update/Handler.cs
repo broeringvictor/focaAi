@@ -3,7 +3,7 @@ using MediatR;
 
 namespace FocaAi.Application.IdentityContext.Profile.Update;
 
-public class Handler : IRequestHandler<Request, Response>
+public class Handler : IRequestHandler<Command, Response>
 {
     private readonly IRepository _repository;
 
@@ -12,36 +12,36 @@ public class Handler : IRequestHandler<Request, Response>
         _repository = repository;
     }
 
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.UserName))
+        if (string.IsNullOrWhiteSpace(command.UserName))
             return new Response("Usuário não autenticado.", 401);
 
-        var user = await _repository.FindByNameAsync(request.UserName);
+        var user = await _repository.FindByNameAsync(command.UserName);
         if (user is null)
             return new Response("Usuário não encontrado.", 404);
 
         var hasChanges = false;
 
-        if (!string.IsNullOrWhiteSpace(request.Data.FullName) && request.Data.FullName != user.FullName)
+        if (!string.IsNullOrWhiteSpace(command.Data.FullName) && command.Data.FullName != user.FullName)
         {
-            user.FullName = request.Data.FullName;
+            user.FullName = command.Data.FullName;
             hasChanges = true;
         }
 
-        if (!string.IsNullOrWhiteSpace(request.Data.Email) && request.Data.Email != user.Email)
+        if (!string.IsNullOrWhiteSpace(command.Data.Email) && command.Data.Email != user.Email)
         {
-            var emailInUse = await _repository.IsEmailInUseByAnotherAsync(request.Data.Email!, request.UserName);
+            var emailInUse = await _repository.IsEmailInUseByAnotherAsync(command.Data.Email!, command.UserName);
             if (emailInUse)
                 return new Response("E-mail já está em uso por outro usuário.", 400);
 
-            user.Email = request.Data.Email;
+            user.Email = command.Data.Email;
             hasChanges = true;
         }
 
-        if (request.Data.PictureUrl != null && request.Data.PictureUrl != user.PictureUrl)
+        if (command.Data.PictureUrl != null && command.Data.PictureUrl != user.PictureUrl)
         {
-            user.PictureUrl = request.Data.PictureUrl;
+            user.PictureUrl = command.Data.PictureUrl;
             hasChanges = true;
         }
 

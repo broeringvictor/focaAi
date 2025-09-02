@@ -7,7 +7,7 @@ using MediatR;
 
 namespace FocaAi.Application.IdentityContext.Password.RequestReset;
 
-public class Handler : IRequestHandler<Request, Response>
+public class Handler : IRequestHandler<Command, Response>
 {
     private readonly IEmailService _emailService;
     private readonly IJwtTokenService _jwtTokenService;
@@ -20,24 +20,24 @@ public class Handler : IRequestHandler<Request, Response>
         _emailService = emailService;
     }
 
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.JwtToken))
+        if (string.IsNullOrWhiteSpace(command.JwtToken))
             return new Response("JWT token is required.", 400);
 
         ClaimsPrincipal principal;
         try
         {
-            principal = _jwtTokenService.GetPrincipalFromExpiredToken(request.JwtToken);
+            principal = _jwtTokenService.GetPrincipalFromExpiredToken(command.JwtToken);
         }
         catch
         {
-            return new Response("JWT Bearer is not valid during password request.", 400);
+            return new Response("JWT Bearer is not valid during password command.", 400);
         }
 
         var userName = principal?.Identity?.Name;
         if (string.IsNullOrWhiteSpace(userName))
-            return new Response("JWT Bearer is not valid during password request.", 400);
+            return new Response("JWT Bearer is not valid during password command.", 400);
 
         var user = await _repository.FindByNameAsync(userName);
         if (user is null)
@@ -47,6 +47,6 @@ public class Handler : IRequestHandler<Request, Response>
 
         await _emailService.SendTransactionalEmailAsync(new EmailRequest(user, EmailType.PasswordReset, token));
 
-        return new Response($"A password reset request has been sent to user - {userName}.", 200);
+        return new Response($"A password reset command has been sent to user - {userName}.", 200);
     }
 }

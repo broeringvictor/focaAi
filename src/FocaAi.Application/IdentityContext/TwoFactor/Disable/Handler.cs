@@ -5,7 +5,7 @@ using MediatR;
 
 namespace FocaAi.Application.IdentityContext.TwoFactor.Disable;
 
-public class Handler : IRequestHandler<Request, Response>
+public class Handler : IRequestHandler<Command, Response>
 {
     private readonly IEmailService _emailService;
     private readonly IRepository _repository;
@@ -16,12 +16,12 @@ public class Handler : IRequestHandler<Request, Response>
         _emailService = emailService;
     }
 
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.UserName))
+        if (string.IsNullOrWhiteSpace(command.UserName))
             return new Response("Nome de usuário é obrigatório.", 400);
 
-        var user = await _repository.FindByNameAsync(request.UserName);
+        var user = await _repository.FindByNameAsync(command.UserName);
         if (user is null)
             return new Response("Usuário não encontrado.", 404);
 
