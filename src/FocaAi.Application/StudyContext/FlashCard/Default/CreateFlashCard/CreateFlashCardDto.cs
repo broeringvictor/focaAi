@@ -4,7 +4,7 @@ using FocaAi.Domain.StudyContext.Enums;
 namespace FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard;
 
 /// <summary>
-///     DTO para criação de um FlashCard baseado em markdown.
+///     DTO para criação de um Flashcard baseado em markdown.
 /// </summary>
 public class CreateFlashCardDto
 {

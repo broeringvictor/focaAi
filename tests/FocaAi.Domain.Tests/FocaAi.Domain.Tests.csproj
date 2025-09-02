@@ -24,4 +24,8 @@
       <ProjectReference Include="..\..\src\FocaAi.WebApi\FocaAi.WebApi.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="SharedContext\" />
+    </ItemGroup>
+
 </Project>

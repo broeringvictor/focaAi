@@ -3,33 +3,33 @@ using System.Text.Json;
 using FocaAi.Application.StudyContext.FlashCard.IA.GenerateEmbeddings.Contracts;
 using MediatR;
 
-// Note: This using for FlashCard entity might need to be adjusted based on your project structure.
+// Note: This using for Flashcard entity might need to be adjusted based on your project structure.
 // using FocaAi.Domain.StudyContext.Entities; 
 
 namespace FocaAi.Application.StudyContext.FlashCard.IA.GenerateEmbeddings;
 
 /// <summary>
-///     Handler para gerar e persistir o embedding vetorial de um FlashCard.
+///     Handler para gerar e persistir o embedding vetorial de um Flashcard.
 /// </summary>
 public sealed class Handler(
     IRepository repository,
     IService service
-) : IRequestHandler<Request, Response>
+) : IRequestHandler<Command, Response>
 {
     // Mova para configuração para poder usar text-embedding-3-large (3072)
     private const int ExpectedEmbeddingDimension = 1536; // Matching the model in Service.cs
 
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        // 1. Buscar o FlashCard específico pelo ID.
-        var flashCard = await repository.GetByIdAsync(request.FlashcardId, request.userId, cancellationToken);
+        // 1. Buscar o Flashcard específico pelo ID.
+        var flashCard = await repository.GetByIdAsync(command.FlashcardId, command.userId, cancellationToken);
         if (flashCard is null)
-            return new Response("FlashCard não encontrado.", 404);
+            return new Response("Flashcard não encontrado.", 404);
 
         // 2. Limpar o JSON e extrair o texto puro do Statement.
         var plainText = ExtractTextFromJson(flashCard.Statement);
         if (string.IsNullOrWhiteSpace(plainText))
-            return new Response("O conteúdo do FlashCard está vazio ou inválido para gerar embedding.", 400);
+            return new Response("O conteúdo do Flashcard está vazio ou inválido para gerar embedding.", 400);
 
         // 3. Gerar o embedding a partir do texto limpo.
 

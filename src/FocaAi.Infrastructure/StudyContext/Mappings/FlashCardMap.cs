@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace FocaAi.Infrastructure.StudyContext.Mappings;
 
-public class FlashCardMap : IEntityTypeConfiguration<FlashCard>
+public class FlashCardMap : IEntityTypeConfiguration<Flashcard>
 {
-    public void Configure(EntityTypeBuilder<FlashCard> builder)
+    public void Configure(EntityTypeBuilder<Flashcard> builder)
     {
-        builder.ToTable("FlashCard");
+        builder.ToTable("Flashcard");
 
         builder.HasKey(x => x.Id);
 

@@ -1,8 +1,8 @@
+using FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using FlashcardVectorSearchDto = FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch.FlashcardVectorSearchDto;
-using Request = FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch.Request;
 using Response = FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch.Response;
 
 
@@ -15,7 +15,7 @@ public static partial class StudyEndpoints
         flashcardsGroup.MapPost("/vector-search-questions", VectorSearchFlashcardQuestionsEndpoint)
             .WithName("VectorSearchFlashcardQuestions")
             .WithSummary("VectorSearchQuestions")
-            .WithDescription("Retorna as Top K questões mais similares ao vetor de um FlashCard específico.")
+            .WithDescription("Retorna as Top K questões mais similares ao vetor de um Flashcard específico.")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
@@ -28,7 +28,7 @@ public static partial class StudyEndpoints
             [FromBody] FlashcardVectorSearchDto dto,
             [FromServices] IMediator mediator)
     {
-        var request = new Request(dto);
+        var request = new Command(dto);
         var response = await mediator.Send(request);
 
         if (response.StatusCode != 200)

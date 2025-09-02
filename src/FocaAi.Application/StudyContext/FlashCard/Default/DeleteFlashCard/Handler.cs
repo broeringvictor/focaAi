@@ -3,25 +3,25 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard;
 
-public class Handler(IRepository repository) : IRequestHandler<Request, Response>
+public class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        // 1) Carrega o FlashCard
-        Domain.StudyContext.Entities.FlashCard? card;
+        // 1) Carrega o Flashcard
+        Domain.StudyContext.Entities.Flashcard? card;
         try
         {
-            card = await repository.GetByIdAsync(request.Id, cancellationToken);
+            card = await repository.GetByIdAsync(command.Id, cancellationToken);
             if (card is null)
             {
-                var notFound = new Response("FlashCard não encontrado", 404);
+                var notFound = new Response("Flashcard não encontrado", 404);
                 notFound.SetError("NOT_FOUND");
                 return notFound;
             }
         }
         catch
         {
-            var loadError = new Response("Falha ao carregar FlashCard", 500);
+            var loadError = new Response("Falha ao carregar Flashcard", 500);
             loadError.SetError("LOAD_ERROR");
             return loadError;
         }
@@ -33,14 +33,14 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         }
         catch
         {
-            var delError = new Response("Falha ao deletar FlashCard", 500);
+            var delError = new Response("Falha ao deletar Flashcard", 500);
             delError.Id = card.Id;
             delError.SubjectsId = card.SubjectsId.HasValue ? (int)card.SubjectsId.Value : null;
             delError.SetError("DELETE_ERROR");
             return delError;
         }
 
-        return new Response("FlashCard deletado")
+        return new Response("Flashcard deletado")
         {
             Id = card.Id,
             SubjectsId = card.SubjectsId.HasValue ? (int)card.SubjectsId.Value : null

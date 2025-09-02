@@ -6,13 +6,13 @@ namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.GetByIdFlashCard
 
 public class Repository(AppDbContext context) : IRepository
 {
-    public async Task<Domain.StudyContext.Entities.FlashCard?> GetByIdAsync(Guid id, Guid userId,
+    public async Task<Domain.StudyContext.Entities.Flashcard?> GetByIdAsync(Guid id, Guid userId,
         CancellationToken cancellationToken)
     {
         return await context.FlashCards
             .AsNoTracking()
             .Include(f => f.Questions)
-            // .Include(f => f.Images) // Assuming Images is a navigation property in FlashCard
+            // .Include(f => f.Images) // Assuming Images is a navigation property in Flashcard
             .FirstOrDefaultAsync(f => f.Id == id && f.userId == userId, cancellationToken);
     }
 }

@@ -173,7 +173,7 @@ namespace FocaAi.WebApi.Migrations
                     b.ToTable("Exam", (string)null);
                 });
 
-            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.FlashCard", b =>
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Flashcard", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -221,7 +221,7 @@ namespace FocaAi.WebApi.Migrations
 
                     b.HasIndex("SubjectsId", "Title");
 
-                    b.ToTable("FlashCard", (string)null);
+                    b.ToTable("Flashcard", (string)null);
                 });
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.LegalCitation", b =>
@@ -366,7 +366,7 @@ namespace FocaAi.WebApi.Migrations
                     b.ToTable("QuestionCitation", (string)null);
                 });
 
-            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Subjects", b =>
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Subject", b =>
                 {
                     b.Property<int>("AreaDoDireito")
                         .HasColumnType("int");
@@ -378,7 +378,7 @@ namespace FocaAi.WebApi.Migrations
 
                     b.HasIndex("TagId");
 
-                    b.ToTable("Subjects", (string)null);
+                    b.ToTable("Subject", (string)null);
 
                     b.HasData(
                         new
@@ -690,7 +690,7 @@ namespace FocaAi.WebApi.Migrations
 
             modelBuilder.Entity("FlashCardQuestion", b =>
                 {
-                    b.HasOne("FocaAi.Domain.StudyContext.Entities.FlashCard", null)
+                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Flashcard", null)
                         .WithMany()
                         .HasForeignKey("FlashCardsId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -703,9 +703,9 @@ namespace FocaAi.WebApi.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.FlashCard", b =>
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Flashcard", b =>
                 {
-                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Subjects", "Subjects")
+                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Subject", "Subject")
                         .WithMany()
                         .HasForeignKey("SubjectsId");
 
@@ -748,7 +748,7 @@ namespace FocaAi.WebApi.Migrations
 
                     b.Navigation("ExtendIdentityUser");
 
-                    b.Navigation("Subjects");
+                    b.Navigation("Subject");
 
                     b.Navigation("_images");
                 });
@@ -760,7 +760,7 @@ namespace FocaAi.WebApi.Migrations
                         .HasForeignKey("ExamId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Subjects", "Subjects")
+                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Subject", "Subject")
                         .WithMany("Questions")
                         .HasForeignKey("SubjectsId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -771,7 +771,7 @@ namespace FocaAi.WebApi.Migrations
 
                     b.Navigation("Exam");
 
-                    b.Navigation("Subjects");
+                    b.Navigation("Subject");
 
                     b.Navigation("TopicCluster");
                 });
@@ -795,10 +795,10 @@ namespace FocaAi.WebApi.Migrations
                     b.Navigation("Question");
                 });
 
-            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Subjects", b =>
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Subject", b =>
                 {
                     b.HasOne("FocaAi.Domain.StudyContext.Entities.Tag", null)
-                        .WithMany("Subjects")
+                        .WithMany("Subject")
                         .HasForeignKey("TagId");
                 });
 
@@ -894,14 +894,14 @@ namespace FocaAi.WebApi.Migrations
                     b.Navigation("UserQuestionProgresses");
                 });
 
-            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Subjects", b =>
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Subject", b =>
                 {
                     b.Navigation("Questions");
                 });
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Tag", b =>
                 {
-                    b.Navigation("Subjects");
+                    b.Navigation("Subject");
                 });
 #pragma warning restore 612, 618
         }

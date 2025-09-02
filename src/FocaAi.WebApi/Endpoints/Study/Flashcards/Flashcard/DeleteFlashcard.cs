@@ -1,8 +1,7 @@
+using FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-
-using Request = FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard.Request;
 using Response = FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard.Response;
 
 
@@ -14,8 +13,8 @@ public static partial class StudyEndpoints
     {
         flashcardsGroup.MapDelete("/{id:guid}", DeleteFlashcardEndpoint)
             .WithName("DeleteFlashcard")
-            .WithSummary("Deleta um FlashCard")
-            .WithDescription("Remove definitivamente o FlashCard do usuário")
+            .WithSummary("Deleta um Flashcard")
+            .WithDescription("Remove definitivamente o Flashcard do usuário")
             .WithTags("Study.FlashCards")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status404NotFound)
@@ -28,7 +27,7 @@ public static partial class StudyEndpoints
             [FromRoute] Guid id,
             [FromServices] IMediator mediator)
     {
-        var request = new Request(id);
+        var request = new Command(id);
         var result = await mediator.Send(request);
         if (!result.IsSuccess)
             return TypedResults.Problem(statusCode: result.StatusCode, detail: result.Message);

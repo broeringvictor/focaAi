@@ -13,7 +13,7 @@ public static partial class StudyEndpoints
         flashcardsGroup.MapPost("/{id:guid}/generate-embeddings", GenerateFlashcardEmbeddingEndpoint)
             .WithName("GenerateFlashcardEmbedding")
             .WithSummary("GenerateFlashcardEmbedding")
-            .WithDescription("Calcula e salva o embedding vetorial para o conteúdo de um FlashCard específico.")
+            .WithDescription("Calcula e salva o embedding vetorial para o conteúdo de um Flashcard específico.")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound)
@@ -36,7 +36,7 @@ public static partial class StudyEndpoints
                 statusCode: StatusCodes.Status401Unauthorized,
                 detail: "userId não encontrado ou inválido no token.");
 
-        var request = new Request(userId, id);
+        var request = new Command(userId, id);
         var response = await mediator.Send(request);
 
         if (response.StatusCode != 200)

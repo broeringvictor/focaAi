@@ -2,4 +2,4 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Save.SaveQuestions;
 
-public record Request(SaveQuestionsDto Data, Guid? UserId) : IRequest<Response>;
+public record Command(SaveQuestionsDto Data, Guid? UserId) : IRequest<Response>;

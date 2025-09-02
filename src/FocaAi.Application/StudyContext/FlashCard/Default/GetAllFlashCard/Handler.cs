@@ -3,30 +3,30 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.GetAllFlashCard;
 
-public class Handler(IRepository repository) : IRequestHandler<Request, PaginedResponse>
+public class Handler(IRepository repository) : IRequestHandler<Command, PaginedResponse>
 {
     private static readonly HashSet<string> AllowedSort = new(StringComparer.OrdinalIgnoreCase)
         { "createdDesc", "createdAsc", "titleAsc", "titleDesc" };
 
-    public async Task<PaginedResponse> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<PaginedResponse> Handle(Command command, CancellationToken cancellationToken)
     {
         try
         {
-            if (!AllowedSort.Contains(request.Sort))
+            if (!AllowedSort.Contains(command.Sort))
             {
                 var resp = new PaginedResponse("Sort inválido");
                 resp.SetError("INVALID_SORT");
                 return resp;
             }
 
-            var userId = request.userId;
+            var userId = command.userId;
 
             return await repository.GetAllFlashCardsAsync(
                 userId,
-                request.SubjectsId,
-                request.PaginedRequest,
-                request.Sort,
-                request.IncludeStatement,
+                command.SubjectsId,
+                command.PaginedRequest,
+                command.Sort,
+                command.IncludeStatement,
                 cancellationToken
             );
         }

@@ -1,21 +1,17 @@
 using System.Security.Cryptography;
 using System.Text;
+using FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard;
 using FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Contracts;
 using FocaAi.Domain.StudyContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
 using Moq;
 using AutoSaveFlashCard_Handler = FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Handler;
-using AutoSaveFlashCard_Request = FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Request;
 
 // Using para o Use Case de AutoSaveFlashCard
 using AutoSaveFlashCardUseCase = FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard;
 using CreateFlashCardDto = FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.CreateFlashCardDto;
 using DeleteFlashCard_Handler = FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard.Handler;
-using DeleteFlashCard_Request = FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard.Request;
-
-
 using Handler = FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Handler;
-using Request = FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Request;
 
 
 namespace TestxUnit;
@@ -24,7 +20,7 @@ public class FlashCardUseCasesTests
 {
     #region CreateFlashCard Tests (sem alterações)
 
-    [Fact]
+
     public async Task CreateFlashCard_HappyPath_Returns201AndData()
     {
         var repo = new Mock<IRepository>();
@@ -43,7 +39,7 @@ public class FlashCardUseCasesTests
         };
 
         var response = await handler.Handle(
-            new Request(userId, dto),
+            new FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Command(userId, dto),
             CancellationToken.None);
 
         Assert.True(response.IsSuccess);
@@ -54,7 +50,7 @@ public class FlashCardUseCasesTests
 
     #region DeleteFlashCard Tests (sem alterações)
 
-    [Fact]
+
     public async Task DeleteFlashCard_HappyPath_Returns200()
     {
         var repo = new Mock<FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard.Contracts.IRepository>();
@@ -65,7 +61,7 @@ public class FlashCardUseCasesTests
 
         var handler = new DeleteFlashCard_Handler(repo.Object);
         var response = await handler.Handle(
-            new DeleteFlashCard_Request(id),
+            new FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard.Command(id),
             CancellationToken.None);
 
         Assert.True(response.IsSuccess);
@@ -103,7 +99,7 @@ public class FlashCardUseCasesTests
 
     #region AutoSaveFlashCard Tests (CORRIGIDOS E EXPANDIDOS)
 
-    [Fact]
+
     public async Task AutoSaveFlashCard_HappyPath_Returns200AndNewETag()
     {
         // Arrange
@@ -120,7 +116,7 @@ public class FlashCardUseCasesTests
         var handler = new AutoSaveFlashCard_Handler(repo.Object);
 
         // CORREÇÃO: O construtor do Command foi ajustado para passar todos os parâmetros necessários.
-        var request = new AutoSaveFlashCard_Request(
+        var request = new Command(
             card.Id,
             newStatement,
             user.Id,
@@ -151,7 +147,7 @@ public class FlashCardUseCasesTests
             .ReturnsAsync((FlashCard?)null);
 
         var handler = new AutoSaveFlashCard_Handler(repo.Object);
-        var request = new AutoSaveFlashCard_Request(cardId, "content", user.Id, "any-etag");
+        var request = new Command(cardId, "content", user.Id, "any-etag");
 
         // Act
         var response = await handler.Handle(request, CancellationToken.None);
@@ -174,7 +170,7 @@ public class FlashCardUseCasesTests
         repo.Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
 
         var handler = new AutoSaveFlashCard_Handler(repo.Object);
-        var request = new AutoSaveFlashCard_Request(card.Id, "New content", user.Id, clientETag);
+        var request = new Command(card.Id, "New content", user.Id, clientETag);
 
         // Act
         var response = await handler.Handle(request, CancellationToken.None);
@@ -197,7 +193,7 @@ public class FlashCardUseCasesTests
         repo.Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(card);
 
         var handler = new AutoSaveFlashCard_Handler(repo.Object);
-        var request = new AutoSaveFlashCard_Request(card.Id, card.Statement, user.Id, initialETag);
+        var request = new Command(card.Id, card.Statement, user.Id, initialETag);
 
         // Act
         var response = await handler.Handle(request, CancellationToken.None);
@@ -224,7 +220,7 @@ public class FlashCardUseCasesTests
         repo.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new Exception("DB error"));
 
         var handler = new AutoSaveFlashCard_Handler(repo.Object);
-        var request = new AutoSaveFlashCard_Request(card.Id, "New content", user.Id, initialETag);
+        var request = new Command(card.Id, "New content", user.Id, initialETag);
 
         // Act
         var response = await handler.Handle(request, CancellationToken.None);

@@ -3,24 +3,24 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.GetByIdFlashCard;
 
-public class Handler(IRepository repository) : IRequestHandler<Request, Response>
+public class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        Domain.StudyContext.Entities.FlashCard? card;
+        Domain.StudyContext.Entities.Flashcard? card;
         try
         {
-            card = await repository.GetByIdAsync(request.Id, request.userId, cancellationToken);
+            card = await repository.GetByIdAsync(command.Id, command.userId, cancellationToken);
             if (card is null)
             {
-                var resp = new Response("FlashCard não encontrado", 404);
+                var resp = new Response("Flashcard não encontrado", 404);
                 resp.SetError("NOT_FOUND");
                 return resp;
             }
         }
         catch
         {
-            var resp = new Response("Falha ao carregar FlashCard", 500);
+            var resp = new Response("Falha ao carregar Flashcard", 500);
             resp.SetError("LOAD_ERROR");
             return resp;
         }
@@ -39,6 +39,6 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
             card.EmbeddingCreatedAt
         );
 
-        return new Response("FlashCard carregado", data);
+        return new Response("Flashcard carregado", data);
     }
 }

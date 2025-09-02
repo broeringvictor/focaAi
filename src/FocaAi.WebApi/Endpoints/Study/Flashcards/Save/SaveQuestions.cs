@@ -13,7 +13,7 @@ public static partial class StudyEndpoints
         flashcardsGroup.MapPut("questions", SaveQuestionsFlashcardEndpoint)
             .WithName("Save Questions")
             .WithSummary("Save Questions")
-            .WithDescription("Salva um lista de questions relacionadas a um FlashCard")
+            .WithDescription("Salva um lista de questions relacionadas a um Flashcard")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
@@ -32,7 +32,7 @@ public static partial class StudyEndpoints
         if (userId is null)
             return TypedResults.Problem(statusCode: 401, detail: "userId não encontrado no token");
 
-        var request = new Request(dto, userId);
+        var request = new Command(dto, userId);
 
         var result = await mediator.Send(request);
 

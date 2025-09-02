@@ -30,7 +30,7 @@ public static partial class StudyEndpoints
         if (userIdClaim is null || !Guid.TryParse(userIdClaim.Value, out var userId))
             return TypedResults.Problem(statusCode: 401, detail: "userId não encontrado no token");
 
-        var request = new Request(userId);
+        var request = new Command(userId);
         var resp = await mediator.Send(request);
         if (!resp.IsSuccess)
             return TypedResults.Problem(statusCode: resp.StatusCode, detail: resp.Message);

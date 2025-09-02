@@ -51,7 +51,7 @@ public class QuestionMap : IEntityTypeConfiguration<Question>
 
         builder
             .HasMany(question => question.FlashCards) // Uma Questão tem muitos FlashCards
-            .WithMany(flashCard => flashCard.Questions); // Um FlashCard tem muitas Questões
+            .WithMany(flashCard => flashCard.Questions); // Um Flashcard tem muitas Questões
 
         // Relacionamento com QuestionCitation configurado no mapa da entidade de junção.
     }

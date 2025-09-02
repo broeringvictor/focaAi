@@ -11,11 +11,11 @@ public class UserFlashCardProgress : Entity
     {
     }
 
-    public UserFlashCardProgress(ExtendIdentityUser user, FlashCard flashCard)
+    public UserFlashCardProgress(ExtendIdentityUser user, Flashcard flashcard)
     {
         userId = user.Id;
-        FlashCardId = flashCard.Id;
-        FlashCard = flashCard;
+        FlashCardId = flashcard.Id;
+        Flashcard = flashcard;
 
         EaseFactor = 2.5;
         IntervalDays = 1;
@@ -28,7 +28,7 @@ public class UserFlashCardProgress : Entity
     public ExtendIdentityUser User { get; private set; }
 
     public Guid FlashCardId { get; private set; }
-    public FlashCard FlashCard { get; private set; }
+    public Flashcard Flashcard { get; private set; }
 
     public double EaseFactor { get; private set; }
     public int IntervalDays { get; private set; }

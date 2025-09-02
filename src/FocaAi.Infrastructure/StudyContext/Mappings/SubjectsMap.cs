@@ -8,7 +8,7 @@ public class SubjectsMap : IEntityTypeConfiguration<Subjects>
 {
     public void Configure(EntityTypeBuilder<Subjects> builder)
     {
-        builder.ToTable("Subjects");
+        builder.ToTable("Subject");
 
         builder.HasKey(x => x.AreaDoDireito);
         builder.Property(x => x.AreaDoDireito);

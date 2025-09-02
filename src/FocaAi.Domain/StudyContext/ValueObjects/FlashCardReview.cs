@@ -6,7 +6,7 @@ namespace FocaAi.Domain.StudyContext.ValueObjects;
 public record FlashCardReviewService
 {
     /// <summary>
-    ///     Calcula o próximo estado de revisão para um FlashCard com base no desempenho de suas questões.
+    ///     Calcula o próximo estado de revisão para um Flashcard com base no desempenho de suas questões.
     /// </summary>
     /// <param name="currentProgress">O estado atual do progresso do flashcard do usuário.</param>
     /// <param name="questionQualities">A lista de qualidades das respostas para as questões do flashcard.</param>
@@ -19,7 +19,7 @@ public record FlashCardReviewService
         var aggregatedQuality = AggregateQualityByAverage(questionQualities);
 
         // 2. Usa o algoritmo SM-2 refatorado para calcular o próximo estado de revisão.
-        //    Passa os parâmetros do progresso do FlashCard, não a entidade inteira.
+        //    Passa os parâmetros do progresso do Flashcard, não a entidade inteira.
         return Sm2InspiredAlgorithm.CalculateNextReview(
             currentProgress.EaseFactor,
             currentProgress.IntervalDays,

@@ -1,11 +1,10 @@
 using System.Security.Claims;
-
+using FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 using CreateFlashCardDto = FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.CreateFlashCardDto;
-using Request = FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Request;
 using Response = FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Response;
 
 namespace FocaAi.WebApi.Endpoints.Study.Flashcards.Flashcard;
@@ -16,8 +15,8 @@ public static partial class StudyEndpoints
     {
         flashcardsGroup.MapPost("", CreateFlashcardEndpoint)
             .WithName("CreateFlashcard")
-            .WithSummary("Cria um novo FlashCard em markdown")
-            .WithDescription("Cria e retorna os dados básicos do FlashCard")
+            .WithSummary("Cria um novo Flashcard em markdown")
+            .WithDescription("Cria e retorna os dados básicos do Flashcard")
             .WithTags("Study.FlashCards")
             .Produces<Response>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -46,7 +45,7 @@ public static partial class StudyEndpoints
             SubjectsId = input.SubjectsId
         };
 
-        var request = new Request(userId, dto);
+        var request = new Command(userId, dto);
         var result = await mediator.Send(request);
 
         if (!result.IsSuccess)

@@ -72,7 +72,7 @@ public class Question : Entity
     public TopicCluster? TopicCluster { get; private set; }
     public int? TopicClusterId { get; private set; }
 
-    public ICollection<FlashCard> FlashCards { get; private set; } = new List<FlashCard>();
+    public ICollection<Flashcard> FlashCards { get; private set; } = new List<Flashcard>();
 
 
     // Navegação para prova (Exam) - Exam.Id agora é int

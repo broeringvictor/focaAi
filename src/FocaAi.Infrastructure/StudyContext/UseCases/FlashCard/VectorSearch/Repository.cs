@@ -7,7 +7,7 @@ namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.VectorSearch;
 
 public class Repository(AppDbContext context) : IRepository
 {
-    public async Task<Domain.StudyContext.Entities.FlashCard?> GetFlashCardWithEmbeddingAsync(Guid flashCardId,
+    public async Task<Domain.StudyContext.Entities.Flashcard?> GetFlashCardWithEmbeddingAsync(Guid flashCardId,
         CancellationToken cancellationToken)
     {
         return await context.FlashCards

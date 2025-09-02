@@ -6,7 +6,7 @@ namespace FocaAi.Infrastructure.StudyContext.UseCases.FlashCard.SaveQuestions;
 
 public class Repository(AppDbContext context) : IRepository
 {
-    public async Task<Domain.StudyContext.Entities.FlashCard?> GetByIdAsync(Guid id, Guid? userId,
+    public async Task<Domain.StudyContext.Entities.Flashcard?> GetByIdAsync(Guid id, Guid? userId,
         CancellationToken cancellationToken)
     {
         return await context.FlashCards
@@ -14,7 +14,7 @@ public class Repository(AppDbContext context) : IRepository
     }
 
 
-    public async Task AddFlashcardQuestionsAsync(Domain.StudyContext.Entities.FlashCard card, List<Guid> questionsList,
+    public async Task AddFlashcardQuestionsAsync(Domain.StudyContext.Entities.Flashcard card, List<Guid> questionsList,
         CancellationToken cancellationToken)
     {
         // 1. Busca todas as questões em uma única query (isto está correto)

@@ -22,7 +22,7 @@ public class AutoSaveHandler
     public async Task Handle_WhenCardNotFoundOrBelongsToAnotherUser_ShouldReturn404()
     {
         // Arrange
-        var request = new Request(Guid.NewGuid(), "some statement", 1L, "any-etag");
+        var request = new Command(Guid.NewGuid(), "some statement", 1L, "any-etag");
         _repositoryMock
             .Setup(r => r.GetByIdAndOwnerAsync(request.Id, request.userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((FlashCard?)null);
@@ -42,7 +42,7 @@ public class AutoSaveHandler
         // Arrange
         var user = MakeUser();
         var card = MakeCard(user, "initial content");
-        var request = new Request(card.Id, "new content", user.Id, null); // ETag nulo
+        var request = new Command(card.Id, "new content", user.Id, null); // ETag nulo
         _repositoryMock
             .Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(card);
@@ -62,7 +62,7 @@ public class AutoSaveHandler
         // Arrange
         var user = MakeUser();
         var card = MakeCard(user, "server content");
-        var request = new Request(card.Id, "new content", user.Id, "stale-client-etag");
+        var request = new Command(card.Id, "new content", user.Id, "stale-client-etag");
         _repositoryMock
             .Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(card);
@@ -83,7 +83,7 @@ public class AutoSaveHandler
         var user = MakeUser();
         var card = MakeCard(user, "same content");
         var currentETag = GenerateETag(card.Statement);
-        var request = new Request(card.Id, card.Statement, user.Id, currentETag);
+        var request = new Command(card.Id, card.Statement, user.Id, currentETag);
         _repositoryMock
             .Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(card);
@@ -108,7 +108,7 @@ public class AutoSaveHandler
         var currentETag = GenerateETag(card.Statement);
         // O método `UpdateStatement` da entidade lança exceção para strings vazias/espaços
         var invalidStatement = "   ";
-        var request = new Request(card.Id, invalidStatement, user.Id, currentETag);
+        var request = new Command(card.Id, invalidStatement, user.Id, currentETag);
         _repositoryMock
             .Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(card);
@@ -128,7 +128,7 @@ public class AutoSaveHandler
         var user = MakeUser();
         var card = MakeCard(user, "initial content");
         var currentETag = GenerateETag(card.Statement);
-        var request = new Request(card.Id, "new content", user.Id, currentETag);
+        var request = new Command(card.Id, "new content", user.Id, currentETag);
         _repositoryMock
             .Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(card);
@@ -153,7 +153,7 @@ public class AutoSaveHandler
         var card = MakeCard(user, "initial content");
         var currentETag = GenerateETag(card.Statement);
         var newStatement = "updated content";
-        var request = new Request(card.Id, newStatement, user.Id, currentETag);
+        var request = new Command(card.Id, newStatement, user.Id, currentETag);
         _repositoryMock
             .Setup(r => r.GetByIdAndOwnerAsync(card.Id, user.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(card);

@@ -1,3 +1,4 @@
+using FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard;
 using FocaAi.WebApi.Extensions;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -5,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 // Importante para usar o método de extensão .GetuserId()
 
 using AutoSaveFlashCardDto = FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.AutoSaveFlashCardDto;
-using Request = FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Request;
 using Response = FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Response;
 
 namespace FocaAi.WebApi.Endpoints.Study.Flashcards.Save;
@@ -17,7 +17,7 @@ public static partial class StudyEndpoints
         flashcardsGroup.MapPut("{id:guid}/content", AutosaveFlashcardEndpoint)
             .WithName("Autosave")
             .WithSummary("Auto-save")
-            .WithDescription("Atualiza o statement do FlashCard de forma idempotente; retorna ETag do conteúdo")
+            .WithDescription("Atualiza o statement do Flashcard de forma idempotente; retorna ETag do conteúdo")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -43,7 +43,7 @@ public static partial class StudyEndpoints
 
         var etag = httpContext.Request.Headers["If-Match"].ToString();
 
-        var request = new Request(
+        var request = new Command(
             id,
             dto.Statement,
             userId, // Usamos .Value porque userId agora é um long?

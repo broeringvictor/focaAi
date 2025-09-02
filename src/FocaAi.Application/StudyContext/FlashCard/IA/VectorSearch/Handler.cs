@@ -3,19 +3,19 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch;
 
-public class Handler(IRepository repository) : IRequestHandler<Request, Response>
+public class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        var dto = request.Dto;
+        var dto = command.Dto;
 
       
 
 
-        // 2. Obter o FlashCard base e seu vetor
+        // 2. Obter o Flashcard base e seu vetor
         var baseFlashCard = await repository.GetFlashCardWithEmbeddingAsync(dto.FlashCardId, cancellationToken);
         if (baseFlashCard is null)
-            return new Response("FlashCard não encontrado ou não possui um vetor de embedding.", 404);
+            return new Response("Flashcard não encontrado ou não possui um vetor de embedding.", 404);
 
         float[] baseVector;
         try
@@ -24,14 +24,14 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         }
         catch
         {
-            return new Response("Falha ao decodificar o embedding do FlashCard base.", 500);
+            return new Response("Falha ao decodificar o embedding do Flashcard base.", 500);
         }
 
-        // 3. Normalizar o vetor do FlashCard
+        // 3. Normalizar o vetor do Flashcard
         var dimension = baseVector.Length;
         var baseNorm = L2(baseVector);
         if (baseNorm == 0)
-            return new Response("Vetor do FlashCard é inválido (norma zero).", 400);
+            return new Response("Vetor do Flashcard é inválido (norma zero).", 400);
 
         var baseNormVector = new float[dimension];
         for (var i = 0; i < dimension; i++)

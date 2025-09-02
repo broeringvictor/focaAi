@@ -19,7 +19,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         IdentityUserToken<Guid>
     >(options)
 {
-    public DbSet<FlashCard> FlashCards { get; set; } = null!;
+    public DbSet<Flashcard> FlashCards { get; set; } = null!;
     public DbSet<Question> Questions { get; set; } = null!;
     public DbSet<Exam> Exams { get; set; } = null!;
     public DbSet<Subjects> Subjects { get; set; } = null!;

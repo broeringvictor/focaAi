@@ -12,7 +12,7 @@ public class Repository(AppDbContext context) : IRepository
         return context.Users?.FirstOrDefaultAsync<ExtendIdentityUser>(u => u.Id == userId, cancellationToken);
     }
 
-    public async Task SaveAsync(Domain.StudyContext.Entities.FlashCard card, CancellationToken cancellationToken)
+    public async Task SaveAsync(Domain.StudyContext.Entities.Flashcard card, CancellationToken cancellationToken)
     {
         if (card.SubjectsId.HasValue)
         {
@@ -30,7 +30,7 @@ public class Repository(AppDbContext context) : IRepository
         catch (DbUpdateException ex)
         {
             // Encapsulate for handler to transform into appropriate error message
-            throw new Exception("Erro de persistência de FlashCard", ex);
+            throw new Exception("Erro de persistência de Flashcard", ex);
         }
     }
 }

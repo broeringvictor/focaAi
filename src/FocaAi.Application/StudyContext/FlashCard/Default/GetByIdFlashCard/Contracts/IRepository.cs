@@ -2,5 +2,5 @@ namespace FocaAi.Application.StudyContext.FlashCard.Default.GetByIdFlashCard.Con
 
 public interface IRepository
 {
-    Task<Domain.StudyContext.Entities.FlashCard?> GetByIdAsync(Guid id, Guid userId, CancellationToken cancellationToken);
+    Task<Domain.StudyContext.Entities.Flashcard?> GetByIdAsync(Guid id, Guid userId, CancellationToken cancellationToken);
 }

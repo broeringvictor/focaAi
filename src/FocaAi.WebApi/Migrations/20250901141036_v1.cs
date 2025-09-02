@@ -224,7 +224,7 @@ namespace FocaAi.WebApi.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Subjects",
+                name: "Subject",
                 columns: table => new
                 {
                     AreaDoDireito = table.Column<int>(type: "int", nullable: false),
@@ -241,7 +241,7 @@ namespace FocaAi.WebApi.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "FlashCard",
+                name: "Flashcard",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
@@ -267,7 +267,7 @@ namespace FocaAi.WebApi.Migrations
                     table.ForeignKey(
                         name: "FK_FlashCard_Subjects_SubjectsId",
                         column: x => x.SubjectsId,
-                        principalTable: "Subjects",
+                        principalTable: "Subject",
                         principalColumn: "AreaDoDireito");
                 });
 
@@ -300,7 +300,7 @@ namespace FocaAi.WebApi.Migrations
                     table.ForeignKey(
                         name: "FK_Question_Subjects_SubjectsId",
                         column: x => x.SubjectsId,
-                        principalTable: "Subjects",
+                        principalTable: "Subject",
                         principalColumn: "AreaDoDireito",
                         onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
@@ -326,7 +326,7 @@ namespace FocaAi.WebApi.Migrations
                     table.ForeignKey(
                         name: "FK_FlashCardImage_FlashCard_FlashCardId",
                         column: x => x.FlashCardId,
-                        principalTable: "FlashCard",
+                        principalTable: "Flashcard",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -344,7 +344,7 @@ namespace FocaAi.WebApi.Migrations
                     table.ForeignKey(
                         name: "FK_FlashCardQuestion_FlashCard_FlashCardsId",
                         column: x => x.FlashCardsId,
-                        principalTable: "FlashCard",
+                        principalTable: "Flashcard",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -432,7 +432,7 @@ namespace FocaAi.WebApi.Migrations
                 });
 
             migrationBuilder.InsertData(
-                table: "Subjects",
+                table: "Subject",
                 columns: new[] { "AreaDoDireito", "TagId" },
                 values: new object[,]
                 {
@@ -460,17 +460,17 @@ namespace FocaAi.WebApi.Migrations
 
             migrationBuilder.CreateIndex(
                 name: "IX_FlashCard_SubjectsId_CreatedAt",
-                table: "FlashCard",
+                table: "Flashcard",
                 columns: new[] { "SubjectsId", "CreatedAt" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_FlashCard_SubjectsId_Title",
-                table: "FlashCard",
+                table: "Flashcard",
                 columns: new[] { "SubjectsId", "Title" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_FlashCard_userId",
-                table: "FlashCard",
+                table: "Flashcard",
                 column: "userId");
 
             migrationBuilder.CreateIndex(
@@ -558,7 +558,7 @@ namespace FocaAi.WebApi.Migrations
 
             migrationBuilder.CreateIndex(
                 name: "IX_Subjects_TagId",
-                table: "Subjects",
+                table: "Subject",
                 column: "TagId");
 
             migrationBuilder.CreateIndex(
@@ -604,7 +604,7 @@ namespace FocaAi.WebApi.Migrations
                 name: "UserQuestionProgress");
 
             migrationBuilder.DropTable(
-                name: "FlashCard");
+                name: "Flashcard");
 
             migrationBuilder.DropTable(
                 name: "IdentityRole");
@@ -622,7 +622,7 @@ namespace FocaAi.WebApi.Migrations
                 name: "Exam");
 
             migrationBuilder.DropTable(
-                name: "Subjects");
+                name: "Subject");
 
             migrationBuilder.DropTable(
                 name: "TopicCluster");

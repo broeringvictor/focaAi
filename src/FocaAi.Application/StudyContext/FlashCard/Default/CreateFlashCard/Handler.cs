@@ -4,11 +4,11 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard;
 
-public class Handler(IRepository repository) : IRequestHandler<Request, Response>
+public class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        var dto = request.Data;
+        var dto = command.Data;
         if (dto is null)
         {
             var invalid = new Response("Dados inválidos", 400);
@@ -19,7 +19,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         ExtendIdentityUser? user;
         try
         {
-            user = await repository.GetUserByIdAsync(request.userId, cancellationToken);
+            user = await repository.GetUserByIdAsync(command.userId, cancellationToken);
             if (user is null)
             {
                 var notFound = new Response("Usuário não encontrado", 404);
@@ -34,7 +34,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
             return loadUser;
         }
 
-        Domain.StudyContext.Entities.FlashCard card;
+        Domain.StudyContext.Entities.Flashcard card;
         try
         {
             // Title obrigatório
@@ -62,7 +62,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
 
             var statementNormalized = string.IsNullOrWhiteSpace(dto.Statement) ? string.Empty : dto.Statement.Trim();
 
-            card = new Domain.StudyContext.Entities.FlashCard(
+            card = new Domain.StudyContext.Entities.Flashcard(
                 user,
                 statementNormalized,
                 dto.Title.Trim(),
@@ -81,13 +81,13 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         }
         catch
         {
-            var saveErr = new Response("Falha ao persistir FlashCard", 500);
+            var saveErr = new Response("Falha ao persistir Flashcard", 500);
             saveErr.SetError("PERSIST_ERROR");
             return saveErr;
         }
 
         return new Response(
-            "FlashCard criado",
+            "Flashcard criado",
             new ResponseData(card.Id, card.userId, card.Statement, card.Title, card.SubjectsId)
         );
     }

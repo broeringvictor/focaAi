@@ -20,5 +20,5 @@ public class Subjects
 
 
     // Propriedade de navegação para EF Core
-    public ICollection<Question> Questions { get; private set; } = new List<Question>();
+    
 }

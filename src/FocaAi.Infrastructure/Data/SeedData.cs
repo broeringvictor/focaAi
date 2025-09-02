@@ -82,7 +82,7 @@ public static class SeedData
             }
         );
 
-        // Subjects (enum LawSubject -> seed)
+        // Subject (enum LawSubject -> seed)
         var subjectSeeds = Enum.GetValues(typeof(LawSubject))
             .Cast<LawSubject>()
             .Select(e => new Subjects(e))

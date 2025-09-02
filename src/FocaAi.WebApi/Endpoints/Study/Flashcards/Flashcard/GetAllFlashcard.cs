@@ -45,7 +45,7 @@ public static partial class StudyEndpoints
 
         var paginedRequest = new PaginedRequest(page ?? 1, pageSize ?? 10);
 
-        var request = new Request(subjectsId, userId, paginedRequest);
+        var request = new Command(subjectsId, userId, paginedRequest);
         var response = await mediator.Send(request);
 
         if (response.StatusCode != 200)

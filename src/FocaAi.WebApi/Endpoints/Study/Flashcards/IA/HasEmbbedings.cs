@@ -14,7 +14,7 @@ public static partial class StudyEndpoints
         flashcardsGroup.MapGet("/has-embeddings/{id:guid}", HasEmbeddingsEndpoint)
             .WithName("Has Embeddings")
             .WithSummary("Has Embeddings")
-            .WithDescription("Returns the full details of a FlashCard belonging to the user")
+            .WithDescription("Returns the full details of a Flashcard belonging to the user")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
@@ -33,7 +33,7 @@ public static partial class StudyEndpoints
         if (userIdClaim is null || !Guid.TryParse(userIdClaim.Value, out var userId))
             return TypedResults.Problem(statusCode: 401, detail: "userId não encontrado no token");
 
-        var request = new Request(id, userId);
+        var request = new Command(id, userId);
         var resp = await mediator.Send(request);
         if (!resp.IsSuccess)
             return TypedResults.Problem(statusCode: resp.StatusCode, detail: resp.Message);
