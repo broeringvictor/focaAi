@@ -21,7 +21,7 @@ public class SummaryUseCasesTests
         repo.Setup(r => r.GetSummaryAsync(42, It.IsAny<CancellationToken>()))
             .ReturnsAsync(items);
         var handler = new Handler(repo.Object, new Mock<ILogger<Handler>>().Object);
-        var request = new Request(42);
+        var request = new Command(42);
 
         // Act
         var response = await handler.Handle(request, CancellationToken.None);
@@ -42,7 +42,7 @@ public class SummaryUseCasesTests
         repo.Setup(r => r.GetSummaryAsync(1, It.IsAny<CancellationToken>()))
             .ThrowsAsync(new Exception("Invalid column name 'CreatedAt'"));
         var handler = new Handler(repo.Object, new Mock<ILogger<Handler>>().Object);
-        var request = new Request(1);
+        var request = new Command(1);
 
         // Act
         var response = await handler.Handle(request, CancellationToken.None);

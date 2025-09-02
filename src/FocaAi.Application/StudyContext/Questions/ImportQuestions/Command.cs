@@ -5,7 +5,7 @@ namespace FocaAi.Application.StudyContext.Questions.ImportQuestions;
 /// <summary>
 ///     Command para importação de questões.
 /// </summary>
-public sealed record Request(
+public sealed record Command(
     List<ImportQuestionsItemDto> Items,
     bool ParseOnly,
     bool IgnoreExamIds,

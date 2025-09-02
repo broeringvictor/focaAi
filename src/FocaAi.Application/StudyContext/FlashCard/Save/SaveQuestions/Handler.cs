@@ -3,18 +3,18 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Save.SaveQuestions;
 
-public class Handler(IRepository repository) : IRequestHandler<Request, Response>
+public class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        var dto = request.Data;
+        var dto = command.Data;
         if (dto is null)
             return new Response("Dados inválidos", 400);
 
         Domain.StudyContext.Entities.FlashCard? card;
         try
         {
-            card = await repository.GetByIdAsync(dto.FlashCardId, request.UserId, cancellationToken);
+            card = await repository.GetByIdAsync(dto.FlashCardId, command.UserId, cancellationToken);
             if (card is null)
                 return new Response("FlashCard não encontrado", 404);
         }

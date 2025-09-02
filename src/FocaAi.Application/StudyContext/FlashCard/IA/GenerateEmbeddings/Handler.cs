@@ -14,15 +14,15 @@ namespace FocaAi.Application.StudyContext.FlashCard.IA.GenerateEmbeddings;
 public sealed class Handler(
     IRepository repository,
     IService service
-) : IRequestHandler<Request, Response>
+) : IRequestHandler<Command, Response>
 {
     // Mova para configuração para poder usar text-embedding-3-large (3072)
     private const int ExpectedEmbeddingDimension = 1536; // Matching the model in Service.cs
 
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
         // 1. Buscar o FlashCard específico pelo ID.
-        var flashCard = await repository.GetByIdAsync(request.FlashcardId, request.userId, cancellationToken);
+        var flashCard = await repository.GetByIdAsync(command.FlashcardId, command.userId, cancellationToken);
         if (flashCard is null)
             return new Response("FlashCard não encontrado.", 404);
 

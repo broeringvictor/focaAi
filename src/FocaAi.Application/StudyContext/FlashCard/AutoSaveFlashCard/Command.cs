@@ -4,7 +4,7 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard;
 
-public record Request(
+public record Command(
     Guid Id,
     string Statement,
     Guid? userId,

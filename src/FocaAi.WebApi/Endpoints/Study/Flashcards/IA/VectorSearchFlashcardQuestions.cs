@@ -1,8 +1,8 @@
+using FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using FlashcardVectorSearchDto = FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch.FlashcardVectorSearchDto;
-using Request = FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch.Request;
 using Response = FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch.Response;
 
 
@@ -28,7 +28,7 @@ public static partial class StudyEndpoints
             [FromBody] FlashcardVectorSearchDto dto,
             [FromServices] IMediator mediator)
     {
-        var request = new Request(dto);
+        var request = new Command(dto);
         var response = await mediator.Send(request);
 
         if (response.StatusCode != 200)

@@ -45,7 +45,7 @@ public class AutosaveEndpointTests
         var problemResult = Assert.IsType<ProblemHttpResult>(result.Result);
         Assert.Equal(400, problemResult.StatusCode);
         // Garante que a validação do endpoint impediu a chamada ao handler
-        mediator.Verify(m => m.Send(It.IsAny<Request>(), It.IsAny<CancellationToken>()), Times.Never);
+        mediator.Verify(m => m.Send(It.IsAny<Command>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public class AutosaveEndpointTests
 
         // O handler retorna um erro (ex: não encontrado)
         var handlerErrorResponse = new Response("FlashCard não encontrado", 404);
-        mediator.Setup(m => m.Send(It.IsAny<Request>(), It.IsAny<CancellationToken>()))
+        mediator.Setup(m => m.Send(It.IsAny<Command>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(handlerErrorResponse);
 
         var httpContext = CreateAuthenticatedContext(1L);
@@ -84,7 +84,7 @@ public class AutosaveEndpointTests
         // CORREÇÃO: A resposta do handler agora inclui o ETag, como na implementação real.
         var handlerSuccessResponse = new Response("ok", 200) { ETag = newEtag };
 
-        mediator.Setup(m => m.Send(It.IsAny<Request>(), It.IsAny<CancellationToken>()))
+        mediator.Setup(m => m.Send(It.IsAny<Command>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(handlerSuccessResponse);
 
         var httpContext = CreateAuthenticatedContext(1L);

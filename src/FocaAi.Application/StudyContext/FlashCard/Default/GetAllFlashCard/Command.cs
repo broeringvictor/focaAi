@@ -4,7 +4,7 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.GetAllFlashCard;
 
-public record Request(
+public record Command(
     LawSubject? SubjectsId,
     Guid userId,
     PaginedRequest PaginedRequest,

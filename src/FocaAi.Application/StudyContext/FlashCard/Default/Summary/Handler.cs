@@ -4,18 +4,18 @@ using Microsoft.Extensions.Logging;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.Summary;
 
-public sealed class Handler(IRepository repository, ILogger<Handler> logger) : IRequestHandler<Request, Response>
+public sealed class Handler(IRepository repository, ILogger<Handler> logger) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
         try
         {
-            var items = await repository.GetSummaryAsync(request.userId, cancellationToken);
+            var items = await repository.GetSummaryAsync(command.userId, cancellationToken);
             return new Response("Resumo gerado", items);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Erro ao gerar resumo de FlashCards para userId={userId}", request.userId);
+            logger.LogError(ex, "Erro ao gerar resumo de FlashCards para userId={userId}", command.userId);
 
             var needsMigration = ex.Message.Contains("Invalid column name", StringComparison.OrdinalIgnoreCase) &&
                                  (ex.Message.Contains("CreatedAt", StringComparison.OrdinalIgnoreCase) ||

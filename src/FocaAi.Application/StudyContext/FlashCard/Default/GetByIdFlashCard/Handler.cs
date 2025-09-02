@@ -3,14 +3,14 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.GetByIdFlashCard;
 
-public class Handler(IRepository repository) : IRequestHandler<Request, Response>
+public class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
         Domain.StudyContext.Entities.FlashCard? card;
         try
         {
-            card = await repository.GetByIdAsync(request.Id, request.userId, cancellationToken);
+            card = await repository.GetByIdAsync(command.Id, command.userId, cancellationToken);
             if (card is null)
             {
                 var resp = new Response("FlashCard não encontrado", 404);

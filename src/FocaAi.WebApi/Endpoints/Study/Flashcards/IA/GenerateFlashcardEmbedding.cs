@@ -36,7 +36,7 @@ public static partial class StudyEndpoints
                 statusCode: StatusCodes.Status401Unauthorized,
                 detail: "userId não encontrado ou inválido no token.");
 
-        var request = new Request(userId, id);
+        var request = new Command(userId, id);
         var response = await mediator.Send(request);
 
         if (response.StatusCode != 200)

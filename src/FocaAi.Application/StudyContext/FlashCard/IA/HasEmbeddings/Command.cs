@@ -2,4 +2,4 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.IA.HasEmbeddings;
 
-public sealed record Request(Guid Id, Guid userId) : IRequest<Response>;
+public sealed record Command(Guid Id, Guid userId) : IRequest<Response>;

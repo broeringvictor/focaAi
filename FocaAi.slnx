@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Solution Items/">
+    <Project Path="tests\FocaAi.Domain.Tests\FocaAi.Domain.Tests.csproj" Type="Classic C#" />
     <Project Path="tests\FocaAi.WebApi.IntegrationTests\FocaAi.WebApi.IntegrationTests.csproj" Type="Classic C#" />
     <File Path="Dockerfile" />
   </Folder>

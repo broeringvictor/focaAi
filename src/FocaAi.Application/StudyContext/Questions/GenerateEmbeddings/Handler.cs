@@ -14,7 +14,7 @@ namespace FocaAi.Application.StudyContext.Questions.GenerateEmbeddings;
 public sealed class Handler(
     IRepository repository,
     IService service // O IService agora deve suportar processamento em lote
-) : IRequestHandler<Request, Response>
+) : IRequestHandler<Command, Response>
 {
     // O ideal é que isso venha de uma configuração para facilitar a troca de modelo (ex: small vs large)
     private const int ExpectedEmbeddingDimension = 1536;
@@ -22,9 +22,9 @@ public sealed class Handler(
     /// <summary>
     ///     Orchestrates the process of fetching questions, generating embeddings in batch, and saving them.
     /// </summary>
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        var questions = (await repository.GetQuestionsWithEmbeddingsAsync(request.Max, cancellationToken)).ToList();
+        var questions = (await repository.GetQuestionsWithEmbeddingsAsync(command.Max, cancellationToken)).ToList();
 
         if (questions.Count == 0)
             return new Response("Nenhuma questão pendente de embedding.", 404); // Use 404 para "Não encontrado"

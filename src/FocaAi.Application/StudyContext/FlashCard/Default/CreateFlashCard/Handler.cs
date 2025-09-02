@@ -4,11 +4,11 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard;
 
-public class Handler(IRepository repository) : IRequestHandler<Request, Response>
+public class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        var dto = request.Data;
+        var dto = command.Data;
         if (dto is null)
         {
             var invalid = new Response("Dados inválidos", 400);
@@ -19,7 +19,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
         ExtendIdentityUser? user;
         try
         {
-            user = await repository.GetUserByIdAsync(request.userId, cancellationToken);
+            user = await repository.GetUserByIdAsync(command.userId, cancellationToken);
             if (user is null)
             {
                 var notFound = new Response("Usuário não encontrado", 404);

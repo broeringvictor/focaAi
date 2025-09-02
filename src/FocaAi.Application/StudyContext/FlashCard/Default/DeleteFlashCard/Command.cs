@@ -2,4 +2,4 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard;
 
-public record Request(Guid Id) : IRequest<Response>;
+public record Command(Guid Id) : IRequest<Response>;

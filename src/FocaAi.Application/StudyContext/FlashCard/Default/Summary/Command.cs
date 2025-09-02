@@ -2,4 +2,4 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.Summary;
 
-public sealed record Request(Guid userId) : IRequest<Response>;
+public sealed record Command(Guid userId) : IRequest<Response>;

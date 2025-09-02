@@ -4,11 +4,11 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.Questions.VectorSearch;
 
-public class Handler(IRepository repository) : IRequestHandler<Request, Response>
+public class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        var dto = request.Dto;
+        var dto = command.Dto;
         // 1. Validações básicas
         if (dto.TopK <= 0)
             return new Response("TopK deve ser maior que zero", 400);

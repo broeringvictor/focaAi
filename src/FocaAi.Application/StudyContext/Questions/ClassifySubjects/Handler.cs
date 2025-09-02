@@ -3,11 +3,11 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.Questions.ClassifySubjects;
 
-public sealed class Handler(IRepository repository, IService service) : IRequestHandler<Request, Response>
+public sealed class Handler(IRepository repository, IService service) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        var list = await repository.GetQuestionsWithoutSubjectAsync(request.Max, cancellationToken);
+        var list = await repository.GetQuestionsWithoutSubjectAsync(command.Max, cancellationToken);
         if (list.Count == 0)
             return new Response("Nenhuma questão pendente de classificação", 200);
 

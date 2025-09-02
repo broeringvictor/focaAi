@@ -128,7 +128,7 @@ public static partial class InternalEndpoints
         if (items.Count == 0)
             return Results.BadRequest(new { message = "Nenhuma questão encontrada" });
 
-        var req = new Request(
+        var req = new Command(
             items,
             parseOnly,
             ignoreExamIds,

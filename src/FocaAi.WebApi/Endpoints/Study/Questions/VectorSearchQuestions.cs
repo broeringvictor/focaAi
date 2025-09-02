@@ -1,7 +1,7 @@
+using FocaAi.Application.StudyContext.Questions.VectorSearch;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Request = FocaAi.Application.StudyContext.Questions.VectorSearch.Request;
 using Response = FocaAi.Application.StudyContext.Questions.VectorSearch.Response;
 
 using VectorSearchDto = FocaAi.Application.StudyContext.Questions.VectorSearch.VectorSearchDto;
@@ -26,7 +26,7 @@ public static partial class StudyQuestionsEndpoints
         [FromBody] VectorSearchDto dto,
         [FromServices] IMediator mediator)
     {
-        var request = new Request(dto);
+        var request = new Command(dto);
         var result = await mediator.Send(request);
         if (!result.IsSuccess)
             return TypedResults.Problem(statusCode: result.StatusCode, detail: result.Message);
