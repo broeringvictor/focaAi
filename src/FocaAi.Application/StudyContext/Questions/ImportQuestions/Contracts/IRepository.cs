@@ -2,7 +2,7 @@ using FocaAi.Domain.StudyContext.Entities;
 
 namespace FocaAi.Application.StudyContext.Questions.ImportQuestions.Contracts;
 
-public interface IRepository
+public interface IRepository : Domain.SharedContext.Repository.Abstractions.IRepository<Domain.StudyContext.Entities.Question>
 {
     Task<bool> ExistsQuestionAsync(string statement, string alternativeA, CancellationToken ct);
 

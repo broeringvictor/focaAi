@@ -40,7 +40,6 @@ public static partial class InternalEndpoints
                 CorrectAnswer = q.CorrectAnswer.ToString(),
                 q.ExamId,
                 SubjectsId = (int)q.SubjectsId,
-                q.TopicClusterId,
                 q.CitationsSnapshotJson,
                 VectorEmbeddingBase64 = q.VectorEmbedding != null ? Convert.ToBase64String(q.VectorEmbedding) : null
             })

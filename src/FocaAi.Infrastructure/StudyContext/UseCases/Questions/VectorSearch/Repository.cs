@@ -23,6 +23,11 @@ public class Repository : IRepository
             .FirstOrDefaultAsync(q => q.Id == id && q.VectorEmbedding != null, cancellationToken);
     }
 
+    public Task<List<Guid>> GetQuestionIdsWithEmbeddingsAsync(CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
     public async Task<List<Question>> GetQuestionsWithEmbeddingsAsync(
         LawSubject? subjectsId,
         string[]? terms,

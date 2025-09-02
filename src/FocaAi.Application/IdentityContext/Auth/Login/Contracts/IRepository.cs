@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace FocaAi.Application.IdentityContext.Auth.Login.Contracts;
 
-public interface IRepository
+public interface IRepository : Domain.SharedContext.Repository.Abstractions.IRepository<ExtendIdentityUser>
 {
     Task<ExtendIdentityUser?> FindByEmailAsync(string email);
     Task<bool> IsEmailConfirmedAsync(ExtendIdentityUser user);
