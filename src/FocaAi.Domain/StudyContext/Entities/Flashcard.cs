@@ -1,8 +1,10 @@
+using System; // added
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.SharedContext.Aggregates.Abstractions;
 using FocaAi.Domain.SharedContext.Entities;
+using FocaAi.Domain.SharedContext.Abstractions; // added for IDateTimeProvider
 using FocaAi.Domain.StudyContext.Enums;
-using FocaAi.Domain.StudyContext.ValueObjects;
+using FocaAi.Domain.StudyContext.ValueObjects; // added for Subject VO
 
 namespace FocaAi.Domain.StudyContext.Entities;
 
@@ -18,8 +20,11 @@ public sealed class Flashcard : Entity, IAggregateRoot
         _images = new List<Image>();
         ExtendIdentityUser = null!;
         Statement = string.Empty;
+        CreatedAt = Tracker.CreatedAtUtc;
+        UpdatedAt = Tracker.UpdatedAtUtc;
     }
 
+    // Backwards-compatible signature: still receives LawSubject? but now translated to Subject VO
     public Flashcard(ExtendIdentityUser extendIdentityUser, string statement, string? title = null,
         LawSubject? subjectsId = null) 
         : base(Guid.CreateVersion7(), SharedContext.ValueObjects.Tracker.Create())
@@ -28,8 +33,24 @@ public sealed class Flashcard : Entity, IAggregateRoot
         userId = extendIdentityUser.Id;
         Statement = statement;
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
-        SubjectsId = subjectsId;
+        Subject = subjectsId.HasValue ? Subject.Create(subjectsId.Value) : null;
         _images = new List<Image>();
+        CreatedAt = Tracker.CreatedAtUtc;
+        UpdatedAt = Tracker.UpdatedAtUtc;
+    }
+
+    // New convenience overload accepting Subject VO directly
+    public Flashcard(ExtendIdentityUser extendIdentityUser, string statement, Subject? subject, string? title = null)
+        : base(Guid.CreateVersion7(), SharedContext.ValueObjects.Tracker.Create())
+    {
+        ExtendIdentityUser = extendIdentityUser;
+        userId = extendIdentityUser.Id;
+        Statement = statement;
+        Title = string.IsNullOrWhiteSpace(title) ? null : title?.Trim();
+        Subject = subject;
+        _images = new List<Image>();
+        CreatedAt = Tracker.CreatedAtUtc;
+        UpdatedAt = Tracker.UpdatedAtUtc;
     }
     #endregion
 
@@ -42,11 +63,15 @@ public sealed class Flashcard : Entity, IAggregateRoot
     public Guid userId { get; }
     public string Statement { get; set; }
     public string? Title { get; private set; }
-    public Subjects? Subjects { get; private set; }
-    public LawSubject? SubjectsId { get; private set; }
+    // Replaced legacy Subjects entity + SubjectsId enum with Subject value object
+    public Subject? Subject { get; private set; }
+    public LawSubject? SubjectsId => Subject?.SubjectsId; // restored compatibility
+    public LawSubject? SubjectEnum => Subject?.SubjectsId; // keep renamed alias for future use
     public bool HasEmbedding { get; set; } = false;
     public DateTime? EmbeddingCreatedAt { get; set; }
     public byte[]? VectorEmbedding { get; private set; }
+    public DateTime CreatedAt { get; private set; }
+    public DateTime UpdatedAt { get; private set; }
     #endregion
 
     #region Public Methods
@@ -73,19 +98,40 @@ public sealed class Flashcard : Entity, IAggregateRoot
         if (imageToRemove != null) _images.Remove(imageToRemove);
     }
 
-    public void UpdateStatement(string statement)
+    public void UpdateStatement(string statement, IDateTimeProvider dateTimeProvider)
     {
         if (string.IsNullOrWhiteSpace(statement))
             throw new ArgumentException("O statement é obrigatório", nameof(statement));
         Statement = statement.Trim();
-        UpdatedAt = DateTime.UtcNow;
+        Tracker.Update(dateTimeProvider);
+        UpdatedAt = Tracker.UpdatedAtUtc;
     }
 
-    public void UpdateMeta(string? title, LawSubject? subjectsId)
+    // Updated to work with Subject VO via enum value
+    public void UpdateMeta(string? title, LawSubject? subjectsId, IDateTimeProvider dateTimeProvider)
     {
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
-        SubjectsId = subjectsId;
-        UpdatedAt = DateTime.UtcNow;
+        Subject = subjectsId.HasValue ? Subject.Create(subjectsId.Value) : null;
+        Tracker.Update(dateTimeProvider);
+        UpdatedAt = Tracker.UpdatedAtUtc;
+    }
+
+    // Overload accepting stable code string
+    public void UpdateMeta(string? title, string? subjectCode, IDateTimeProvider dateTimeProvider)
+    {
+        Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
+        Subject = string.IsNullOrWhiteSpace(subjectCode) ? null : Subject.Create(subjectCode!);
+        Tracker.Update(dateTimeProvider);
+        UpdatedAt = Tracker.UpdatedAtUtc;
+    }
+
+    // Overload accepting Subject VO directly
+    public void UpdateMeta(string? title, Subject? subject, IDateTimeProvider dateTimeProvider)
+    {
+        Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
+        Subject = subject;
+        Tracker.Update(dateTimeProvider);
+        UpdatedAt = Tracker.UpdatedAtUtc;
     }
 
     public void AddQuestion(Question question)

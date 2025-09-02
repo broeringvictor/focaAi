@@ -1,9 +1,10 @@
 using FocaAi.Application.StudyContext.Questions.ClassifySubjects.Contracts;
+using FocaAi.Domain.SharedContext.Abstractions; // added
 using MediatR;
 
 namespace FocaAi.Application.StudyContext.Questions.ClassifySubjects;
 
-public sealed class Handler(IRepository repository, IService service) : IRequestHandler<Command, Response>
+public sealed class Handler(IRepository repository, IService service, IDateTimeProvider dateTimeProvider) : IRequestHandler<Command, Response>
 {
     public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
@@ -20,7 +21,7 @@ public sealed class Handler(IRepository repository, IService service) : IRequest
                     q.AlternativeD, cancellationToken);
                 if (subject.HasValue)
                 {
-                    q.GetType().GetProperty("SubjectsId")!.SetValue(q, subject.Value);
+                    q.SetSubject(subject.Value, dateTimeProvider);
                     updated++;
                     items.Add(new Item(q.Id, true, subject));
                 }

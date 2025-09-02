@@ -12,7 +12,7 @@ public class UserQuestionProgress : Entity
     {
     }
 
-    public UserQuestionProgress(ExtendIdentityUser extendIdentityUser, Question question)
+    public UserQuestionProgress(ExtendIdentityUser extendIdentityUser, Question question) : base()
     {
         // Validações
         ArgumentNullException.ThrowIfNull(extendIdentityUser, nameof(extendIdentityUser));

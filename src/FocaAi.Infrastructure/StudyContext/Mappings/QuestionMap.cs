@@ -1,4 +1,5 @@
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.ValueObjects; // Subject VO
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -44,10 +45,16 @@ public class QuestionMap : IEntityTypeConfiguration<Question>
             .HasColumnType("NVARCHAR(2000)")
             .IsRequired(false);
 
-        builder.HasOne(x => x.Subjects)
-            .WithMany(x => x.Questions)
-            .HasForeignKey(x => x.SubjectsId)
-            .IsRequired(false);
+        // Configure Subject value object (optional) as owned with legacy column name SubjectsId
+        builder.OwnsOne(x => x.Subject, sb =>
+        {
+            sb.Property(s => s.SubjectsId)
+                .HasColumnName("SubjectsId")
+                .HasConversion<int>()
+                .IsRequired(false);
+        });
+        builder.Navigation(x => x.Subject).IsRequired(false);
+        builder.HasIndex("SubjectsId");
 
         builder
             .HasMany(question => question.FlashCards) // Uma Questão tem muitos FlashCards

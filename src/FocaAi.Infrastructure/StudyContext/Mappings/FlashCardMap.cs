@@ -1,5 +1,5 @@
 using FocaAi.Domain.StudyContext.Entities;
-using FocaAi.Domain.StudyContext.ValueObjects;
+using FocaAi.Domain.StudyContext.ValueObjects; // for Subject VO
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -33,14 +33,19 @@ public class FlashCardMap : IEntityTypeConfiguration<Flashcard>
             .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
 
-        builder.HasOne(x => x.Subjects)
-            .WithMany()
-            .HasForeignKey(x => x.SubjectsId)
-            .HasPrincipalKey(x => x.AreaDoDireito)
-            .IsRequired(false);
+        // Configure Subject value object as owned (single enum column). Keep legacy column name SubjectsId for backward compatibility.
+        builder.OwnsOne(x => x.Subject, sb =>
+        {
+            sb.Property(s => s.SubjectsId)
+                .HasColumnName("SubjectsId")
+                .HasConversion<int>()
+                .IsRequired(false);
+        });
+        builder.Navigation(x => x.Subject).IsRequired(false);
 
-        builder.HasIndex(x => new { x.SubjectsId, x.CreatedAt });
-        builder.HasIndex(x => new { x.SubjectsId, x.Title });
+        // Indexes using the owned property column name directly
+        builder.HasIndex("SubjectsId", "CreatedAt");
+        builder.HasIndex("SubjectsId", "Title");
 
         builder.OwnsMany<Image>("_images", imageBuilder =>
         {

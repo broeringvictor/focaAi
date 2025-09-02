@@ -22,7 +22,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Flashcard> FlashCards { get; set; } = null!;
     public DbSet<Question> Questions { get; set; } = null!;
     public DbSet<Exam> Exams { get; set; } = null!;
-    public DbSet<Subjects> Subjects { get; set; } = null!;
     public DbSet<UserQuestionProgress> UserQuestionProgresses { get; set; } = null!;
     public DbSet<TopicCluster> TopicClusters { get; set; } = null!;
     public DbSet<LegalCitation> LegalCitations { get; set; } = null!;

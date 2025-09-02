@@ -1,17 +1,20 @@
+using FocaAi.Domain.SharedContext.Aggregates.Abstractions;
 using FocaAi.Domain.SharedContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
+using FocaAi.Domain.StudyContext.ValueObjects; // added for Subject VO
+using FocaAi.Domain.SharedContext.Abstractions; // added for IDateTimeProvider
 
 namespace FocaAi.Domain.StudyContext.Entities;
 
 /// <summary>
 ///     Representa uma questão de estudo, com seu enunciado, alternativas e a resposta correta.
 /// </summary>
-public class Question : Entity
+public class Question : Entity, IAggregateRoot
 {
     /// <summary>
     ///     Construtor para uso do Entity Framework.
     /// </summary>
-    protected Question()
+    protected Question() : base(Guid.CreateVersion7(), SharedContext.ValueObjects.Tracker.Create())
     {
         // --- MELHORIA: Inicializando propriedades para evitar estado nulo ---
         Statement = string.Empty;
@@ -37,7 +40,8 @@ public class Question : Entity
         string alternativeB,
         string alternativeC,
         string alternativeD,
-        CorrectAlternative correctAnswer)
+        CorrectAlternative correctAnswer,
+        LawSubject? subject = null) : base(Guid.CreateVersion7(), SharedContext.ValueObjects.Tracker.Create())
     {
         // Validações para garantir a consistência da entidade (Guard Clauses) ---
         if (string.IsNullOrWhiteSpace(statement))
@@ -61,6 +65,7 @@ public class Question : Entity
         AlternativeC = alternativeC;
         AlternativeD = alternativeD;
         CorrectAnswer = correctAnswer;
+        Subject = subject.HasValue ? Subject.Create(subject.Value) : null;
     }
 
     public string Statement { get; private set; }
@@ -78,8 +83,9 @@ public class Question : Entity
     // Navegação para prova (Exam) - Exam.Id agora é int
     public Exam? Exam { get; private set; }
     public int? ExamId { get; private set; }
-    public Subjects? Subjects { get; private set; }
-    public LawSubject? SubjectsId { get; private set; }
+    // Replaced Subjects entity + SubjectsId with Subject value object
+    public Subject? Subject { get; private set; }
+    public LawSubject? SubjectsId => Subject?.SubjectsId; // compatibility
 
     public byte[]? VectorEmbedding { get; private set; }
 
@@ -103,5 +109,38 @@ public class Question : Entity
     public void SetCitationsSnapshotJson(string? json)
     {
         CitationsSnapshotJson = string.IsNullOrWhiteSpace(json) ? null : json.Trim();
+    }
+
+    public void SetSubject(LawSubject? lawSubject)
+    {
+        Subject = lawSubject.HasValue ? Subject.Create(lawSubject.Value) : null;
+    }
+
+    public void SetSubject(LawSubject? lawSubject, IDateTimeProvider provider)
+    {
+        Subject = lawSubject.HasValue ? Subject.Create(lawSubject.Value) : null;
+        Tracker.Update(provider);
+    }
+
+    public void SetSubject(string? subjectCode)
+    {
+        Subject = string.IsNullOrWhiteSpace(subjectCode) ? null : Subject.Create(subjectCode!);
+    }
+
+    public void SetSubject(string? subjectCode, IDateTimeProvider provider)
+    {
+        Subject = string.IsNullOrWhiteSpace(subjectCode) ? null : Subject.Create(subjectCode!);
+        Tracker.Update(provider);
+    }
+
+    public void SetSubject(Subject? subject)
+    {
+        Subject = subject;
+    }
+
+    public void SetSubject(Subject? subject, IDateTimeProvider provider)
+    {
+        Subject = subject;
+        Tracker.Update(provider);
     }
 }

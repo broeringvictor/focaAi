@@ -5,7 +5,7 @@ using FocaAi.Domain.StudyContext.ValueObjects;
 
 namespace FocaAi.Domain.StudyContext.Entities;
 
-public class UserFlashCardProgress : Entity
+public class UserFlashCardProgress 
 {
     protected UserFlashCardProgress()
     {
@@ -13,7 +13,7 @@ public class UserFlashCardProgress : Entity
 
     public UserFlashCardProgress(ExtendIdentityUser user, Flashcard flashcard)
     {
-        userId = user.Id;
+        UserId = user.Id;
         FlashCardId = flashcard.Id;
         Flashcard = flashcard;
 
@@ -24,7 +24,7 @@ public class UserFlashCardProgress : Entity
         LapsedCount = 0;
     }
 
-    public Guid userId { get; private set; }
+    public Guid UserId { get; private set; }
     public ExtendIdentityUser User { get; private set; }
 
     public Guid FlashCardId { get; private set; }

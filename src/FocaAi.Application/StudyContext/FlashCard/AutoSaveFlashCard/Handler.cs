@@ -3,11 +3,12 @@
 using System.Security.Cryptography;
 using System.Text;
 using FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Contracts;
+using FocaAi.Domain.SharedContext.Abstractions; // added
 using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard;
 
-public class Handler(IRepository repository) : IRequestHandler<Command, Response>
+public class Handler(IRepository repository, IDateTimeProvider dateTimeProvider) : IRequestHandler<Command, Response>
 {
     public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
@@ -40,7 +41,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
         // 3. UPDATE: Apply changes using the domain entity's method.
         try
         {
-            card.UpdateStatement(command.Statement);
+            card.UpdateStatement(command.Statement, dateTimeProvider);
         }
         catch (Exception ex) // Ideally, catch a specific DomainValidationException
         {

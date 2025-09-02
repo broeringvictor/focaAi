@@ -1,6 +1,7 @@
 using FocaAi.Application.StudyContext.Questions.ImportQuestions.Contracts;
 using FocaAi.Domain.StudyContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
+using FocaAi.Domain.SharedContext.Abstractions;
 using MediatR;
 
 namespace FocaAi.Application.StudyContext.Questions.ImportQuestions;
@@ -8,10 +9,12 @@ namespace FocaAi.Application.StudyContext.Questions.ImportQuestions;
 public sealed class Handler : IRequestHandler<Command, Response>
 {
     private readonly IRepository _repository;
+    private readonly IDateTimeProvider _dateTimeProvider;
 
-    public Handler(IRepository repository)
+    public Handler(IRepository repository, IDateTimeProvider dateTimeProvider)
     {
         _repository = repository;
+        _dateTimeProvider = dateTimeProvider;
     }
 
     public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
@@ -67,7 +70,7 @@ public sealed class Handler : IRequestHandler<Command, Response>
                     var subjId = iq.SubjectsId.Value;
                     if (existingSubjects.Contains(subjId))
                     {
-                        typeof(Question).GetProperty("SubjectsId")!.SetValue(question, subjId);
+                        question.SetSubject(subjId, _dateTimeProvider);
                     }
                     else if (command.IgnoreInvalidSubjects)
                     {

@@ -59,6 +59,8 @@ public sealed record Subject : ValueObject
 {
     #region Constructors
 
+    private Subject() { }
+
     private Subject(LawSubject subjectsId)
     {
         SubjectsId = subjectsId;
@@ -100,7 +102,7 @@ public sealed record Subject : ValueObject
     /// Enumeration value representing the subject domain. User never creates new "areas";
     /// they only reference one of the predefined LawSubject values by stable code.
     /// </summary>
-    public LawSubject SubjectsId { get; init; }
+    public LawSubject SubjectsId { get; private set; }
 
     #endregion
 
@@ -231,7 +233,7 @@ public sealed record Subject : ValueObject
     /// Útil para popular dropdowns / validação em UI.
     /// </summary>
     public static IReadOnlyCollection<string> AllCodes { get; } =
-        Array.AsReadOnly(new List<string>(EnumToCode.Values));
+        Array.AsReadOnly<string>(new string[] { });
 
     #endregion
 
