@@ -1,6 +1,5 @@
 using Microsoft.OpenApi;
-using Microsoft.OpenApi.Models;
-using Microsoft.OpenApi.Models.Interfaces;
+
 
 
 namespace FocaAi.WebApi.Extensions.ServiceBuilder;
