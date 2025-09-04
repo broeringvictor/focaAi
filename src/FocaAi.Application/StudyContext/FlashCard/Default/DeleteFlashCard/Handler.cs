@@ -1,4 +1,5 @@
 using FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard.Contracts;
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
 using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard;
@@ -8,7 +9,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
     public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
         // 1) Carrega o Flashcard
-        Domain.StudyContext.Entities.Flashcard? card;
+        Flashcard? card;
         try
         {
             card = await repository.GetByIdAsync(command.Id, cancellationToken);

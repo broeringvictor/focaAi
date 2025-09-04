@@ -1,15 +1,16 @@
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.SharedContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.ValueObjects;
 
-namespace FocaAi.Domain.StudyContext.Entities;
+namespace FocaAi.Domain.StudyContext.Entities.Questions;
 
 public class UserQuestionProgress
 {
     // Construtor para EF Core
     protected UserQuestionProgress()
     {
+        ExtendIdentityUser = null!;
+        Question = null!;
     }
 
     public UserQuestionProgress(ExtendIdentityUser extendIdentityUser, Question question) : base()

@@ -1,4 +1,5 @@
 using FocaAi.Application.StudyContext.FlashCard.Default.GetByIdFlashCard.Contracts;
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
 using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.GetByIdFlashCard;
@@ -7,7 +8,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
 {
     public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        Domain.StudyContext.Entities.Flashcard? card;
+        Flashcard? card;
         try
         {
             card = await repository.GetByIdAsync(command.Id, command.userId, cancellationToken);
@@ -27,7 +28,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
 
         var data = new ResponseData(
             card.Id,
-            card.userId,
+            card.UserId,
             card.Title,
             card.SubjectsId,
             card.Questions.Select(q => q.Id).ToList(),

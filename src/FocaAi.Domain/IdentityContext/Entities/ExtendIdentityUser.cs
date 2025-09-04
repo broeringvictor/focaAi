@@ -1,5 +1,6 @@
 using FocaAi.Domain.SharedContext.Aggregates.Abstractions;
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using Microsoft.AspNetCore.Identity;
 
 namespace FocaAi.Domain.IdentityContext.Entities;

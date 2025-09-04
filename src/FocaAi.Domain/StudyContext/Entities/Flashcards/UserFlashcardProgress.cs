@@ -1,5 +1,6 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.SharedContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.ValueObjects;
 
@@ -9,12 +10,16 @@ public class UserFlashCardProgress
 {
     protected UserFlashCardProgress()
     {
+        // EF parameterless constructor: initialize non-nullable navs with null! to satisfy analyzer.
+        User = null!;
+        Flashcard = null!;
     }
 
     public UserFlashCardProgress(ExtendIdentityUser user, Flashcard flashcard)
     {
         UserId = user.Id;
         FlashCardId = flashcard.Id;
+        User = user;
         Flashcard = flashcard;
 
         EaseFactor = 2.5;

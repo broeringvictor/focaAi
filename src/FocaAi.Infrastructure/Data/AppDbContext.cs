@@ -1,6 +1,8 @@
 using System.Reflection;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -24,8 +26,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Exam> Exams { get; set; } = null!;
     public DbSet<UserQuestionProgress> UserQuestionProgresses { get; set; } = null!;
 
-    public DbSet<LegalCitation> LegalCitations { get; set; } = null!;
-    public DbSet<QuestionCitation> QuestionCitations { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -1,5 +1,6 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using FocaAi.Domain.StudyContext.Enums;
 
 namespace FocaAi.Application.StudyContext.Deck.GetNextQuestionBySubject.Contracts;

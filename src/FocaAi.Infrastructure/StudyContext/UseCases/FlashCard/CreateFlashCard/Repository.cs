@@ -1,5 +1,6 @@
 using FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,7 +13,7 @@ public class Repository(AppDbContext context) : IRepository
         return context.Users?.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken)!;
     }
 
-    public async Task SaveAsync(Domain.StudyContext.Entities.Flashcard card, CancellationToken cancellationToken)
+    public async Task SaveAsync(Flashcard card, CancellationToken cancellationToken)
     {
         await context.FlashCards.AddAsync(card, cancellationToken);
         try

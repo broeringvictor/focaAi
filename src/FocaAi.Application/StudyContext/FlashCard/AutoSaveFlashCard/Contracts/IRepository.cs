@@ -1,9 +1,11 @@
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
+
 namespace FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard.Contracts;
 
 /// <summary>
 ///     Define o contrato de persistência de dados para o caso de uso de Flashcard.
 /// </summary>
-public interface IRepository : Domain.SharedContext.Repository.Abstractions.IRepository<Domain.StudyContext.Entities.Flashcard>
+public interface IRepository : Domain.SharedContext.Repository.Abstractions.IRepository<Flashcard>
 {
     /// <summary>
     ///     Busca um Flashcard pelo seu ID, garantindo que ele pertença ao usuário especificado. 🔑
@@ -14,7 +16,7 @@ public interface IRepository : Domain.SharedContext.Repository.Abstractions.IRep
     /// <returns>
     ///     A entidade Flashcard se encontrada e pertencente ao usuário; caso contrário, retorna null.
     /// </returns>
-    Task<Domain.StudyContext.Entities.Flashcard?> GetByIdAndOwnerAsync(Guid id, Guid? ownerId, CancellationToken cancellationToken);
+    Task<Flashcard?> GetByIdAndOwnerAsync(Guid id, Guid? ownerId, CancellationToken cancellationToken);
 
     /// <summary>
     ///     Persiste todas as alterações rastreadas na base de dados (Padrão Unit of Work).

@@ -1,5 +1,6 @@
 using FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
 using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard;
@@ -34,7 +35,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
             return loadUser;
         }
 
-        Domain.StudyContext.Entities.Flashcard card;
+        Flashcard card;
         try
         {
             // Title obrigatório
@@ -62,7 +63,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
 
             var statementNormalized = string.IsNullOrWhiteSpace(dto.Statement) ? string.Empty : dto.Statement.Trim();
 
-            card = new Domain.StudyContext.Entities.Flashcard(
+            card = new Flashcard(
                 user,
                 statementNormalized,
                 dto.Title.Trim(),
@@ -88,7 +89,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
 
         return new Response(
             "Flashcard criado",
-            new ResponseData(card.Id, card.userId, card.Statement, card.Title, card.SubjectsId)
+            new ResponseData(card.Id, card.UserId, card.Statement, card.Title, card.SubjectsId)
         );
     }
 }

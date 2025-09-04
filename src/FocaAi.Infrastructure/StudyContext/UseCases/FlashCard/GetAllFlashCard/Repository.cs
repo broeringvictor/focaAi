@@ -19,7 +19,7 @@ public class Repository(AppDbContext context) : IRepository
     {
         var query = context.FlashCards
             .AsNoTracking()
-            .Where(f => f.userId == userId);
+            .Where(f => f.UserId == userId);
 
         if (subjectsId.HasValue) query = query.Where(f => f.SubjectsId == subjectsId.Value);
 

@@ -1,4 +1,5 @@
 using FocaAi.Application.StudyContext.FlashCard.Save.SaveQuestions.Contracts;
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
 using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Save.SaveQuestions;
@@ -11,7 +12,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
         if (dto is null)
             return new Response("Dados inválidos", 400);
 
-        Domain.StudyContext.Entities.Flashcard? card;
+        Flashcard? card;
         try
         {
             card = await repository.GetByIdAsync(dto.FlashCardId, command.UserId, cancellationToken);

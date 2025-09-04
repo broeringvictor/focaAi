@@ -1,12 +1,15 @@
-using System; // added
 using FocaAi.Domain.IdentityContext.Entities;
+using FocaAi.Domain.SharedContext.Abstractions;
 using FocaAi.Domain.SharedContext.Aggregates.Abstractions;
 using FocaAi.Domain.SharedContext.Entities;
-using FocaAi.Domain.SharedContext.Abstractions; // added for IDateTimeProvider
 using FocaAi.Domain.StudyContext.Enums;
-using FocaAi.Domain.StudyContext.ValueObjects; // added for Subject VO
+using FocaAi.Domain.StudyContext.ValueObjects;
+// added
+// added for IDateTimeProvider
 
-namespace FocaAi.Domain.StudyContext.Entities;
+// added for Subject VO
+
+namespace FocaAi.Domain.StudyContext.Entities.Flashcards;
 
 /// <summary>
 ///     Representa um Flashcard de estudo, contendo uma pergunta, respostas e metadados associados.
@@ -30,7 +33,7 @@ public sealed class Flashcard : Entity, IAggregateRoot
         : base(Guid.CreateVersion7(), SharedContext.ValueObjects.Tracker.Create())
     {
         ExtendIdentityUser = extendIdentityUser;
-        userId = extendIdentityUser.Id;
+        UserId = extendIdentityUser.Id;
         Statement = statement;
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
         Subject = subjectsId.HasValue ? Subject.Create(subjectsId.Value) : null;
@@ -44,7 +47,7 @@ public sealed class Flashcard : Entity, IAggregateRoot
         : base(Guid.CreateVersion7(), SharedContext.ValueObjects.Tracker.Create())
     {
         ExtendIdentityUser = extendIdentityUser;
-        userId = extendIdentityUser.Id;
+        UserId = extendIdentityUser.Id;
         Statement = statement;
         Title = string.IsNullOrWhiteSpace(title) ? null : title?.Trim();
         Subject = subject;
@@ -60,13 +63,13 @@ public sealed class Flashcard : Entity, IAggregateRoot
     public ICollection<Question> Questions { get; } = new List<Question>();
     public IReadOnlyList<Image> Images => _images.AsReadOnly();
     public ExtendIdentityUser ExtendIdentityUser { get; }
-    public Guid userId { get; }
+    public Guid UserId { get; }
     public string Statement { get; set; }
     public string? Title { get; private set; }
     // Replaced legacy Subjects entity + SubjectsId enum with Subject value object
     public Subject? Subject { get; private set; }
-    public LawSubject? SubjectsId => Subject?.SubjectsId; // restored compatibility
-    public LawSubject? SubjectEnum => Subject?.SubjectsId; // keep renamed alias for future use
+    // SubjectsId é derivado e NÃO é mais persistido em banco (apenas SubjectName é salvo)
+    public LawSubject? SubjectsId => Subject?.SubjectsId; 
     public bool HasEmbedding { get; set; } = false;
     public DateTime? EmbeddingCreatedAt { get; set; }
     public byte[]? VectorEmbedding { get; private set; }

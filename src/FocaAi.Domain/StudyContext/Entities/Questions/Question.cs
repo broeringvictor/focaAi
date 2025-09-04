@@ -2,7 +2,9 @@ using FocaAi.Domain.SharedContext.Aggregates.Abstractions;
 using FocaAi.Domain.SharedContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.ValueObjects; // added for Subject VO
-using FocaAi.Domain.SharedContext.Abstractions; // added for IDateTimeProvider
+using FocaAi.Domain.SharedContext.Abstractions;
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
+using FocaAi.Domain.StudyContext.Entities.Questions; // added for IDateTimeProvider
 
 namespace FocaAi.Domain.StudyContext.Entities;
 
@@ -92,8 +94,7 @@ public class Question : Entity, IAggregateRoot
     // Snapshot agregado das citações (FullCanonical + trecho) para renderização rápida sem join pesado.
     public string? CitationsSnapshotJson { get; private set; }
 
-    public ICollection<QuestionCitation> QuestionCitations { get; private set; } = new List<QuestionCitation>();
-
+    
     public ICollection<UserQuestionProgress> UserQuestionProgresses { get; private set; } =
         new List<UserQuestionProgress>();
 

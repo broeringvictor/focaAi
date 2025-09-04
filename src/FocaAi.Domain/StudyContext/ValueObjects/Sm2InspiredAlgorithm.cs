@@ -1,4 +1,5 @@
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using FocaAi.Domain.StudyContext.Enums;
 
 namespace FocaAi.Domain.StudyContext.ValueObjects;

@@ -1,5 +1,5 @@
 using FocaAi.Domain.StudyContext.Entities;
-using FocaAi.Domain.StudyContext.ValueObjects; // Subject VO
+using FocaAi.Domain.StudyContext.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -45,16 +45,24 @@ public class QuestionMap : IEntityTypeConfiguration<Question>
             .HasColumnType("NVARCHAR(2000)")
             .IsRequired(false);
 
-        // Configure Subject value object (optional) as owned with legacy column name SubjectsId
-        builder.OwnsOne(x => x.Subject, sb =>
+        builder.OwnsOne(f => f.Subject, sb =>
         {
             sb.Property(s => s.SubjectsId)
-                .HasColumnName("SubjectsId")
-                .HasConversion<int>()
-                .IsRequired(false);
+              .HasColumnName("SubjectName")
+              .HasMaxLength(120)
+              .HasConversion(
+                    v => v.HasValue ? v.Value.ToString() : null,
+                    v => string.IsNullOrEmpty(v) ? (FocaAi.Domain.StudyContext.Enums.LawSubject?)null : Enum.Parse<FocaAi.Domain.StudyContext.Enums.LawSubject>(v!, true)
+               );
+            sb.Property(s => s.Presence)
+              .HasColumnName("SubjectPresence")
+              .IsRequired();
+            sb.HasIndex(s => s.SubjectsId)
+              .HasDatabaseName("IX_Question_SubjectName");
         });
-        builder.Navigation(x => x.Subject).IsRequired(false);
-        builder.HasIndex("SubjectsId");
+        builder.Navigation(f => f.Subject).IsRequired(false);
+
+
 
         builder
             .HasMany(question => question.FlashCards) // Uma Questão tem muitos FlashCards

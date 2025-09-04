@@ -1,6 +1,8 @@
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
+
 namespace FocaAi.Application.StudyContext.FlashCard.Default.GetByIdFlashCard.Contracts;
 
-public interface IRepository : Domain.SharedContext.Repository.Abstractions.IRepository<Domain.StudyContext.Entities.Flashcard>
+public interface IRepository : Domain.SharedContext.Repository.Abstractions.IRepository<Flashcard>
 {
-    Task<Domain.StudyContext.Entities.Flashcard?> GetByIdAsync(Guid id, Guid userId, CancellationToken cancellationToken);
+    Task<Flashcard?> GetByIdAsync(Guid id, Guid userId, CancellationToken cancellationToken);
 }

@@ -3,7 +3,7 @@ using FocaAi.Domain.SharedContext.Entities;
 namespace FocaAi.Domain.StudyContext.Entities;
 
 /// <summary>
-///     Junção entre Question e LegalCitation com metadados da menção.
+///     Junção entre Question e Law com metadados da menção.
 /// </summary>
 public class QuestionCitation
 {
@@ -25,7 +25,7 @@ public class QuestionCitation
     public Guid QuestionId { get; private set; }
     public Question Question { get; private set; } = null!;
     public Guid LegalCitationId { get; private set; }
-    public LegalCitation LegalCitation { get; private set; } = null!;
+    
     public MentionType MentionType { get; private set; }
     public double Confidence { get; private set; }
     public string? SnapshotText { get; private set; }

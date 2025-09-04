@@ -1,5 +1,6 @@
 using FocaAi.Domain.StudyContext.Entities;
-using FocaAi.Domain.StudyContext.ValueObjects; // for Subject VO
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
+using FocaAi.Domain.StudyContext.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -29,23 +30,38 @@ public class FlashCardMap : IEntityTypeConfiguration<Flashcard>
 
         builder.HasOne(x => x.ExtendIdentityUser)
             .WithMany()
-            .HasForeignKey(x => x.userId)
+            .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
 
-        // Configure Subject value object as owned (single enum column). Keep legacy column name SubjectsId for backward compatibility.
-        builder.OwnsOne(x => x.Subject, sb =>
+        // Owned Subject (optional)
+        builder.OwnsOne(f => f.Subject, sb =>
         {
             sb.Property(s => s.SubjectsId)
-                .HasColumnName("SubjectsId")
-                .HasConversion<int>()
-                .IsRequired(false);
-        });
-        builder.Navigation(x => x.Subject).IsRequired(false);
+              .HasColumnName("SubjectName")
+              .HasMaxLength(120)
+              .HasConversion(
+                    v => v.HasValue ? v.Value.ToString() : null,
+                    v => string.IsNullOrEmpty(v) ? (FocaAi.Domain.StudyContext.Enums.LawSubject?)null : Enum.Parse<FocaAi.Domain.StudyContext.Enums.LawSubject>(v!, true)
+               );
+            sb.Property(s => s.Presence)
+              .HasColumnName("SubjectPresence")
+              .IsRequired();
 
-        // Indexes using the owned property column name directly
-        builder.HasIndex("SubjectsId", "CreatedAt");
-        builder.HasIndex("SubjectsId", "Title");
+            sb.HasIndex(s => s.SubjectsId)
+              .HasDatabaseName("IX_Flashcard_SubjectName");
+        });
+        builder.Navigation(f => f.Subject).IsRequired(false);
+
+        // Removed composite indexes combining owned property with root properties (not supported by EF Core currently)
+
+        builder.Property(x => x.HasEmbedding);
+        builder.Property(x => x.EmbeddingCreatedAt)
+            .HasColumnType("datetime2")
+            .HasDefaultValueSql("GETUTCDATE()");
+        builder.Property(x => x.VectorEmbedding)
+            .HasColumnType("varbinary(6144)")
+            .IsRequired(false);
 
         builder.OwnsMany<Image>("_images", imageBuilder =>
         {
@@ -62,18 +78,6 @@ public class FlashCardMap : IEntityTypeConfiguration<Flashcard>
                 .HasColumnName("Url")
                 .HasColumnType("NVARCHAR(2000)")
                 .IsRequired();
-
-            builder.Property(x => x.HasEmbedding);
-                
-
-            builder.Property(x => x.EmbeddingCreatedAt)
-                .HasColumnType("datetime2")
-                .HasDefaultValueSql("GETUTCDATE()");
-
-            // 1536 floats * 4 bytes = 6144 bytes. Usar tamanho fixo otimiza armazenamento e evita blobs grandes.
-            builder.Property(x => x.VectorEmbedding)
-                .HasColumnType("varbinary(6144)")
-                .IsRequired(false);
         });
     }
 }

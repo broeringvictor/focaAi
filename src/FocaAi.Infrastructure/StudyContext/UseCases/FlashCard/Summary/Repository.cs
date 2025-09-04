@@ -12,7 +12,7 @@ public class Repository(AppDbContext context) : IRepository
         // Simplified for EF translation: single aggregate per field
         return await context.FlashCards
             .AsNoTracking()
-            .Where(f => f.userId == userId)
+            .Where(f => f.UserId == userId)
             .GroupBy(f => f.SubjectsId)
             .Select(g => new
             {

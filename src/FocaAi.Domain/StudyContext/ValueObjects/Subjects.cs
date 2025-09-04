@@ -25,7 +25,7 @@ namespace FocaAi.Domain.StudyContext.ValueObjects;
 /// <strong>Boas Práticas e Integração:</strong>
 /// <list type="bullet">
 ///     <item>Para persistência (banco de dados) ou em DTOs, use o código estável obtido via <see cref="GetCode()"/>.</item>
-///     <item>Para reidratar o objeto, use os métodos de fábrica como <see cref="Subject.Create(string)"/> ou <see cref="Subject.TryParse(string, out Subject)"/>.</item>
+///     <item>Para reidratar o objeto, use os métodos de fábrica como <see cref="Subject.Create(string)"/> ou <see cref="Subject.TryCreate(string, out Subject)"/>.</item>
 ///     <item>Evite expor o enum <see cref="LawSubject"/> em camadas externas (UI, API) para manter um baixo acoplamento.</item>
 /// </list>
 /// </para>
@@ -101,8 +101,12 @@ public sealed record Subject : ValueObject
     /// <summary>
     /// Enumeration value representing the subject domain. User never creates new "areas";
     /// they only reference one of the predefined LawSubject values by stable code.
+    /// Nullable to support optional owned navigation in EF Core.
     /// </summary>
-    public LawSubject SubjectsId { get; private set; }
+    public LawSubject? SubjectsId { get; private set; }
+
+    // Discriminador não-nulo para permitir que EF detecte existência da owned entity sem warning.
+    public int Presence { get; private set; } = 1;
 
     #endregion
 
@@ -116,7 +120,12 @@ public sealed record Subject : ValueObject
         => this with { SubjectsId = ParseCode(code) };
 
     // Retorna o código estável para persistência/integração
-    public string GetCode() => EnumToCode[SubjectsId];
+    public string GetCode()
+    {
+        if (!SubjectsId.HasValue)
+            throw new InvalidOperationException("Subject sem valor não possui código.");
+        return EnumToCode[SubjectsId.Value];
+    }
 
     // Converte código estável em enum (case-insensitive) + aceita opcionalmente o valor numérico subjacente.
     /// <summary>
@@ -146,14 +155,14 @@ public sealed record Subject : ValueObject
     /// <summary>
     /// Returns true if this Subject matches the provided LawSubject.
     /// </summary>
-    public bool Is(LawSubject other) => SubjectsId == other;
+    public bool Is(LawSubject other) => SubjectsId.HasValue && SubjectsId.Value == other;
 
     /// <summary>
     /// Returns true if the supplied stable code is valid (case-insensitive).
     /// </summary>
     public static bool IsValidCode(string? code) => TryParseCode(code ?? string.Empty, out _);
 
-    public override string ToString() => GetCode();
+    public override string ToString() => SubjectsId.HasValue ? GetCode() : string.Empty;
 
     public static LawSubject ParseCode(string code)
     {
@@ -233,7 +242,8 @@ public sealed record Subject : ValueObject
     /// Útil para popular dropdowns / validação em UI.
     /// </summary>
     public static IReadOnlyCollection<string> AllCodes { get; } =
-        Array.AsReadOnly<string>(new string[] { });
+        // Populate from EnumToCode values (stable codes)
+        Array.AsReadOnly(EnumToCode.Values.ToArray());
 
     #endregion
 
