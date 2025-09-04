@@ -34,8 +34,8 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
             card.Questions.Select(q => q.Id).ToList(),
             card.Statement,
             card.Images.Select(i => i.Url).ToList(),
-            card.CreatedAt,
-            card.UpdatedAt,
+            card.Tracker.CreatedAtUtc,
+            card.Tracker.UpdatedAtUtc,
             card.HasEmbedding,
             card.EmbeddingCreatedAt
         );

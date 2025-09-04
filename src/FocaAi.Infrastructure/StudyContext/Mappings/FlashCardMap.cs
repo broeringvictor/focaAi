@@ -20,13 +20,19 @@ public class FlashCardMap : IEntityTypeConfiguration<Flashcard>
             .HasColumnType("NVARCHAR(MAX)")
             .IsRequired();
 
-        builder.Property(x => x.CreatedAt)
-            .HasColumnType("datetime2")
-            .HasDefaultValueSql("GETUTCDATE()");
-
-        builder.Property(x => x.UpdatedAt)
-            .HasColumnType("datetime2")
-            .HasDefaultValueSql("GETUTCDATE()");
+  
+        // Map Tracker value object
+        builder.OwnsOne(x => x.Tracker, tb =>
+        {
+            tb.Property(p => p.CreatedAtUtc)
+              .HasColumnName("CreatedAt")
+              .HasColumnType("datetime2")
+              .HasDefaultValueSql("GETUTCDATE()");
+            tb.Property(p => p.UpdatedAtUtc)
+              .HasColumnName("UpdatedAt")
+              .HasColumnType("datetime2")
+              .HasDefaultValueSql("GETUTCDATE()");
+        });
 
         builder.HasOne(x => x.ExtendIdentityUser)
             .WithMany()
@@ -34,7 +40,6 @@ public class FlashCardMap : IEntityTypeConfiguration<Flashcard>
             .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
 
-        // Owned Subject (optional)
         builder.OwnsOne(f => f.Subject, sb =>
         {
             sb.Property(s => s.SubjectsId)
@@ -53,7 +58,6 @@ public class FlashCardMap : IEntityTypeConfiguration<Flashcard>
         });
         builder.Navigation(f => f.Subject).IsRequired(false);
 
-        // Removed composite indexes combining owned property with root properties (not supported by EF Core currently)
 
         builder.Property(x => x.HasEmbedding);
         builder.Property(x => x.EmbeddingCreatedAt)

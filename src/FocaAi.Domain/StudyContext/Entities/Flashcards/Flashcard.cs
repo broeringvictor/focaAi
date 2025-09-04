@@ -4,10 +4,6 @@ using FocaAi.Domain.SharedContext.Aggregates.Abstractions;
 using FocaAi.Domain.SharedContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.ValueObjects;
-// added
-// added for IDateTimeProvider
-
-// added for Subject VO
 
 namespace FocaAi.Domain.StudyContext.Entities.Flashcards;
 
@@ -23,8 +19,6 @@ public sealed class Flashcard : Entity, IAggregateRoot
         _images = new List<Image>();
         ExtendIdentityUser = null!;
         Statement = string.Empty;
-        CreatedAt = Tracker.CreatedAtUtc;
-        UpdatedAt = Tracker.UpdatedAtUtc;
     }
 
     // Backwards-compatible signature: still receives LawSubject? but now translated to Subject VO
@@ -38,8 +32,6 @@ public sealed class Flashcard : Entity, IAggregateRoot
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
         Subject = subjectsId.HasValue ? Subject.Create(subjectsId.Value) : null;
         _images = new List<Image>();
-        CreatedAt = Tracker.CreatedAtUtc;
-        UpdatedAt = Tracker.UpdatedAtUtc;
     }
 
     // New convenience overload accepting Subject VO directly
@@ -52,8 +44,6 @@ public sealed class Flashcard : Entity, IAggregateRoot
         Title = string.IsNullOrWhiteSpace(title) ? null : title?.Trim();
         Subject = subject;
         _images = new List<Image>();
-        CreatedAt = Tracker.CreatedAtUtc;
-        UpdatedAt = Tracker.UpdatedAtUtc;
     }
     #endregion
 
@@ -65,7 +55,7 @@ public sealed class Flashcard : Entity, IAggregateRoot
     public ExtendIdentityUser ExtendIdentityUser { get; }
     public Guid UserId { get; }
     public string Statement { get; set; }
-    public string? Title { get; private set; }
+    public string Title { get; private set; }
     // Replaced legacy Subjects entity + SubjectsId enum with Subject value object
     public Subject? Subject { get; private set; }
     // SubjectsId é derivado e NÃO é mais persistido em banco (apenas SubjectName é salvo)
@@ -73,8 +63,6 @@ public sealed class Flashcard : Entity, IAggregateRoot
     public bool HasEmbedding { get; set; } = false;
     public DateTime? EmbeddingCreatedAt { get; set; }
     public byte[]? VectorEmbedding { get; private set; }
-    public DateTime CreatedAt { get; private set; }
-    public DateTime UpdatedAt { get; private set; }
     #endregion
 
     #region Public Methods
@@ -107,7 +95,6 @@ public sealed class Flashcard : Entity, IAggregateRoot
             throw new ArgumentException("O statement é obrigatório", nameof(statement));
         Statement = statement.Trim();
         Tracker.Update(dateTimeProvider);
-        UpdatedAt = Tracker.UpdatedAtUtc;
     }
 
     // Updated to work with Subject VO via enum value
@@ -116,7 +103,6 @@ public sealed class Flashcard : Entity, IAggregateRoot
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
         Subject = subjectsId.HasValue ? Subject.Create(subjectsId.Value) : null;
         Tracker.Update(dateTimeProvider);
-        UpdatedAt = Tracker.UpdatedAtUtc;
     }
 
     // Overload accepting stable code string
@@ -125,7 +111,6 @@ public sealed class Flashcard : Entity, IAggregateRoot
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
         Subject = string.IsNullOrWhiteSpace(subjectCode) ? null : Subject.Create(subjectCode!);
         Tracker.Update(dateTimeProvider);
-        UpdatedAt = Tracker.UpdatedAtUtc;
     }
 
     // Overload accepting Subject VO directly
@@ -134,7 +119,6 @@ public sealed class Flashcard : Entity, IAggregateRoot
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
         Subject = subject;
         Tracker.Update(dateTimeProvider);
-        UpdatedAt = Tracker.UpdatedAtUtc;
     }
 
     public void AddQuestion(Question question)

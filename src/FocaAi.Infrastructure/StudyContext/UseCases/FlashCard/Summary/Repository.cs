@@ -9,7 +9,7 @@ public class Repository(AppDbContext context) : IRepository
 {
     public async Task<List<ResponseItem>> GetSummaryAsync(Guid userId, CancellationToken cancellationToken)
     {
-        // Simplified for EF translation: single aggregate per field
+        // Now using Tracker.UpdatedAtUtc (mapped to column UpdatedAt) for last modification timestamp
         return await context.FlashCards
             .AsNoTracking()
             .Where(f => f.UserId == userId)
@@ -18,7 +18,7 @@ public class Repository(AppDbContext context) : IRepository
             {
                 SubjectsId = (int?)g.Key, // nullable enum -> nullable int
                 Count = g.Count(),
-                LastModifiedUtc = g.Max(f => f.UpdatedAt) // UpdatedAt sempre refletirá a última modificação
+                LastModifiedUtc = g.Max(f => f.Tracker.UpdatedAtUtc)
             })
             .OrderByDescending(x => x.LastModifiedUtc)
             .ThenBy(x => x.SubjectsId)
