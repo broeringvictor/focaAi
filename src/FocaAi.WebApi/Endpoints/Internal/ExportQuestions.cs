@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using FocaAi.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;

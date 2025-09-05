@@ -1,6 +1,7 @@
 using FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch.Contracts;
 using FocaAi.Domain.StudyContext.Entities;
 using FocaAi.Domain.StudyContext.Entities.Flashcards;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

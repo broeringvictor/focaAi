@@ -2,6 +2,7 @@ using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.SharedContext.Abstractions;
 using FocaAi.Domain.SharedContext.Aggregates.Abstractions;
 using FocaAi.Domain.SharedContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.ValueObjects;
 
@@ -22,25 +23,25 @@ public sealed class Flashcard : Entity, IAggregateRoot
     }
 
     // Backwards-compatible signature: still receives LawSubject? but now translated to Subject VO
-    public Flashcard(ExtendIdentityUser extendIdentityUser, string statement, string? title = null,
+    public Flashcard(ExtendIdentityUser extendIdentityUser, string? statement, string? title = null,
         LawSubject? subjectsId = null) 
         : base(Guid.CreateVersion7(), SharedContext.ValueObjects.Tracker.Create())
     {
         ExtendIdentityUser = extendIdentityUser;
         UserId = extendIdentityUser.Id;
-        Statement = FlashcardStatement.Create(statement);
+        Statement = string.IsNullOrWhiteSpace(statement) ? null : FlashcardStatement.Create(statement);
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
         Subject = subjectsId.HasValue ? Subject.Create(subjectsId.Value) : null;
         _images = new List<Image>();
     }
 
     // New convenience overload accepting Subject VO directly
-    public Flashcard(ExtendIdentityUser extendIdentityUser, string statement, Subject? subject, string? title = null)
+    public Flashcard(ExtendIdentityUser extendIdentityUser, string? statement, Subject? subject, string? title = null)
         : base(Guid.CreateVersion7(), SharedContext.ValueObjects.Tracker.Create())
     {
         ExtendIdentityUser = extendIdentityUser;
         UserId = extendIdentityUser.Id;
-        Statement = FlashcardStatement.Create(statement);
+        Statement = string.IsNullOrWhiteSpace(statement) ? null : FlashcardStatement.Create(statement);
         Title = string.IsNullOrWhiteSpace(title) ? null : title?.Trim();
         Subject = subject;
         _images = new List<Image>();
@@ -54,7 +55,7 @@ public sealed class Flashcard : Entity, IAggregateRoot
     public IReadOnlyList<Image> Images => _images.AsReadOnly();
     public ExtendIdentityUser ExtendIdentityUser { get; }
     public Guid UserId { get; }
-    public FlashcardStatement Statement { get; private set; }
+    public FlashcardStatement? Statement { get; private set; }
     public string Title { get; private set; }
     // Replaced legacy Subjects entity + SubjectsId enum with Subject value object
     public Subject? Subject { get; private set; }
@@ -92,7 +93,12 @@ public sealed class Flashcard : Entity, IAggregateRoot
     public void UpdateStatement(string statement, IDateTimeProvider dateTimeProvider)
     {
         if (string.IsNullOrWhiteSpace(statement))
-            throw new ArgumentException("O statement é obrigatório", nameof(statement));
+        {
+            // Tornar statement opcional: permitir limpar
+            Statement = null;
+            Tracker.Update(dateTimeProvider);
+            return;
+        }
         Statement = Statement is null ? FlashcardStatement.Create(statement) : Statement.Update(statement);
         Tracker.Update(dateTimeProvider);
     }

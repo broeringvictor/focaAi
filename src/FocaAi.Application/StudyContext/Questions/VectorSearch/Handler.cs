@@ -1,5 +1,6 @@
 using FocaAi.Application.StudyContext.Questions.VectorSearch.Contracts;
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using MediatR;
 
 namespace FocaAi.Application.StudyContext.Questions.VectorSearch;

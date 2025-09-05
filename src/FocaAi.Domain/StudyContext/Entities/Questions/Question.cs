@@ -1,12 +1,15 @@
+using System.ComponentModel.DataAnnotations;
+using FocaAi.Domain.SharedContext.Abstractions;
 using FocaAi.Domain.SharedContext.Aggregates.Abstractions;
 using FocaAi.Domain.SharedContext.Entities;
-using FocaAi.Domain.StudyContext.Enums;
-using FocaAi.Domain.StudyContext.ValueObjects; // added for Subject VO
-using FocaAi.Domain.SharedContext.Abstractions;
 using FocaAi.Domain.StudyContext.Entities.Flashcards;
-using FocaAi.Domain.StudyContext.Entities.Questions; // added for IDateTimeProvider
+using FocaAi.Domain.StudyContext.Enums;
+using FocaAi.Domain.StudyContext.ValueObjects;
+// added for Subject VO
 
-namespace FocaAi.Domain.StudyContext.Entities;
+// added for IDateTimeProvider
+
+namespace FocaAi.Domain.StudyContext.Entities.Questions;
 
 /// <summary>
 ///     Representa uma questão de estudo, com seu enunciado, alternativas e a resposta correta.
@@ -18,13 +21,10 @@ public class Question : Entity, IAggregateRoot
     /// </summary>
     protected Question() : base(Guid.CreateVersion7(), SharedContext.ValueObjects.Tracker.Create())
     {
-        // --- MELHORIA: Inicializando propriedades para evitar estado nulo ---
-        Statement = string.Empty;
         AlternativeA = string.Empty;
         AlternativeB = string.Empty;
         AlternativeC = string.Empty;
         AlternativeD = string.Empty;
-        // CorrectAnswer, como é um enum (struct), já tem um valor padrão (0), que seria 'A'.
     }
 
     /// <summary>
@@ -45,23 +45,18 @@ public class Question : Entity, IAggregateRoot
         CorrectAlternative correctAnswer,
         LawSubject? subject = null) : base(Guid.CreateVersion7(), SharedContext.ValueObjects.Tracker.Create())
     {
-        // Validações para garantir a consistência da entidade (Guard Clauses) ---
         if (string.IsNullOrWhiteSpace(statement))
             throw new ArgumentException("O enunciado (statement) não pode ser nulo ou vazio.", nameof(statement));
-
         if (string.IsNullOrWhiteSpace(alternativeA))
             throw new ArgumentException("A alternativa A não pode ser nula ou vazia.", nameof(alternativeA));
-
         if (string.IsNullOrWhiteSpace(alternativeB))
             throw new ArgumentException("A alternativa B não pode ser nula ou vazia.", nameof(alternativeB));
-
         if (string.IsNullOrWhiteSpace(alternativeC))
             throw new ArgumentException("A alternativa C não pode ser nula ou vazia.", nameof(alternativeC));
-
         if (string.IsNullOrWhiteSpace(alternativeD))
             throw new ArgumentException("A alternativa D não pode ser nula ou vazia.", nameof(alternativeD));
 
-        Statement = statement;
+        Statement = FlashcardStatement.Create(statement);
         AlternativeA = alternativeA;
         AlternativeB = alternativeB;
         AlternativeC = alternativeC;
@@ -70,7 +65,8 @@ public class Question : Entity, IAggregateRoot
         Subject = subject.HasValue ? Subject.Create(subject.Value) : null;
     }
 
-    public string Statement { get; private set; }
+    [Required]
+    public FlashcardStatement Statement { get; private set; }
     public string AlternativeA { get; private set; }
     public string AlternativeB { get; private set; }
     public string AlternativeC { get; private set; }

@@ -1,9 +1,10 @@
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using FocaAi.Domain.StudyContext.Enums;
 
 namespace FocaAi.Application.StudyContext.Questions.VectorSearch.Contracts;
 
-public interface IRepository : Domain.SharedContext.Repository.Abstractions.IRepository<Domain.StudyContext.Entities.Question>
+public interface IRepository : Domain.SharedContext.Repository.Abstractions.IRepository<Question>
 {
     /// <summary>
     ///     Retorna questões com embedding, com filtros opcionais por área e termos.

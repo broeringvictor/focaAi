@@ -89,7 +89,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
 
         return new Response(
             "Flashcard criado",
-            new ResponseData(card.Id, card.UserId, card.Statement, card.Title, card.SubjectsId)
+            new ResponseData(card.Id, card.UserId, card.Statement?.Value, card.Title, card.SubjectsId)
         );
     }
 }

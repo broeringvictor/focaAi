@@ -1,5 +1,6 @@
 using FocaAi.Domain.StudyContext.Entities;
 using FocaAi.Domain.StudyContext.Entities.Flashcards;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 
 namespace FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch.Contracts;
 

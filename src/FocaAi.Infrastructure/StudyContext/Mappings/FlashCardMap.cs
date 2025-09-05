@@ -21,8 +21,8 @@ public class FlashCardMap : IEntityTypeConfiguration<Flashcard>
         {
             sb.Property(p => p.Value)
               .HasColumnName("Statement")
-              .HasColumnType("NVARCHAR(MAX)")
-              .IsRequired();
+              .HasMaxLength(200000) // limit for flashcard
+              .IsRequired(false);
         });
 
         // Map Tracker value object

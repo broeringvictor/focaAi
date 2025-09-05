@@ -19,7 +19,7 @@ public class Handler(IRepository repository, IDateTimeProvider dateTimeProvider)
             return new Response("Flashcard não encontrado ou pertence a outro usuário", 404);
 
         // 2. OPTIMISTIC CONCURRENCY: Check the ETag.
-        var currentHash = GenerateHash(card.Statement);
+        var currentHash = GenerateHash(card.Statement?.Value ?? string.Empty);
         var currentETag = $"W/\"{currentHash}\"";
 
         // The If-Match header is mandatory for this operation.
@@ -31,7 +31,7 @@ public class Handler(IRepository repository, IDateTimeProvider dateTimeProvider)
                 412); // 412 Precondition Failed
 
         // Avoid unnecessary database updates if content is identical.
-        if (card.Statement == command.Statement)
+        if ((card.Statement?.Value ?? string.Empty) == (command.Statement ?? string.Empty))
         {
             var noChangeResponse = new Response("Nenhuma alteração detectada.");
             noChangeResponse.ETag = currentETag;
@@ -59,7 +59,7 @@ public class Handler(IRepository repository, IDateTimeProvider dateTimeProvider)
         }
 
         // 5. RESPOND: Return success with the new ETag.
-        var newHash = GenerateHash(card.Statement);
+        var newHash = GenerateHash(card.Statement?.Value ?? string.Empty);
         var newETag = $"W/\"{newHash}\"";
 
         var response = new Response("Flashcard atualizado");

@@ -1,4 +1,5 @@
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using FocaAi.Domain.StudyContext.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -13,9 +14,13 @@ public class QuestionMap : IEntityTypeConfiguration<Question>
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Statement)
-            .HasColumnType("NVARCHAR(MAX)")
-            .IsRequired();
+        builder.OwnsOne(q => q.Statement, sb =>
+        {
+            sb.Property(p => p.Value)
+              .HasColumnName("Statement")
+              .HasColumnType("NVARCHAR(MAX)")
+              .IsRequired();
+        });
 
         builder.Property(x => x.AlternativeA)
             .HasColumnType("NVARCHAR(1000)")

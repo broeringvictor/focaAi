@@ -1,4 +1,5 @@
 using FocaAi.Domain.SharedContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 
 namespace FocaAi.Domain.StudyContext.Entities;
 

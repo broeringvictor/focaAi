@@ -32,7 +32,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
             card.Title,
             card.SubjectsId,
             card.Questions.Select(q => q.Id).ToList(),
-            card.Statement,
+            card.Statement?.Value,
             card.Images.Select(i => i.Url).ToList(),
             card.Tracker.CreatedAtUtc,
             card.Tracker.UpdatedAtUtc,

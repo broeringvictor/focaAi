@@ -1,5 +1,6 @@
 using FocaAi.Application.StudyContext.Questions.VectorSearch.Contracts;
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -40,13 +41,18 @@ public class Repository : IRepository
         if (terms is { Length: > 0 })
         {
             if (matchAllTerms)
+            {
                 foreach (var t in terms)
                 {
-                    var term = t;
-                    query = query.Where(q => q.Statement.ToLower().Contains(term));
+                    var termLower = t.ToLowerInvariant();
+                    query = query.Where(q => q.Statement.Value.ToLower().Contains(termLower));
                 }
+            }
             else
-                query = query.Where(q => terms.Any(t => q.Statement.ToLower().Contains(t)));
+            {
+                var lowered = terms.Select(t => t.ToLowerInvariant()).ToArray();
+                query = query.Where(q => lowered.Any(t => q.Statement.Value.ToLower().Contains(t)));
+            }
         }
 
         return await query.ToListAsync(cancellationToken);

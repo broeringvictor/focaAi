@@ -2,6 +2,7 @@ using FocaAi.Application.StudyContext.Questions.ImportQuestions.Contracts;
 using FocaAi.Domain.StudyContext.Entities;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.SharedContext.Abstractions;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using MediatR;
 
 namespace FocaAi.Application.StudyContext.Questions.ImportQuestions;
