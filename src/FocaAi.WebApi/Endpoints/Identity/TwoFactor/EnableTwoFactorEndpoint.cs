@@ -8,17 +8,16 @@ public static partial class IdentityEndpoints
 {
     public static void MapTwoFactorEnableEndpoint(RouteGroupBuilder twofa)
     {
-        // O grupo /2fa já foi criado em IdentityApiV1.cs.
-        twofa.MapPost("/enable",
-                async (
+        // PUT /api/v1/identity/2fa
+        twofa.MapPut("", async (
                     [FromBody] UserNameDto dto,
                     [FromServices] IMediator mediator) =>
                 {
                     var resp = await mediator.Send(new Command(dto.UserName));
                     return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
-            .WithName("Identity.TwoFactor.Enable")
-            .WithSummary("Envia o código e inicia a habilitação do 2FA por e-mail.")
+            .WithName("TwoFactor.Enable")
+            .WithSummary("Inicia habilitação do 2FA enviando código.")
             .WithTags("Identity - TwoFactor");
     }
 }

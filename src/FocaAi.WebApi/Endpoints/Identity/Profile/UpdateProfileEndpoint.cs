@@ -6,17 +6,14 @@ using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-// added for UpdateDto and Command
-// IEmailService
-
 namespace FocaAi.WebApi.Endpoints.Identity.Profile;
 
 public static partial class IdentityEndpoints
 {
     public static void MapProfileUpdateEndpoint(RouteGroupBuilder profile)
     {
-        profile.MapPut("/",
-                async Task<IResult> (
+        // PUT /api/v1/identity/users/me
+        profile.MapPut("", async Task<IResult> (
                     [FromBody] UpdateDto userUpdateDetails,
                     [FromServices] IMediator mediator,
                     [FromServices] IEmailService emailService,
@@ -40,7 +37,7 @@ public static partial class IdentityEndpoints
                     return TypedResults.Ok(updateResp.Message);
                 })
             .RequireAuthorization()
-            .WithName("Identity.Profile.Update")
-            .WithSummary("Atualiza os dados do perfil do usuário.");
+            .WithName("Users.Me.Update")
+            .WithSummary("Atualiza o perfil do usuário autenticado.");
     }
 }

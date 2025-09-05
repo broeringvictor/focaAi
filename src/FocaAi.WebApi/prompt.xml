@@ -1,231 +1,37 @@
 <BackendPrompt
-        title="FlashCards API Enhancements for Navigation and Creation UX"
-        source="frontend"
-        disclaimer="All requests originate from the frontend; the frontend does NOT know internal business rules. Backend MUST validate feasibility, security, consistency, and domain constraints before implementing."
-        version="1.0"
+        title="FlashCards API - Current Active Routes"
+        source="backend"
+        disclaimer="Document reflects only active routes; legacy flashcard endpoints have been physically removed."
+        version="2.0"
         language="en-US">
 
     <Purpose>
-        Improve optimistic workflows (create/delete), reduce round-trips, enable lightweight listing, prepare for future
-        cache invalidation and optimistic concurrency (ETag / If-Match).
+        Describe the stable Flashcards API surface after removal of legacy routes.
     </Purpose>
 
-    <CurrentContext>
-        <Listing>
-            <Endpoint method="GET" path="/api/v1/study/flashcards/get-all/{LawSubject}">
-                <QueryParams>page, pageSize</QueryParams>
-                <Issue>Frontend must query each subject to know which ones contain cards; this harms initial UX and
-                    causes burst calls.
-                </Issue>
-            </Endpoint>
-        </Listing>
-        <Creation>
-            <Endpoint method="POST" path="/api/v1/study/flashcards">
-                <CurrentResponse>{"message","statusCode","isSuccess"}</CurrentResponse>
-                <Issue>Lacks newly created flashcard identifiers, blocking optimistic insertion into UI lists.</Issue>
-            </Endpoint>
-        </Creation>
-    </CurrentContext>
+    <ActiveRoutes>
+        <Endpoint method="POST" path="/api/v1/study/flashcards" name="CreateFlashcard" />
+        <Endpoint method="GET" path="/api/v1/study/flashcards" name="ListFlashcards" />
+        <Endpoint method="GET" path="/api/v1/study/flashcards/{id}" name="GetFlashcardById" />
+        <Endpoint method="GET" path="/api/v1/study/flashcards/summary" name="SummaryFlashcards" />
+        <Endpoint method="PUT" path="/api/v1/study/flashcards/{id}/content" name="AutosaveContent" />
+        <Endpoint method="PUT" path="/api/v1/study/flashcards/{id}/embedding" name="UpsertEmbedding" />
+        <Endpoint method="GET" path="/api/v1/study/flashcards/{id}/embedding" name="EmbeddingStatus" />
+        <Endpoint method="PUT" path="/api/v1/study/flashcards/{id}/questions" name="UpsertQuestions" />
+        <Endpoint method="DELETE" path="/api/v1/study/flashcards/{id}" name="DeleteFlashcard" />
+    </ActiveRoutes>
 
-    <Objectives>
-        <Item>Return minimal flashcard data on create/delete for optimistic UI mutation.</Item>
-        <Item>Provide a summary endpoint with per-subject counts (and optional last modified) to avoid N queries.</Item>
-        <Item>Support lightweight list responses (omit heavy text fields when not required).</Item>
-        <Item>Introduce deterministic sorting options.</Item>
-        <Item>Introduce ETag groundwork for future optimistic concurrency (PUT content).</Item>
-    </Objectives>
+    <Notes>
+        <Item>All former legacy routes (get-all/{LawSubject}, generate-embeddings, has-embeddings, questions root) were removed.</Item>
+        <Item>Embedding lifecycle consolidated under /{id}/embedding (PUT + GET).</Item>
+        <Item>Questions association is a nested idempotent resource via PUT /{id}/questions.</Item>
+    </Notes>
 
-    <ChangeSet>
+    <ErrorFormat>{"isSuccess":false,"statusCode":<int>,"message":"<text>","errorCode":"<CODE>"}</ErrorFormat>
 
-        <Change id="1" name="CreateFlashcardResponse">
-            <Endpoint method="POST" path="/api/v1/study/flashcards"/>
-            <RequestExample>{"title":"<string>","subjectsId":<int>}
-            </RequestExample>
-            <ResponsePatterns>
-                <Option id="A" style="inline">
-                    {"isSuccess":true,"statusCode":201,"id":"<uuid>","title":"<string|null>","subjectsId":<int|null>}
-                </Option>
-                <Option id="B" style="dataWrapper" preferred="true">
-                    {"isSuccess":true,"statusCode":201,"data":{"id":"<uuid>","title":"<string|null>","subjectsId":<int
-                    |null>}}
-                </Option>
-            </ResponsePatterns>
-            <Rationale>Enables immediate optimistic insertion into subject list without refetch.</Rationale>
-            <BackwardCompatibility>Keep legacy fields (message,statusCode,isSuccess); add `data` wrapper.
-            </BackwardCompatibility>
-        </Change>
-
-        <Change id="2" name="SummaryEndpoint">
-            <NewEndpoint method="GET" path="/api/v1/study/flashcards/summary"/>
-            <ResponseExample>
-                {"isSuccess":true,"statusCode":200,"data":[{"subjectsId":1,"count":12,"lastModifiedUtc":"2025-08-21T12:34:56Z"},{"subjectsId":4,"count":3}]}
-            </ResponseExample>
-            <PolicyOptions>
-                <Option id="A">Return only subjects with count &gt; 0 (smaller payload).</Option>
-                <Option id="B">Return all subjects (frontend filters). Requires authoritative subject enumeration.
-                </Option>
-            </PolicyOptions>
-            <Fields>
-                <Field name="subjectsId" required="true"/>
-                <Field name="count" required="true"/>
-                <Field name="lastModifiedUtc" required="false" format="ISO-8601 UTC"/>
-            </Fields>
-            <Rationale>Single call for badges, prioritized prefetch, reduces cold-start latency.</Rationale>
-            <Performance>Implement via SELECT subjectsId, COUNT(*), MAX(updatedAt) GROUP BY subjectsId with index
-                (subjectsId).
-            </Performance>
-            <Caching>Consider short TTL (15-60s) or ETag (hash of sorted tuple list).</Caching>
-        </Change>
-
-        <Change id="3" name="ListEnhancements">
-            <ExistingEndpoint method="GET" path="/api/v1/study/flashcards/get-all/{LawSubject}"/>
-            <NewQueryParams>
-                <Param name="sort" default="createdDesc" enum="createdDesc,createdAsc,titleAsc,titleDesc"/>
-                <Param name="includeStatement" type="boolean" default="false">When false, omit heavy text fields
-                    (statement, answer, richContent).
-                </Param>
-            </NewQueryParams>
-            <Validation>Invalid sort => 400 with errorCode=INVALID_SORT and list of allowed values.</Validation>
-            <Indexes>
-                <Index>(subjectsId, createdAt DESC)</Index>
-                <Index>(subjectsId, title)</Index>
-            </Indexes>
-            <Rationale>Lower bandwidth and faster render for listing views.</Rationale>
-        </Change>
-
-        <Change id="4" name="DeleteFlashcardResponse">
-            <Endpoint method="DELETE" path="/api/v1/study/flashcards/{id}"/>
-            <ResponseExample>
-                {"isSuccess":true,"statusCode":200,"message":"Deleted","id":"<uuid>","subjectsId":<int>}
-            </ResponseExample>
-            <Rationale>Frontend can remove item and decrement counters optimistically.</Rationale>
-        </Change>
-
-        <Change id="5" name="AutosaveContentETag">
-            <Endpoint method="PUT" path="/api/v1/study/flashcards/{id}/content"/>
-            <AddedResponseFields>
-                <Field name="etag" example="W/&quot;hashValue&quot;" required="true"/>
-                <Field name="contentHash" example="sha256:abcdef..." required="false"/>
-            </AddedResponseFields>
-            <HeadersSupport>
-                <Header name="If-Match" phase="future" onMismatch="412 Precondition Failed"/>
-            </HeadersSupport>
-            <Rationale>Sets foundation for optimistic concurrency without immediate lock enforcement.</Rationale>
-        </Change>
-
-    </ChangeSet>
-
-    <ErrorHandling>
-        <Format>{"isSuccess":false,"statusCode":<int>,"message":"<humanReadable>","errorCode":"<DOMAIN_CODE>"}
-        </Format>
-        <Codes>
-            <Code name="INVALID_SORT" status="400"/>
-            <Code name="PRECONDITION_FAILED" status="412" when="ETag mismatch (future)"/>
-        </Codes>
-    </ErrorHandling>
-
-    <Security>
-        <Checks>
-            <Item>Validate subjectsId against internal enumeration/table.</Item>
-            <Item>Authorize ownership or scope for create/update/delete.</Item>
-            <Item>Rate-limit creation/deletion as needed.</Item>
-        </Checks>
-    </Security>
-
-    <Performance>
-        <Notes>
-            <Item>Use projection queries when includeStatement=false to avoid loading large text/blob fields.</Item>
-            <Item>Summary may leverage lightweight materialized view if scale requires.</Item>
-        </Notes>
-    </Performance>
-
-    <DataModel>
-        <Entity name="Flashcard">
-            <Fields>id(UUID), subjectsId(int), title(string), statement(text), createdAt(timestamp),
-                updatedAt(timestamp)
-            </Fields>
-            <Indexes>
-                <Index>(subjectsId, createdAt DESC)</Index>
-                <Index>(subjectsId, title)</Index>
-            </Indexes>
-        </Entity>
-    </DataModel>
-
-    <Validation>
-        <Rules>
-            <Rule>Title length >= 3.</Rule>
-            <Rule>subjectsId must reference a valid subject.</Rule>
-        </Rules>
-    </Validation>
-
-    <Caching>
-        <Suggestions>
-            <Item>Provide ETag for list and summary (stable hash of ordered payload).</Item>
-            <Item>Cache-Control: public, max-age=30 (tune by traffic profile).</Item>
-        </Suggestions>
-    </Caching>
-
-    <Testing>
-        <Cases>
-            <Case>Create returns data.id/title/subjectsId.</Case>
-            <Case>Summary returns expected counts with or without zero-subjects depending on chosen policy.</Case>
-            <Case>List includeStatement=false omits heavy fields.</Case>
-            <Case>Sorting deterministic; tie-break by id ascending.</Case>
-            <Case>Delete returns id + subjectsId.</Case>
-            <Case>Autosave returns etag; stale If-Match => 412 (when enabled).</Case>
-            <Case>Invalid sort => 400 INVALID_SORT.</Case>
-        </Cases>
-    </Testing>
-
-    <BackwardCompatibility>
-        <Strategy>
-            <Option>Augment existing responses with `data` while preserving legacy top-level fields.</Option>
-            <Option>Introduce versioned path (e.g., /api/v2/) if contract risk is high.</Option>
-        </Strategy>
-    </BackwardCompatibility>
-
-    <MigrationPlan>
-        <Steps>
-            <Step>Enhance POST response (add data) without removing legacy keys.</Step>
-            <Step>Deploy summary endpoint.</Step>
-            <Step>Add new query params (sort, includeStatement) behind feature flag if needed.</Step>
-            <Step>Extend DELETE response.</Step>
-            <Step>Add ETag fields to PUT content; later enforce If-Match.</Step>
-        </Steps>
-    </MigrationPlan>
-
-    <Monitoring>
-        <Metrics>
-            <Metric>Ratio of summary calls vs per-subject list calls (should increase summary usage).</Metric>
-            <Metric>Time from create request to optimistic render.</Metric>
-            <Metric>Count of 412 responses (conflict frequency).</Metric>
-        </Metrics>
-    </Monitoring>
-
-    <AcceptanceCriteria>
-        <Item>Frontend inserts created flashcard without refetch.</Item>
-        <Item>Subject counts available in single call.</Item>
-        <Item>Reduced list payload when includeStatement=false.</Item>
-        <Item>Sorting reproducible for identical datasets.</Item>
-        <Item>Optimistic deletion supported via DELETE response.</Item>
-        <Item>ETag stable across unchanged reads.</Item>
-    </AcceptanceCriteria>
-
-    <OpenQuestions owner="Backend">
-        <Question>Should summary include subjects with zero count?</Question>
-        <Question>Exact set of fields classified as "heavy" to omit (confirm names)?</Question>
-        <Question>Are multi-tenant ownership constraints required per flashcard?</Question>
-        <Question>Is formal versioning required or is additive change acceptable?</Question>
-    </OpenQuestions>
-
-    <OutputExpectations>
-        <Note>This document is a request blueprint, not an authoritative contract; backend may propose alternatives.
-        </Note>
-    </OutputExpectations>
-
-    <StrictReminder>
-        All items were requested from the frontend without awareness of internal domain invariants. Validate before
-        adoption.
-    </StrictReminder>
+    <PlannedEnhancements>
+        <Item>Optional sort & includeStatement query params for list (future flag).</Item>
+        <Item>ETag on list, summary, content for optimistic concurrency.</Item>
+    </PlannedEnhancements>
 
 </BackendPrompt>

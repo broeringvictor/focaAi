@@ -6,10 +6,10 @@ namespace FocaAi.WebApi.Endpoints.Identity.Email;
 
 public static partial class IdentityEndpoints
 {
-    internal static void MapEmailConfirmEndpoint(RouteGroupBuilder identity)
+    internal static void MapEmailConfirmEndpoint(RouteGroupBuilder emailsGroup)
     {
-        identity.MapGet("/confirm",
-                async (
+        // GET /api/v1/identity/emails/confirmation?userName=&token=
+        emailsGroup.MapGet("/confirmation", async (
                     [FromQuery] string userName,
                     [FromQuery] string token,
                     [FromServices] IMediator mediator) =>
@@ -19,7 +19,7 @@ public static partial class IdentityEndpoints
                         ? Results.Ok(resp.Message)
                         : Results.Problem(statusCode: resp.StatusCode, detail: resp.Message);
                 })
-            .WithName("IdentityEmailConfirm")
-            .WithSummary("Confirma o e-mail de um novo usuário.");
+            .WithName("Emails.Confirmation.Verify")
+            .WithSummary("Confirma o e-mail de um usuário.");
     }
 }

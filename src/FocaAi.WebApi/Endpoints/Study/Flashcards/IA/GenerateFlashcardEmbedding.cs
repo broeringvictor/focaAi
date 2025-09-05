@@ -10,17 +10,18 @@ public static partial class StudyEndpoints
 {
     internal static void MapGenerateFlashcardEmbeddingEndpoint(RouteGroupBuilder flashcardsGroup)
     {
-        flashcardsGroup.MapPost("/{id:guid}/generate-embeddings", GenerateFlashcardEmbeddingEndpoint)
-            .WithName("GenerateFlashcardEmbedding")
-            .WithSummary("GenerateFlashcardEmbedding")
-            .WithDescription("Calcula e salva o embedding vetorial para o conteúdo de um Flashcard específico.")
+        // Only RESTful idempotent variant retained
+        flashcardsGroup.MapPut("/{id:guid}/embedding", GenerateFlashcardEmbeddingEndpoint)
+            .WithName("UpsertFlashcardEmbedding")
+            .WithSummary("Upsert embedding")
+            .WithDescription("Calcula (ou recalcula) e persiste o embedding do Flashcard. Idempotente.")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization();
     }
-    //TODO: Implementar um endpoint para verificar se a nota de estudos já possui um embedding. E se é na ultima versão.
+
     private static async Task<Results<Ok<Response>, ProblemHttpResult>>
         GenerateFlashcardEmbeddingEndpoint(
             [FromRoute] Guid id,

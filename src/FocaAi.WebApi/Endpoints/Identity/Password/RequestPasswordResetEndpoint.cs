@@ -8,8 +8,8 @@ public static partial class IdentityEndpoints
 {
     public static void MapPasswordRequestResetEndpoint(RouteGroupBuilder password)
     {
-        password.MapPost("/request-reset",
-                async (
+        // POST /api/v1/identity/password/reset
+        password.MapPost("/reset", async (
                     [FromServices] IMediator mediator,
                     HttpContext context) =>
                 {
@@ -22,8 +22,8 @@ public static partial class IdentityEndpoints
                         ? Results.Ok(response.Message)
                         : Results.Problem(statusCode: response.StatusCode, detail: response.Message);
                 })
-            .WithName("Identity.Password.RequestReset")
+            .WithName("Password.Reset.Request")
             .RequireAuthorization()
-            .WithSummary("Solicita o reset de senha do usuário autenticado.");
+            .WithSummary("Solicita reset de senha do usuário autenticado.");
     }
 }

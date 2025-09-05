@@ -8,16 +8,16 @@ public static partial class IdentityEndpoints
 {
     public static void MapTwoFactorRequestCodeEndpoint(RouteGroupBuilder twofa)
     {
-        twofa.MapPost("/request-code",
-                async (
+        // POST /api/v1/identity/2fa/code
+        twofa.MapPost("/code", async (
                     [FromBody] UserNameDto dto,
                     [FromServices] IMediator mediator) =>
                 {
                     var resp = await mediator.Send(new Command(dto.UserName));
                     return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
-            .WithName("Identity.TwoFactor.RequestCode")
-            .WithSummary("Solicita o reenvio do código de 2FA por e-mail.")
+            .WithName("TwoFactor.Code.Request")
+            .WithSummary("Solicita (reenvia) código de 2FA.")
             .WithTags("Identity - TwoFactor");
     }
 }

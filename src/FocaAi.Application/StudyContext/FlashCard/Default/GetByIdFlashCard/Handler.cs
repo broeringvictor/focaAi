@@ -11,7 +11,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
         Flashcard? card;
         try
         {
-            card = await repository.GetByIdAsync(command.Id, command.userId, cancellationToken);
+            card = await repository.GetByIdAsync(command.Id, command.UserId, cancellationToken);
             if (card is null)
             {
                 var resp = new Response("Flashcard não encontrado", 404);

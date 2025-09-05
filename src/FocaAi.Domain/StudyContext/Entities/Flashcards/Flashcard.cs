@@ -18,7 +18,7 @@ public sealed class Flashcard : Entity, IAggregateRoot
     {
         _images = new List<Image>();
         ExtendIdentityUser = null!;
-        Statement = string.Empty;
+        // Statement será materializado pelo EF como owned type
     }
 
     // Backwards-compatible signature: still receives LawSubject? but now translated to Subject VO
@@ -28,7 +28,7 @@ public sealed class Flashcard : Entity, IAggregateRoot
     {
         ExtendIdentityUser = extendIdentityUser;
         UserId = extendIdentityUser.Id;
-        Statement = statement;
+        Statement = FlashcardStatement.Create(statement);
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
         Subject = subjectsId.HasValue ? Subject.Create(subjectsId.Value) : null;
         _images = new List<Image>();
@@ -40,7 +40,7 @@ public sealed class Flashcard : Entity, IAggregateRoot
     {
         ExtendIdentityUser = extendIdentityUser;
         UserId = extendIdentityUser.Id;
-        Statement = statement;
+        Statement = FlashcardStatement.Create(statement);
         Title = string.IsNullOrWhiteSpace(title) ? null : title?.Trim();
         Subject = subject;
         _images = new List<Image>();
@@ -54,7 +54,7 @@ public sealed class Flashcard : Entity, IAggregateRoot
     public IReadOnlyList<Image> Images => _images.AsReadOnly();
     public ExtendIdentityUser ExtendIdentityUser { get; }
     public Guid UserId { get; }
-    public string Statement { get; set; }
+    public FlashcardStatement Statement { get; private set; }
     public string Title { get; private set; }
     // Replaced legacy Subjects entity + SubjectsId enum with Subject value object
     public Subject? Subject { get; private set; }
@@ -93,7 +93,7 @@ public sealed class Flashcard : Entity, IAggregateRoot
     {
         if (string.IsNullOrWhiteSpace(statement))
             throw new ArgumentException("O statement é obrigatório", nameof(statement));
-        Statement = statement.Trim();
+        Statement = Statement is null ? FlashcardStatement.Create(statement) : Statement.Update(statement);
         Tracker.Update(dateTimeProvider);
     }
 

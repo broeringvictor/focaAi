@@ -8,16 +8,16 @@ public static partial class IdentityEndpoints
 {
     public static void MapAccountLockEndpoint(RouteGroupBuilder account)
     {
-        account.MapPost("/lock",
-                async (
-                    [FromBody] UserNameDto dto,
+        // POST /api/v1/identity/accounts/{userName}/lock
+        account.MapPost("/{userName}/lock", async (
+                    [FromRoute] string userName,
                     [FromServices] IMediator mediator) =>
                 {
-                    var resp = await mediator.Send(new LockAccount.Command(dto.UserName));
+                    var resp = await mediator.Send(new LockAccount.Command(userName));
                     return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
-            .WithName("Account.Lock")
+            .WithName("Accounts.Lock")
             .RequireAuthorization()
-            .WithSummary("Admin lock a user's account.");
+            .WithSummary("Bloqueia a conta de um usuário.");
     }
 }

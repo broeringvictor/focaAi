@@ -1,6 +1,5 @@
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using FocaAi.WebApi.IntegrationTests.Support;
 using Xunit;
 
@@ -11,39 +10,33 @@ public class EmailFlowTests(HttpClientFixture fx)
 {
     private readonly HttpClient _client = fx.Client;
 
-    public record RegisterDto(string UserName, string Email, string Password, string FullName);
+    // Matches API CreateUserDto shape
+    public record TestRegisterDto(string FullName, string Email, string Password, string ConfirmPassword);
 
     [Fact]
     public async Task RegisterAsync_SendsConfirmationEmail_WhenRequireConfirmedEmail()
     {
-        // If Mailosaur is not configured, run a smoke check and exit.
         var apiKey = Environment.GetEnvironmentVariable("MAILOSAUR_API_KEY");
         var serverDomain = Environment.GetEnvironmentVariable("MAILOSAUR_SERVER_DOMAIN") ?? "a3tuvq9f.mailosaur.net";
         var serverId = Environment.GetEnvironmentVariable("MAILOSAUR_SERVER_ID") ?? "a3tuvq9f";
 
         var email = $"test-{Guid.NewGuid():N}@{serverDomain}";
-        var username = $"user_{Guid.NewGuid():N}";
-        var dto = new RegisterDto(
-            UserName: username,
+        var dto = new TestRegisterDto(
+            FullName: "Mailosaur Test",
             Email: email,
             Password: "P@ssw0rd9",
-            FullName: "Mailosaur Test"
+            ConfirmPassword: "P@ssw0rd9"
         );
 
-        var resp = await _client.PostAsJsonAsync("/loginGroup/RegisterAsync", dto);
+        // New registration route
+        var resp = await _client.PostAsJsonAsync("/api/v1/identity/users", dto);
         resp.EnsureSuccessStatusCode();
 
+        // If Mailosaur not configured just smoke-test registration
         if (string.IsNullOrWhiteSpace(apiKey))
-        {
-            // Not configured to validate external email delivery in CI/local. Considered pass for now.
             return;
-        }
 
-        // Poll Mailosaur REST API for the message
-        using var mailosaur = new HttpClient
-        {
-            BaseAddress = new Uri("https://mailosaur.com/")
-        };
+        using var mailosaur = new HttpClient { BaseAddress = new Uri("https://mailosaur.com/") };
         var authValue = Convert.ToBase64String(System.Text.Encoding.ASCII.GetBytes($"{apiKey}:"));
         mailosaur.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authValue);
 
@@ -66,19 +59,12 @@ public class EmailFlowTests(HttpClientFixture fx)
                     using var doc = JsonDocument.Parse(json);
                     var items = doc.RootElement.GetProperty("items");
                     if (items.GetArrayLength() > 0)
-                    {
-                        // Optionally assert subject/body contains expected content.
                         return true;
-                    }
                 }
-                catch
-                {
-                    // ignore parse errors and continue polling
-                }
+                catch { }
             }
             await Task.Delay(1500);
         }
         return false;
     }
 }
-

@@ -6,24 +6,20 @@ namespace FocaAi.WebApi.Endpoints.Identity.Auth;
 
 public static partial class IdentityEndpoints
 {
-    internal static void MapRegisterEndpoint(RouteGroupBuilder identity)
+    internal static void MapRegisterEndpoint(RouteGroupBuilder usersGroup)
     {
-        identity.MapPost("/register",
-                async (
+        // POST /api/v1/identity/users
+        usersGroup.MapPost("", async (
                     [FromBody] userRegister.CreateUserDto registerDto,
-                    [FromServices] IMediator mediator) => // Injetamos o Mediator
+                    [FromServices] IMediator mediator) =>
                 {
-                    // Criamos o request e enviamos para o handler correspondente
                     var request = new userRegister.Command(registerDto);
                     var response = await mediator.Send(request);
-
-                    // Retornamos o resultado com base no status code da resposta
-                    if (response.StatusCode is >= 200 and <= 299)
-                        return Results.Ok(response);
-
-                    return Results.BadRequest(response);
+                    return response.StatusCode is >= 200 and <= 299
+                        ? Results.Ok(response)
+                        : Results.BadRequest(response);
                 })
-            .WithName("IdentityRegister")
+            .WithName("Users.Register")
             .WithSummary("Registra um novo usuário.");
     }
 }

@@ -8,15 +8,15 @@ public static partial class IdentityEndpoints
 {
     public static void MapTwoFactorDisableEndpoint(RouteGroupBuilder twofa)
     {
-        twofa.MapPost("/disable",
-                async (
+        // DELETE /api/v1/identity/2fa
+        twofa.MapDelete("", async (
                     [FromBody] UserNameDto dto,
                     [FromServices] IMediator mediator) =>
                 {
                     var resp = await mediator.Send(new Command(dto.UserName));
                     return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
-            .WithName("Identity.TwoFactor.Disable")
+            .WithName("TwoFactor.Disable")
             .WithSummary("Desabilita o 2FA para o usuário.")
             .WithTags("Identity - TwoFactor");
     }

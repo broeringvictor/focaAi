@@ -8,8 +8,8 @@ public static partial class IdentityEndpoints
 {
     public static void MapPasswordForgotVerifyEndpoint(RouteGroupBuilder password)
     {
-        password.MapPost("/forgot-verify",
-                async (
+        // POST /api/v1/identity/password/forgot/verify
+        password.MapPost("/forgot/verify", async (
                     [FromBody] ForgotPasswordVerifyDto dto,
                     [FromServices] IMediator mediator) =>
                 {
@@ -18,8 +18,8 @@ public static partial class IdentityEndpoints
                         ? Results.Ok(response.Message)
                         : Results.Problem(statusCode: response.StatusCode, detail: response.Message);
                 })
-            .WithName("Identity.Password.ForgotVerify")
+            .WithName("Password.Forgot.Verify")
             .AllowAnonymous()
-            .WithSummary("Confirma o reset de senha por e-mail usando o token recebido.");
+            .WithSummary("Confirma reset de senha via e-mail (anônimo).");
     }
 }

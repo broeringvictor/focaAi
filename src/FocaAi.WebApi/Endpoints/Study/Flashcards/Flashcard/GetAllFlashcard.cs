@@ -12,23 +12,23 @@ public static partial class StudyEndpoints
 {
     internal static void MapGetAllFlashcardEndpoint(RouteGroupBuilder flashcardsGroup)
     {
-        flashcardsGroup.MapGet("get-all/{LawSubject:int}", GetAllFlashCardEndpoint)
-            .WithName("GetAllFlashCard")
-            .WithSummary("GetAll")
-            .WithDescription("Busca por todas as FlashCards do usuário")
+        // Only RESTful variant retained
+        flashcardsGroup.MapGet("", ListFlashCardsEndpoint)
+            .WithName("ListFlashCards")
+            .WithSummary("List flashcards")
+            .WithDescription("Retorna flashcards do usuário. Filtro opcional por subject (?subject=INT). Paginação via ?page & ?pageSize.")
             .Produces<PaginedResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .RequireAuthorization();
     }
 
-    private static async Task<Results<Ok<PaginedResponse>, ProblemHttpResult>>
-        GetAllFlashCardEndpoint(
-            [FromRoute] int? lawSubject,
-            [FromQuery] int? page,
-            [FromQuery] int? pageSize,
-            [FromServices] IMediator mediator,
-            HttpContext httpContext)
+    private static async Task<Results<Ok<PaginedResponse>, ProblemHttpResult>> ListFlashCardsEndpoint(
+        [FromQuery(Name = "subject")] int? subject,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize,
+        [FromServices] IMediator mediator,
+        HttpContext httpContext)
     {
         var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)
                           ?? httpContext.User.FindFirst("sub")
@@ -36,18 +36,10 @@ public static partial class StudyEndpoints
         if (userIdClaim is null || !Guid.TryParse(userIdClaim.Value, out var userId))
             return TypedResults.Problem(statusCode: 401, detail: "userId não encontrado no token");
 
-        // Converte o LawSubject opcional (int) para o enum opcional do domínio
-        LawSubject? subjectsId =
-            lawSubject.HasValue
-                ? (LawSubject)lawSubject.Value
-                : null;
-
-
+        LawSubject? subjectsId = subject.HasValue ? (LawSubject)subject.Value : null;
         var paginedRequest = new PaginedRequest(page ?? 1, pageSize ?? 10);
-
         var request = new Command(subjectsId, userId, paginedRequest);
         var response = await mediator.Send(request);
-
         if (response.StatusCode != 200)
             return TypedResults.Problem(statusCode: response.StatusCode, detail: response.Message);
 

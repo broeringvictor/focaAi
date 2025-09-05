@@ -16,11 +16,15 @@ public class FlashCardMap : IEntityTypeConfiguration<Flashcard>
 
         builder.Ignore(x => x.Images);
 
-        builder.Property(x => x.Statement)
-            .HasColumnType("NVARCHAR(MAX)")
-            .IsRequired();
+        // Statement as owned value object
+        builder.OwnsOne(f => f.Statement, sb =>
+        {
+            sb.Property(p => p.Value)
+              .HasColumnName("Statement")
+              .HasColumnType("NVARCHAR(MAX)")
+              .IsRequired();
+        });
 
-  
         // Map Tracker value object
         builder.OwnsOne(x => x.Tracker, tb =>
         {
