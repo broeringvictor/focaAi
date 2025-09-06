@@ -7,25 +7,25 @@ namespace FocaAi.Domain.StudyContext.ValueObjects;
 /// Value Object para o conteúdo (statement) de um Flashcard.
 /// Garante normalização (Trim) e não-vazio.
 /// </summary>
-public sealed record FlashcardStatement : ValueObject
+public sealed record Statement : ValueObject
 {
-    private FlashcardStatement() { }
-    private FlashcardStatement(string value) => Value = value;
+    private Statement() { }
+    private Statement(string value) => Value = value;
 
     public string Value { get; private set; } = string.Empty;
 
-    public static FlashcardStatement Create(string raw)
+    public static Statement Create(string raw)
     {
         if (string.IsNullOrWhiteSpace(raw))
             throw new ArgumentException("Statement é obrigatório", nameof(raw));
         var normalized = raw.Trim();
         // (Opcional) Regras futuras: tamanho máximo, markdown sanitization, etc.
-        return new FlashcardStatement(normalized);
+        return new Statement(normalized);
     }
 
-    public FlashcardStatement Update(string raw)
+    public Statement Update(string raw)
         => Create(raw); // imutável: retorna nova instância
 
-    public static implicit operator string(FlashcardStatement statement)
+    public static implicit operator string(Statement statement)
         => statement.Value;
 }

@@ -21,7 +21,7 @@ public sealed class Repository : IRepository
     {
         return _db.Set<Question>()
             .AsNoTracking()
-            .AnyAsync(q => q.Statement == statement && q.AlternativeA == alternativeA, ct);
+            .AnyAsync(q => q.Statement.Value == statement && q.AlternativeA == alternativeA, ct);
     }
 
     public async Task<int?> ResolveExamIdAsync(int? incomingExamId, string? examName, int? defaultExamId,

@@ -16,7 +16,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
             return new Response("Progresso para esta questão não encontrado.", 404);
 
         // 2. Chamar o algoritmo estático para obter o novo estado
-        var reviewResult = Sm2InspiredAlgorithm.CalculateNextReview(currentProgress, request.Quality);
+        var reviewResult = Sm2Algorithm.CalculateNextReview(currentProgress, request.Quality);
         
         // 3. Pedir à entidade para atualizar seu próprio estado
         currentProgress.UpdateProgress(reviewResult);

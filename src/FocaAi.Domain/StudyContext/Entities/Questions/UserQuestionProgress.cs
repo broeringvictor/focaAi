@@ -1,6 +1,6 @@
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.ValueObjects;
+using FocaAi.Domain.SharedContext.Abstractions;
 
 namespace FocaAi.Domain.StudyContext.Entities.Questions;
 
@@ -11,6 +11,7 @@ public class UserQuestionProgress
     {
         ExtendIdentityUser = null!;
         Question = null!;
+        Stats = QuestionAnswerStats.CreateEmpty();
     }
 
     public UserQuestionProgress(ExtendIdentityUser extendIdentityUser, Question question) : base()
@@ -20,40 +21,39 @@ public class UserQuestionProgress
         ArgumentNullException.ThrowIfNull(question, nameof(question));
 
         ExtendIdentityUser = extendIdentityUser;
-        userId = extendIdentityUser.Id; 
+        UserId = extendIdentityUser.Id;
         Question = question;
-        QuestionId = question.Id; 
+        QuestionId = question.Id;
 
-        // Valores padrão do algoritmo SM-2
-        EaseFactor = 2.5;
-        IntervalDays = 1;
-        NextReviewDate = DateTime.UtcNow;
-        CardStatus = CardStatus.NEW;
-        LapsedCount = 0;
+        Stats = QuestionAnswerStats.CreateEmpty();
     }
+
     /// <summary>
-    /// Atualiza o estado de progresso com base no resultado de uma revisão.
+    /// Estatísticas de respostas do usuário para esta questão.
     /// </summary>
-    public void UpdateProgress(ReviewResult result)
+    public QuestionAnswerStats Stats { get; private set; }
+
+    /// <summary>
+    /// Registra um acerto/erro durante o estudo do flashcard (questões agregadas).
+    /// </summary>
+    public void RegisterAnswer(bool isCorrect, IDateTimeProvider provider)
     {
-        EaseFactor = result.NewEaseFactor;
-        IntervalDays = result.NewIntervalDays;
-        NextReviewDate = result.NewNextReviewDate;
-        CardStatus = result.NewCardStatus;
-        LapsedCount = result.NewLapsedCount;
+        Stats = Stats.RegisterAnswer(isCorrect, provider);
     }
+
+    // Exposed read-only convenience properties
+    public int TotalAttempts => Stats.TotalAttempts;
+    public int CorrectAnswers => Stats.CorrectAnswers;
+    public int IncorrectAnswers => Stats.IncorrectAnswers;
+    public int CurrentStreak => Stats.CurrentStreak;
+    public int LongestStreak => Stats.LongestStreak;
+    public DateTime? LastAnswerAtUtc => Stats.LastAnswerAtUtc;
+    public bool? LastAnswerWasCorrect => Stats.LastAnswerWasCorrect;
 
     // --- Chaves Estrangeiras e Navegação ---
-    public Guid userId { get; private set; } // CHAVE ADICIONADA
+    public Guid UserId { get; private set; } 
     public ExtendIdentityUser ExtendIdentityUser { get; private set; }
 
-    public Guid QuestionId { get; private set; } // CHAVE ADICIONADA
+    public Guid QuestionId { get; private set; }
     public Question Question { get; private set; }
-
-    // --- Propriedades do Algoritmo de Repetição Espaçada ---
-    public double EaseFactor { get; private set; }
-    public int IntervalDays { get; private set; }
-    public DateTime NextReviewDate { get; private set; }
-    public CardStatus CardStatus { get; private set; }
-    public int LapsedCount { get; private set; }
 }

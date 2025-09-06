@@ -1,4 +1,3 @@
-using FocaAi.Domain.StudyContext.Entities;
 using FocaAi.Domain.StudyContext.Entities.Questions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -11,33 +10,26 @@ public class UserQuestionProgressMap : IEntityTypeConfiguration<UserQuestionProg
     {
         builder.ToTable("UserQuestionProgress");
 
-        // --- Chave Primária Composta ---
-        // Define que a combinação de userId e QuestionId é única.
-        builder.HasKey(x => new { x.userId, x.QuestionId });
+        builder.HasKey(x => new { x.UserId, x.QuestionId });
 
-        // --- Mapeamento das Propriedades da Entidade ---
-        builder.Property(x => x.EaseFactor)
-            .IsRequired();
+        // Owned Value Object (Stats) substitui campos SM-2 legacy
+        builder.OwnsOne(x => x.Stats, stats =>
+        {
+            stats.Property(p => p.TotalAttempts).HasColumnName("TotalAttempts").IsRequired();
+            stats.Property(p => p.CorrectAnswers).HasColumnName("CorrectAnswers").IsRequired();
+            stats.Property(p => p.IncorrectAnswers).HasColumnName("IncorrectAnswers").IsRequired();
+            stats.Property(p => p.CurrentStreak).HasColumnName("CurrentStreak").IsRequired();
+            stats.Property(p => p.LongestStreak).HasColumnName("LongestStreak").IsRequired();
+            stats.Property(p => p.LastAnswerAtUtc).HasColumnName("LastAnswerAtUtc");
+            stats.Property(p => p.LastAnswerWasCorrect).HasColumnName("LastAnswerWasCorrect");
+        });
+        builder.Navigation(x => x.Stats).IsRequired();
 
-        builder.Property(x => x.IntervalDays)
-            .IsRequired();
-
-        builder.Property(x => x.NextReviewDate)
-            .IsRequired();
-
-        builder.Property(x => x.CardStatus)
-            .IsRequired();
-
-        builder.Property(x => x.LapsedCount)
-            .IsRequired();
-
-        // --- Relacionamento com User ---
         builder.HasOne(x => x.ExtendIdentityUser)
             .WithMany(u => u.UserQuestionProgresses)
-            .HasForeignKey(x => x.userId)
+            .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // --- Relacionamento com Question ---
         builder.HasOne(x => x.Question)
             .WithMany(q => q.UserQuestionProgresses)
             .HasForeignKey(x => x.QuestionId)

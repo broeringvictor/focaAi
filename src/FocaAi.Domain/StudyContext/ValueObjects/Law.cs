@@ -229,7 +229,7 @@ public sealed record Law(string NormalizedKey) : ValueObject
 
     private static string Norm(string v) => v.Trim();
     private static string? NormOrNull(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
-    #endregion
+    
 
     // NOVO helper: padroniza forma de exibição (não afeta NormalizedSubdivisionValue que já trata semântica)
     private static string? GetDisplaySubdivisionValue(LawSubdivisionType? type, string? raw)
@@ -242,4 +242,5 @@ public sealed record Law(string NormalizedKey) : ValueObject
             _ => raw
         };
     }
+    #endregion
 }

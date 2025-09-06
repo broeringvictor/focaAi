@@ -29,7 +29,7 @@ public sealed class Flashcard : Entity, IAggregateRoot
     {
         ExtendIdentityUser = extendIdentityUser;
         UserId = extendIdentityUser.Id;
-        Statement = string.IsNullOrWhiteSpace(statement) ? null : FlashcardStatement.Create(statement);
+        Statement = string.IsNullOrWhiteSpace(statement) ? null : ValueObjects.Statement.Create(statement);
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
         Subject = subjectsId.HasValue ? Subject.Create(subjectsId.Value) : null;
         _images = new List<Image>();
@@ -41,7 +41,7 @@ public sealed class Flashcard : Entity, IAggregateRoot
     {
         ExtendIdentityUser = extendIdentityUser;
         UserId = extendIdentityUser.Id;
-        Statement = string.IsNullOrWhiteSpace(statement) ? null : FlashcardStatement.Create(statement);
+        Statement = string.IsNullOrWhiteSpace(statement) ? null : ValueObjects.Statement.Create(statement);
         Title = string.IsNullOrWhiteSpace(title) ? null : title?.Trim();
         Subject = subject;
         _images = new List<Image>();
@@ -55,8 +55,8 @@ public sealed class Flashcard : Entity, IAggregateRoot
     public IReadOnlyList<Image> Images => _images.AsReadOnly();
     public ExtendIdentityUser ExtendIdentityUser { get; }
     public Guid UserId { get; }
-    public FlashcardStatement? Statement { get; private set; }
-    public string Title { get; private set; }
+    public Statement? Statement { get; private set; }
+    public string? Title { get; private set; }
     // Replaced legacy Subjects entity + SubjectsId enum with Subject value object
     public Subject? Subject { get; private set; }
     // SubjectsId é derivado e NÃO é mais persistido em banco (apenas SubjectName é salvo)
@@ -99,7 +99,7 @@ public sealed class Flashcard : Entity, IAggregateRoot
             Tracker.Update(dateTimeProvider);
             return;
         }
-        Statement = Statement is null ? FlashcardStatement.Create(statement) : Statement.Update(statement);
+        Statement = Statement is null ? Statement.Create(statement) : Statement.Update(statement);
         Tracker.Update(dateTimeProvider);
     }
 
