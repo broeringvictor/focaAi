@@ -27,8 +27,10 @@ public static class IdentityEndpoints
         // Sessions (login/logout + token lifecycle)
         var sessionsGroup = group.MapGroup("/sessions").WithTags("Identity - Sessions");
         SessionsEndpoints.MapSessionCreateEndpoint(sessionsGroup);
+        // "Delete current" logs out the current session (e.g., current device/browser).
         SessionsEndpoints.MapSessionDeleteCurrentEndpoint(sessionsGroup);
         SessionsEndpoints.MapSessionRefreshEndpoint(sessionsGroup);
+        // "Revoke" invalidates all sessions/tokens for the user (global logout).
         SessionsEndpoints.MapSessionRevokeEndpoint(sessionsGroup);
 
         // Emails (confirmation flows)
