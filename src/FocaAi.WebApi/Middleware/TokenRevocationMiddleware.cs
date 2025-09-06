@@ -9,6 +9,11 @@ public class TokenRevocationMiddleware
     private readonly IMemoryCache _memoryCache;
     private readonly RequestDelegate _next;
 
+    private static readonly string[] _skipPrefixes =
+    {
+        "/scalar", "/swagger", "/static", "/assets", "/openapi", "/health"
+    };
+
     public TokenRevocationMiddleware(RequestDelegate next, IMemoryCache memoryCache,
         ILogger<TokenRevocationMiddleware> logger)
     {
@@ -19,37 +24,62 @@ public class TokenRevocationMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
-        _logger.LogInformation("Processing request: {Path}", context.Request.Path);
+        var method = context.Request.Method;
+        var path = Normalize(context.Request.Path.Value ?? "/");
 
         var token = context.Request.Cookies["jwtToken"];
 
-        if (token != null)
+        // Skip logging entirely when no JWT cookie or static/docs paths
+        if (string.IsNullOrEmpty(token) || ShouldSkip(path))
         {
-            // verify that JWT hasn't been revoked
+            await _next(context);
+            return;
+        }
+
+        _logger.LogDebug("Token check: {Method} {Path}", method, path);
+
+        try
+        {
             var tokenHandler = new JwtSecurityTokenHandler();
             var jwtToken = tokenHandler.ReadJwtToken(token);
             var jti = jwtToken?.Claims.FirstOrDefault(x => x.Type == JwtRegisteredClaimNames.Jti)?.Value;
 
-            if (jti != null && _memoryCache.TryGetValue(jti, out bool isRevoked) && isRevoked)
+            if (!string.IsNullOrEmpty(jti) &&
+                _memoryCache.TryGetValue(jti, out bool isRevoked) && isRevoked)
             {
-                _logger.LogInformation($"JWT has already been revoked - {jwtToken}");
-
+                _logger.LogWarning("Revoked token blocked. jti={Jti}", jti);
                 await JwtTokenMissingInvalidRequest(context,
-                    "API request has been cancelled - Token has been revoked.");
+                    "API request cancelled - Token has been revoked.");
                 return;
             }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Failed to parse JWT for revocation check");
         }
 
         await _next(context);
     }
 
+    private static bool ShouldSkip(string path)
+    {
+        foreach (var p in _skipPrefixes)
+            if (path.StartsWith(p, StringComparison.OrdinalIgnoreCase))
+                return true;
+        return false;
+    }
+
+    private static string Normalize(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return "/";
+        if (path.Length > 1 && path.EndsWith('/')) return path.TrimEnd('/');
+        return path;
+    }
+
     private static async Task JwtTokenMissingInvalidRequest(HttpContext context, string message)
     {
-        // stop use from using these tokens again - clear related cookies for security reasons
         context.Response.Cookies.Delete("jwtToken");
         context.Response.Cookies.Delete("jwtRefreshToken");
-
-        // notify user that their (token) request is invalid
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         await context.Response.WriteAsync(message);
     }
