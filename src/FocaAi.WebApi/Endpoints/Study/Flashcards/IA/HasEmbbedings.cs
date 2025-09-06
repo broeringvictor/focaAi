@@ -14,7 +14,7 @@ public static partial class StudyEndpoints
         // Only current status endpoint retained
         flashcardsGroup.MapGet("/{id:guid}/embedding", GetFlashcardEmbeddingStatusEndpoint)
             .WithName("GetFlashcardEmbeddingStatus")
-            .WithSummary("Embedding status")
+            .WithSummary("Verificar Embedding(bool)")
             .WithDescription("Retorna status de embedding do Flashcard")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status404NotFound)

@@ -10,8 +10,26 @@
 using FocaAi.WebApi.Extensions;
 using FocaAi.WebApi.Extensions.AppBuilder;
 using FocaAi.WebApi.Extensions.ServiceBuilder;
+using System.IO;
 
 var builder = WebApplication.CreateSlimBuilder(args);
+
+// Garantir diretórios de logs (produção e desenvolvimento) antes de configurar Serilog
+try
+{
+    var baseDir = AppContext.BaseDirectory;
+    string[] logDirs =
+    [
+        Path.Combine(baseDir, "logs"),
+        Path.Combine(baseDir, "logs", "dev"),
+        Path.Combine(baseDir, "logs", "dev", "json")
+    ];
+    foreach (var d in logDirs)
+    {
+        if (!Directory.Exists(d)) Directory.CreateDirectory(d);
+    }
+}
+catch { /* Se falhar, Serilog tentará criar depois; ignoramos para não bloquear startup */ }
 
 #region 1. Registro de Serviços (Dependency Injection)
 

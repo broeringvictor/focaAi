@@ -28,6 +28,9 @@
         <PackageReference Include="Scrutor" />
         <PackageReference Include="Serilog" />
         <PackageReference Include="Serilog.AspNetCore" />
+        <PackageReference Include="Serilog.Sinks.File" />
+        <PackageReference Include="Serilog.Sinks.Async" />
+        <PackageReference Include="Serilog.Formatting.Compact" />
         <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
     </ItemGroup>
     <PropertyGroup>

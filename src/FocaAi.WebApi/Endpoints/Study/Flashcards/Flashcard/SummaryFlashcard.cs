@@ -12,7 +12,7 @@ public static partial class StudyEndpoints
     {
         flashcardsGroup.MapGet("/summary", SummaryFlashcardsEndpoint)
             .WithName("SummaryFlashcards")
-            .WithSummary("Summary")
+            .WithSummary("Sumarizar")
             .WithDescription("Retorna contagem e última modificação por SubjectsId do usuário")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status500InternalServerError)

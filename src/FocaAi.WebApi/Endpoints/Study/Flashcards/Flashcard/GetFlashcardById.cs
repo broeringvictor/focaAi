@@ -13,7 +13,7 @@ public static partial class StudyEndpoints
     {
         flashcardsGroup.MapGet("/{id:guid}", GetFlashcardByIdEndpoint)
             .WithName("GetFlashcardById")
-            .WithSummary("GetById")
+            .WithSummary("Procurar pelo Id")
             .WithDescription("Retorna os detalhes completos de um Flashcard pertencente ao usuário")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status404NotFound)

@@ -13,7 +13,7 @@ public static partial class StudyEndpoints
         // Only RESTful idempotent variant retained
         flashcardsGroup.MapPut("/{id:guid}/embedding", GenerateFlashcardEmbeddingEndpoint)
             .WithName("UpsertFlashcardEmbedding")
-            .WithSummary("Upsert embedding")
+            .WithSummary("Criar embedding")
             .WithDescription("Calcula (ou recalcula) e persiste o embedding do Flashcard. Idempotente.")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)

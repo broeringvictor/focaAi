@@ -25,6 +25,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Question> Questions { get; set; } = null!;
     public DbSet<Exam> Exams { get; set; } = null!;
     public DbSet<UserQuestionProgress> UserQuestionProgresses { get; set; } = null!;
+    public DbSet<UserFlashCardProgress> UserFlashCardProgresses { get; set; } = null!;
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -32,8 +33,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         // Garante que o modelo do Identity seja configurado primeiro
         base.OnModelCreating(modelBuilder);
 
-        // Aplica TODAS as suas configurações de mapeamento (TagMap, QuestionMap, IdentityUserMap, etc.)
-        // de uma só vez, de forma automática.
+        // Aplica TODAS as suas configurações de mapeamento de uma só vez, de forma automática.
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
         // Aplica os dados iniciais (seed) após o modelo estar totalmente configurado.

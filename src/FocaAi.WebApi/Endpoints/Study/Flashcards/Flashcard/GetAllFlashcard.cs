@@ -15,7 +15,7 @@ public static partial class StudyEndpoints
         // Only RESTful variant retained
         flashcardsGroup.MapGet("", ListFlashCardsEndpoint)
             .WithName("ListFlashCards")
-            .WithSummary("List flashcards")
+            .WithSummary("Listar")
             .WithDescription("Retorna flashcards do usuário. Filtro opcional por subject (?subject=INT). Paginação via ?page & ?pageSize.")
             .Produces<PaginedResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound)

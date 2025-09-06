@@ -12,7 +12,7 @@ public static partial class StudyQuestionsEndpoints
     {
         questionsGroup.MapPost("/generate-embeddings", GenerateEmbeddingsEndpoint)
             .WithName("GenerateEmbeddingsForQuestions")
-            .WithSummary("Gera embeddings OpenAI para questões sem embedding")
+            .WithSummary("Gera embeddings OpenAI")
             .WithDescription(
                 "Processa em batch as questões sem vetor e persiste embeddings normalizados em varbinary(6144)")
             .Produces<Response>()

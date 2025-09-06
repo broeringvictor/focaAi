@@ -13,7 +13,7 @@ public static partial class StudyEndpoints
         // Only RESTful nested resource variant retained
         flashcardsGroup.MapPut("/{id:guid}/questions", SaveQuestionsForFlashcardEndpoint)
             .WithName("SaveFlashcardQuestions")
-            .WithSummary("Upsert flashcard questions")
+            .WithSummary("Salvar lista de questões")
             .WithDescription("Substitui ou atualiza o conjunto de questões associadas ao Flashcard indicado.")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status400BadRequest)

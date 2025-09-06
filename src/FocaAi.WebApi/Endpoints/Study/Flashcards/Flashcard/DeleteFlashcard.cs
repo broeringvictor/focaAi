@@ -13,9 +13,8 @@ public static partial class StudyEndpoints
     {
         flashcardsGroup.MapDelete("/{id:guid}", DeleteFlashcardEndpoint)
             .WithName("DeleteFlashcard")
-            .WithSummary("Deleta um Flashcard")
+            .WithSummary("Deletar")
             .WithDescription("Remove definitivamente o Flashcard do usuário")
-            .WithTags("Study.FlashCards")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)

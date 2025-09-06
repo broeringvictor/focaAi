@@ -34,5 +34,9 @@ public class UserQuestionProgressMap : IEntityTypeConfiguration<UserQuestionProg
             .WithMany(q => q.UserQuestionProgresses)
             .HasForeignKey(x => x.QuestionId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // Index para ordenar revisões vencidas por data da última resposta
+        builder.HasIndex("UserId", "LastAnswerAtUtc")
+            .HasDatabaseName("IX_UserQuestionProgress_User_LastAnswerAtUtc");
     }
 }
