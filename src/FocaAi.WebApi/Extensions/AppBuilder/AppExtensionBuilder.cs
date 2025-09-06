@@ -17,11 +17,17 @@ public static class AppExtensionBuilder
         // Apply CORS as early as possible so headers are present even if later middleware short-circuits
         app.UseCors("AllowSpecificOrigins");
 
+        // Correlation Id middleware (adiciona/enriquece CorrelationId em cada requisição)
+        app.UseMiddleware<CorrelationIdMiddleware>();
+
         // add middleware for global (API) error handling
         app.UseMiddleware<ExceptionHandlingMiddleware>();
 
         // add middleware to verify JWT hasn't been revoked
         app.UseMiddleware<TokenRevocationMiddleware>();
+
+        // request logging (timing + status) - ignores /health
+        app.UseMiddleware<RequestLoggingMiddleware>();
 
         // add API Output Caching
         app.UseOutputCache();
