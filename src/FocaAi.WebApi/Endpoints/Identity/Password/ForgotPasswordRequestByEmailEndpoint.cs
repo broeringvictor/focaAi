@@ -18,7 +18,7 @@ public static partial class IdentityEndpoints
                         ? Results.Ok(response.Message)
                         : Results.Problem(statusCode: response.StatusCode, detail: response.Message);
                 })
-            .WithName("Password.Forgot.Request")
+            .WithName("Password.Forgot.Command")
             .AllowAnonymous()
             .WithSummary("Solicita reset de senha por e-mail (anônimo).");
     }

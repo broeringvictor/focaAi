@@ -11,7 +11,7 @@ namespace FocaAi.Application.StudyContext.Deck.GetNextQuestionBySubject;
 ///  - Se não houver nada para revisar nem novas questões, retorna mensagem indicando que o usuário está em dia.
 /// </summary>
 /// <param name="repository">Repositório utilizado para acesso a dados (questões, progresso do usuário, revisões).</param>
-public class Handler(IRepository repository) : IRequestHandler<Request, Response>
+public class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
     /// <summary>
     /// Processa a requisição para obter a próxima questão por assunto.
@@ -21,7 +21,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
     /// 3. Caso não haja revisão vencida, busca a primeira questão nova e cria o progresso inicial.
     /// 4. Se não houver itens para revisar nem novas questões, retorna resposta indicando que o usuário está em dia.
     /// </summary>
-    /// <param name="request">Objeto que contém dados da requisição (userId e Subject).</param>
+    /// <param name="command">Objeto que contém dados da requisição (userId e Subject).</param>
     /// <param name="cancellationToken">Token para cancelamento da operação assíncrona.</param>
     /// <returns>
     /// Uma instância de <see cref="Response"/> contendo:
@@ -29,10 +29,10 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
     /// - Em caso de sucesso (200), a propriedade Data preenchida com <see cref="ResponseData"/>.
     /// - Em caso de nenhum conteúdo (204) ou erro, a mensagem e status apropriados.
     /// </returns>
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
         // 1. Obter todas as questões candidatas para o assunto selecionado.
-        var candidateQuestionIds = await repository.GetQuestionIdsBySubjectAsync(request.Subject, cancellationToken);
+        var candidateQuestionIds = await repository.GetQuestionIdsBySubjectAsync(command.Subject, cancellationToken);
         if (candidateQuestionIds.Count == 0)
         {
             return new Response("Nenhuma questão encontrada para este assunto.", 404);
@@ -40,7 +40,7 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
 
         // --- Lógica de Curadoria ---
         // Prioridade 1: Buscar a revisão mais vencida.
-        var overdueReview = await repository.GetMostOverdueReviewAsync(request.userId, candidateQuestionIds, cancellationToken);
+        var overdueReview = await repository.GetMostOverdueReviewAsync(command.userId, candidateQuestionIds, cancellationToken);
         if (overdueReview is not null)
         {
             var questionToReview = await repository.GetQuestionByIdAsync(overdueReview.QuestionId, cancellationToken);
@@ -58,10 +58,10 @@ public class Handler(IRepository repository) : IRequestHandler<Request, Response
             return new Response("Questão de revisão encontrada.", data);
         }
 
-        var newQuestion = await repository.GetFirstNewQuestionAsync(request.userId, candidateQuestionIds, cancellationToken);
+        var newQuestion = await repository.GetFirstNewQuestionAsync(command.userId, candidateQuestionIds, cancellationToken);
         if (newQuestion is not null)
         {
-            var user = await repository.GetUserByIdAsync(request.userId, cancellationToken);
+            var user = await repository.GetUserByIdAsync(command.userId, cancellationToken);
             if (user is null)
                 return new Response("Usuário da requisição não encontrado.", 404);
 

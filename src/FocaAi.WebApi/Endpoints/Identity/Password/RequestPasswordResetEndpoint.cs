@@ -22,7 +22,7 @@ public static partial class IdentityEndpoints
                         ? Results.Ok(response.Message)
                         : Results.Problem(statusCode: response.StatusCode, detail: response.Message);
                 })
-            .WithName("Password.Reset.Request")
+            .WithName("Password.Reset.Command")
             .RequireAuthorization()
             .WithSummary("Solicita reset de senha do usuário autenticado.");
     }

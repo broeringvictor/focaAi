@@ -16,7 +16,7 @@ public static partial class IdentityEndpoints
                     var resp = await mediator.Send(new RequestUnlock.Command(userName));
                     return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
-            .WithName("Accounts.Unlock.Request")
+            .WithName("Accounts.Unlock.Command")
             .WithSummary("Usuário solicita desbloqueio (e-mail enviado).");
     }
 }

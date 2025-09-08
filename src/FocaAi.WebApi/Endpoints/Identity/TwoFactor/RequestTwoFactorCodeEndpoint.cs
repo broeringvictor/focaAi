@@ -16,7 +16,7 @@ public static partial class IdentityEndpoints
                     var resp = await mediator.Send(new Command(dto.UserName));
                     return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
-            .WithName("TwoFactor.Code.Request")
+            .WithName("TwoFactor.Code.Command")
             .WithSummary("Solicita (reenvia) código de 2FA.")
             .WithTags("Identity - TwoFactor");
     }

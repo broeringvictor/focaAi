@@ -42,7 +42,7 @@ public static partial class StudyEndpoints
             lawSubject = (LawSubject)subject.Value;
         }
 
-        var request = new Request(userId, lawSubject);
+        var request = new Command(userId, lawSubject);
         var resp = await mediator.Send(request);
         if (!resp.IsSuccess)
             return TypedResults.Problem(statusCode: resp.StatusCode, detail: resp.Message);

@@ -21,7 +21,7 @@ public static partial class IdentityEndpoints
                         ? Results.Ok(resp.Message)
                         : Results.Problem(statusCode: resp.StatusCode, detail: resp.Message);
                 })
-            .WithName("Emails.Confirmation.Request")
+            .WithName("Emails.Confirmation.Command")
             .WithSummary("Solicita novo envio de e-mail de confirmação.");
     }
 }

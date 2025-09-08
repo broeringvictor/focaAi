@@ -4,13 +4,13 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.Deck.GetNextFlashcard;
 
-public sealed class Handler(IRepository repository) : IRequestHandler<Request, Response>
+public sealed class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
         var today = DateTime.UtcNow.Date;
         // 1. Due flashcard first (NextReviewDate <= today)
-        var due = await repository.GetNextDueFlashcardAsync(request.userId, request.Subject, today, cancellationToken);
+        var due = await repository.GetNextDueFlashcardAsync(command.userId, command.Subject, today, cancellationToken);
         if (due is not null)
         {
             var flashcard = await repository.GetFlashcardByIdWithQuestionsAsync(due.FlashCardId, cancellationToken);
@@ -30,10 +30,10 @@ public sealed class Handler(IRepository repository) : IRequestHandler<Request, R
             return new Response("Flashcard para revisão.", data);
         }
         // 2. New flashcard (no progress yet)
-        var newFlashcard = await repository.GetFirstNewFlashcardAsync(request.userId, request.Subject, cancellationToken);
+        var newFlashcard = await repository.GetFirstNewFlashcardAsync(command.userId, command.Subject, cancellationToken);
         if (newFlashcard is not null)
         {
-            var user = await repository.GetUserAsync(request.userId, cancellationToken);
+            var user = await repository.GetUserAsync(command.userId, cancellationToken);
             if (user is null)
                 return new Response("Usuário não encontrado.", 404);
             await repository.CreateInitialProgressAsync(user, newFlashcard, cancellationToken);
@@ -52,7 +52,7 @@ public sealed class Handler(IRepository repository) : IRequestHandler<Request, R
             return new Response("Novo flashcard disponível.", data);
         }
         // 3. Earliest upcoming (user is ahead)
-        var upcoming = await repository.GetEarliestUpcomingFlashcardAsync(request.userId, request.Subject, today, cancellationToken);
+        var upcoming = await repository.GetEarliestUpcomingFlashcardAsync(command.userId, command.Subject, today, cancellationToken);
         if (upcoming is not null)
         {
             var flashcard = await repository.GetFlashcardByIdWithQuestionsAsync(upcoming.FlashCardId, cancellationToken);
