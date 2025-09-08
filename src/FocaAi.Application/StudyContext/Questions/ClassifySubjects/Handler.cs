@@ -1,13 +1,14 @@
 using FocaAi.Application.StudyContext.Questions.ClassifySubjects.Contracts;
+using FocaAi.Domain.SharedContext.Abstractions; // added
 using MediatR;
 
 namespace FocaAi.Application.StudyContext.Questions.ClassifySubjects;
 
-public sealed class Handler(IRepository repository, IService service) : IRequestHandler<Request, Response>
+public sealed class Handler(IRepository repository, IService service, IDateTimeProvider dateTimeProvider) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
-        var list = await repository.GetQuestionsWithoutSubjectAsync(request.Max, cancellationToken);
+        var list = await repository.GetQuestionsWithoutSubjectAsync(command.Max, cancellationToken);
         if (list.Count == 0)
             return new Response("Nenhuma questão pendente de classificação", 200);
 
@@ -20,7 +21,7 @@ public sealed class Handler(IRepository repository, IService service) : IRequest
                     q.AlternativeD, cancellationToken);
                 if (subject.HasValue)
                 {
-                    q.GetType().GetProperty("SubjectsId")!.SetValue(q, subject.Value);
+                    q.SetSubject(subject.Value, dateTimeProvider);
                     updated++;
                     items.Add(new Item(q.Id, true, subject));
                 }
