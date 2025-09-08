@@ -1,0 +1,668 @@
+[33mcommit bd4f21bd7bcbc57bbf44f185d9d8c2bc8345357a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: Broering <victor@victorbroering.adv.br>
+Date:   Tue Sep 2 09:04:01 2025 -0300
+
+    feat: rename Request to Command for consistency across the application
+
+[1mdiff --git a/FocaAi.slnx b/FocaAi.slnx[m
+[1mindex 6be64e6..eb66d55 100644[m
+[1m--- a/FocaAi.slnx[m
+[1m+++ b/FocaAi.slnx[m
+[36m@@ -1,5 +1,6 @@[m
+ <Solution>[m
+   <Folder Name="/Solution Items/">[m
+[32m+[m[32m    <Project Path="tests\FocaAi.Domain.Tests\FocaAi.Domain.Tests.csproj" Type="Classic C#" />[m
+     <Project Path="tests\FocaAi.WebApi.IntegrationTests\FocaAi.WebApi.IntegrationTests.csproj" Type="Classic C#" />[m
+     <File Path="Dockerfile" />[m
+   </Folder>[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/AutoSaveFlashCard/Request.cs b/src/FocaAi.Application/StudyContext/FlashCard/AutoSaveFlashCard/Command.cs[m
+[1msimilarity index 92%[m
+[1mrename from src/FocaAi.Application/StudyContext/FlashCard/AutoSaveFlashCard/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/FlashCard/AutoSaveFlashCard/Command.cs[m
+[1mindex 73143ba..23b5d0b 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/AutoSaveFlashCard/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/AutoSaveFlashCard/Command.cs[m
+[36m@@ -4,7 +4,7 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard;[m
+ [m
+[31m-public record Request([m
+[32m+[m[32mpublic record Command([m
+     Guid Id,[m
+     string Statement,[m
+     Guid? userId,[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/AutoSaveFlashCard/Handler.cs b/src/FocaAi.Application/StudyContext/FlashCard/AutoSaveFlashCard/Handler.cs[m
+[1mindex c8ea311..fe24d38 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/AutoSaveFlashCard/Handler.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/AutoSaveFlashCard/Handler.cs[m
+[36m@@ -7,13 +7,13 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.AutoSaveFlashCard;[m
+ [m
+[31m-public class Handler(IRepository repository) : IRequestHandler<Request, Response>[m
+[32m+[m[32mpublic class Handler(IRepository repository) : IRequestHandler<Command, Response>[m
+ {[m
+[31m-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)[m
+[32m+[m[32m    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)[m
+     {[m
+         // 1. AUTHORIZATION: Fetch the card ensuring it belongs to the authenticated user.[m
+         // NOTE: This assumes your repository has a method like GetByIdAndOwnerAsync.[m
+[31m-        var card = await repository.GetByIdAndOwnerAsync(request.Id, request.userId, cancellationToken);[m
+[32m+[m[32m        var card = await repository.GetByIdAndOwnerAsync(command.Id, command.userId, cancellationToken);[m
+         if (card is null)[m
+             return new Response("FlashCard não encontrado ou pertence a outro usuário", 404);[m
+ [m
+[36m@@ -22,15 +22,15 @@[m [mpublic class Handler(IRepository repository) : IRequestHandler<Request, Response[m
+         var currentETag = $"W/\"{currentHash}\"";[m
+ [m
+         // The If-Match header is mandatory for this operation.[m
+[31m-        if (string.IsNullOrWhiteSpace(request.ETag))[m
+[32m+[m[32m        if (string.IsNullOrWhiteSpace(command.ETag))[m
+             return new Response("A requisição deve incluir o cabeçalho If-Match.", 412);[m
+ [m
+[31m-        if (!string.Equals(currentETag, request.ETag, StringComparison.OrdinalIgnoreCase))[m
+[32m+[m[32m        if (!string.Equals(currentETag, command.ETag, StringComparison.OrdinalIgnoreCase))[m
+             return new Response("O estado do FlashCard mudou. Por favor, recarregue os dados.",[m
+                 412); // 412 Precondition Failed[m
+ [m
+         // Avoid unnecessary database updates if content is identical.[m
+[31m-        if (card.Statement == request.Statement)[m
+[32m+[m[32m        if (card.Statement == command.Statement)[m
+         {[m
+             var noChangeResponse = new Response("Nenhuma alteração detectada.");[m
+             noChangeResponse.ETag = currentETag;[m
+[36m@@ -40,7 +40,7 @@[m [mpublic class Handler(IRepository repository) : IRequestHandler<Request, Response[m
+         // 3. UPDATE: Apply changes using the domain entity's method.[m
+         try[m
+         {[m
+[31m-            card.UpdateStatement(request.Statement);[m
+[32m+[m[32m            card.UpdateStatement(command.Statement);[m
+         }[m
+         catch (Exception ex) // Ideally, catch a specific DomainValidationException[m
+         {[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/Default/CreateFlashCard/Request.cs b/src/FocaAi.Application/StudyContext/FlashCard/Default/CreateFlashCard/Command.cs[m
+[1msimilarity index 63%[m
+[1mrename from src/FocaAi.Application/StudyContext/FlashCard/Default/CreateFlashCard/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/FlashCard/Default/CreateFlashCard/Command.cs[m
+[1mindex de1d1ae..aaf6a46 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/Default/CreateFlashCard/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/Default/CreateFlashCard/Command.cs[m
+[36m@@ -2,4 +2,4 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard;[m
+ [m
+[31m-public record Request(Guid userId, CreateFlashCardDto Data) : IRequest<Response>;[m
+\ No newline at end of file[m
+[32m+[m[32mpublic record Command(Guid userId, CreateFlashCardDto Data) : IRequest<Response>;[m
+\ No newline at end of file[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/Default/CreateFlashCard/Handler.cs b/src/FocaAi.Application/StudyContext/FlashCard/Default/CreateFlashCard/Handler.cs[m
+[1mindex 5551d6b..e2d64b1 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/Default/CreateFlashCard/Handler.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/Default/CreateFlashCard/Handler.cs[m
+[36m@@ -4,11 +4,11 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard;[m
+ [m
+[31m-public class Handler(IRepository repository) : IRequestHandler<Request, Response>[m
+[32m+[m[32mpublic class Handler(IRepository repository) : IRequestHandler<Command, Response>[m
+ {[m
+[31m-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)[m
+[32m+[m[32m    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)[m
+     {[m
+[31m-        var dto = request.Data;[m
+[32m+[m[32m        var dto = command.Data;[m
+         if (dto is null)[m
+         {[m
+             var invalid = new Response("Dados inválidos", 400);[m
+[36m@@ -19,7 +19,7 @@[m [mpublic class Handler(IRepository repository) : IRequestHandler<Request, Response[m
+         ExtendIdentityUser? user;[m
+         try[m
+         {[m
+[31m-            user = await repository.GetUserByIdAsync(request.userId, cancellationToken);[m
+[32m+[m[32m            user = await repository.GetUserByIdAsync(command.userId, cancellationToken);[m
+             if (user is null)[m
+             {[m
+                 var notFound = new Response("Usuário não encontrado", 404);[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/Default/DeleteFlashCard/Request.cs b/src/FocaAi.Application/StudyContext/FlashCard/Default/DeleteFlashCard/Command.cs[m
+[1msimilarity index 64%[m
+[1mrename from src/FocaAi.Application/StudyContext/FlashCard/Default/DeleteFlashCard/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/FlashCard/Default/DeleteFlashCard/Command.cs[m
+[1mindex a8d0eed..6f38856 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/Default/DeleteFlashCard/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/Default/DeleteFlashCard/Command.cs[m
+[36m@@ -2,4 +2,4 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard;[m
+ [m
+[31m-public record Request(Guid Id) : IRequest<Response>;[m
+\ No newline at end of file[m
+[32m+[m[32mpublic record Command(Guid Id) : IRequest<Response>;[m
+\ No newline at end of file[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/Default/DeleteFlashCard/Handler.cs b/src/FocaAi.Application/StudyContext/FlashCard/Default/DeleteFlashCard/Handler.cs[m
+[1mindex 2cb307f..2063f73 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/Default/DeleteFlashCard/Handler.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/Default/DeleteFlashCard/Handler.cs[m
+[36m@@ -3,15 +3,15 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard;[m
+ [m
+[31m-public class Handler(IRepository repository) : IRequestHandler<Request, Response>[m
+[32m+[m[32mpublic class Handler(IRepository repository) : IRequestHandler<Command, Response>[m
+ {[m
+[31m-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)[m
+[32m+[m[32m    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)[m
+     {[m
+         // 1) Carrega o FlashCard[m
+         Domain.StudyContext.Entities.FlashCard? card;[m
+         try[m
+         {[m
+[31m-            card = await repository.GetByIdAsync(request.Id, cancellationToken);[m
+[32m+[m[32m            card = await repository.GetByIdAsync(command.Id, cancellationToken);[m
+             if (card is null)[m
+             {[m
+                 var notFound = new Response("FlashCard não encontrado", 404);[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/Default/GetAllFlashCard/Request.cs b/src/FocaAi.Application/StudyContext/FlashCard/Default/GetAllFlashCard/Command.cs[m
+[1msimilarity index 93%[m
+[1mrename from src/FocaAi.Application/StudyContext/FlashCard/Default/GetAllFlashCard/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/FlashCard/Default/GetAllFlashCard/Command.cs[m
+[1mindex ec5868a..197d959 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/Default/GetAllFlashCard/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/Default/GetAllFlashCard/Command.cs[m
+[36m@@ -4,7 +4,7 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.Default.GetAllFlashCard;[m
+ [m
+[31m-public record Request([m
+[32m+[m[32mpublic record Command([m
+     LawSubject? SubjectsId,[m
+     Guid userId,[m
+     PaginedRequest PaginedRequest,[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/Default/GetAllFlashCard/Handler.cs b/src/FocaAi.Application/StudyContext/FlashCard/Default/GetAllFlashCard/Handler.cs[m
+[1mindex 089fc05..8808270 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/Default/GetAllFlashCard/Handler.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/Default/GetAllFlashCard/Handler.cs[m
+[36m@@ -3,30 +3,30 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.Default.GetAllFlashCard;[m
+ [m
+[31m-public class Handler(IRepository repository) : IRequestHandler<Request, PaginedResponse>[m
+[32m+[m[32mpublic class Handler(IRepository repository) : IRequestHandler<Command, PaginedResponse>[m
+ {[m
+     private static readonly HashSet<string> AllowedSort = new(StringComparer.OrdinalIgnoreCase)[m
+         { "createdDesc", "createdAsc", "titleAsc", "titleDesc" };[m
+ [m
+[31m-    public async Task<PaginedResponse> Handle(Request request, CancellationToken cancellationToken)[m
+[32m+[m[32m    public async Task<PaginedResponse> Handle(Command command, CancellationToken cancellationToken)[m
+     {[m
+         try[m
+         {[m
+[31m-            if (!AllowedSort.Contains(request.Sort))[m
+[32m+[m[32m            if (!AllowedSort.Contains(command.Sort))[m
+             {[m
+                 var resp = new PaginedResponse("Sort inválido");[m
+                 resp.SetError("INVALID_SORT");[m
+                 return resp;[m
+             }[m
+ [m
+[31m-            var userId = request.userId;[m
+[32m+[m[32m            var userId = command.userId;[m
+ [m
+             return await repository.GetAllFlashCardsAsync([m
+                 userId,[m
+[31m-                request.SubjectsId,[m
+[31m-                request.PaginedRequest,[m
+[31m-                request.Sort,[m
+[31m-                request.IncludeStatement,[m
+[32m+[m[32m                command.SubjectsId,[m
+[32m+[m[32m                command.PaginedRequest,[m
+[32m+[m[32m                command.Sort,[m
+[32m+[m[32m                command.IncludeStatement,[m
+                 cancellationToken[m
+             );[m
+         }[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/Default/GetByIdFlashCard/Request.cs b/src/FocaAi.Application/StudyContext/FlashCard/Default/GetByIdFlashCard/Command.cs[m
+[1msimilarity index 61%[m
+[1mrename from src/FocaAi.Application/StudyContext/FlashCard/Default/GetByIdFlashCard/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/FlashCard/Default/GetByIdFlashCard/Command.cs[m
+[1mindex d965b20..d8c1177 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/Default/GetByIdFlashCard/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/Default/GetByIdFlashCard/Command.cs[m
+[36m@@ -2,4 +2,4 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.Default.GetByIdFlashCard;[m
+ [m
+[31m-public sealed record Request(Guid Id, Guid userId) : IRequest<Response>;[m
+\ No newline at end of file[m
+[32m+[m[32mpublic sealed record Command(Guid Id, Guid userId) : IRequest<Response>;[m
+\ No newline at end of file[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/Default/GetByIdFlashCard/Handler.cs b/src/FocaAi.Application/StudyContext/FlashCard/Default/GetByIdFlashCard/Handler.cs[m
+[1mindex a09b286..8b1e17b 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/Default/GetByIdFlashCard/Handler.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/Default/GetByIdFlashCard/Handler.cs[m
+[36m@@ -3,14 +3,14 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.Default.GetByIdFlashCard;[m
+ [m
+[31m-public class Handler(IRepository repository) : IRequestHandler<Request, Response>[m
+[32m+[m[32mpublic class Handler(IRepository repository) : IRequestHandler<Command, Response>[m
+ {[m
+[31m-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)[m
+[32m+[m[32m    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)[m
+     {[m
+         Domain.StudyContext.Entities.FlashCard? card;[m
+         try[m
+         {[m
+[31m-            card = await repository.GetByIdAsync(request.Id, request.userId, cancellationToken);[m
+[32m+[m[32m            card = await repository.GetByIdAsync(command.Id, command.userId, cancellationToken);[m
+             if (card is null)[m
+             {[m
+                 var resp = new Response("FlashCard não encontrado", 404);[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/Default/Summary/Request.cs b/src/FocaAi.Application/StudyContext/FlashCard/Default/Summary/Command.cs[m
+[1msimilarity index 57%[m
+[1mrename from src/FocaAi.Application/StudyContext/FlashCard/Default/Summary/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/FlashCard/Default/Summary/Command.cs[m
+[1mindex 70439e4..37a5bc1 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/Default/Summary/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/Default/Summary/Command.cs[m
+[36m@@ -2,4 +2,4 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.Default.Summary;[m
+ [m
+[31m-public sealed record Request(Guid userId) : IRequest<Response>;[m
+\ No newline at end of file[m
+[32m+[m[32mpublic sealed record Command(Guid userId) : IRequest<Response>;[m
+\ No newline at end of file[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/Default/Summary/Handler.cs b/src/FocaAi.Application/StudyContext/FlashCard/Default/Summary/Handler.cs[m
+[1mindex 73486d9..3b500e2 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/Default/Summary/Handler.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/Default/Summary/Handler.cs[m
+[36m@@ -4,18 +4,18 @@[m [musing Microsoft.Extensions.Logging;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.Default.Summary;[m
+ [m
+[31m-public sealed class Handler(IRepository repository, ILogger<Handler> logger) : IRequestHandler<Request, Response>[m
+[32m+[m[32mpublic sealed class Handler(IRepository repository, ILogger<Handler> logger) : IRequestHandler<Command, Response>[m
+ {[m
+[31m-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)[m
+[32m+[m[32m    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)[m
+     {[m
+         try[m
+         {[m
+[31m-            var items = await repository.GetSummaryAsync(request.userId, cancellationToken);[m
+[32m+[m[32m            var items = await repository.GetSummaryAsync(command.userId, cancellationToken);[m
+             return new Response("Resumo gerado", items);[m
+         }[m
+         catch (Exception ex)[m
+         {[m
+[31m-            logger.LogError(ex, "Erro ao gerar resumo de FlashCards para userId={userId}", request.userId);[m
+[32m+[m[32m            logger.LogError(ex, "Erro ao gerar resumo de FlashCards para userId={userId}", command.userId);[m
+ [m
+             var needsMigration = ex.Message.Contains("Invalid column name", StringComparison.OrdinalIgnoreCase) &&[m
+                                  (ex.Message.Contains("CreatedAt", StringComparison.OrdinalIgnoreCase) ||[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/IA/GenerateEmbeddings/Request.cs b/src/FocaAi.Application/StudyContext/FlashCard/IA/GenerateEmbeddings/Command.cs[m
+[1msimilarity index 83%[m
+[1mrename from src/FocaAi.Application/StudyContext/FlashCard/IA/GenerateEmbeddings/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/FlashCard/IA/GenerateEmbeddings/Command.cs[m
+[1mindex 97db453..949d1d7 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/IA/GenerateEmbeddings/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/IA/GenerateEmbeddings/Command.cs[m
+[36m@@ -6,4 +6,4 @@[m [mnamespace FocaAi.Application.StudyContext.FlashCard.IA.GenerateEmbeddings;[m
+ ///     Represents the request to generate embeddings for questions, specifying the maximum number to process.[m
+ /// </summary>[m
+ /// <param name="Max">The maximum number of questions to process.</param>[m
+[31m-public record Request(Guid userId, Guid FlashcardId) : IRequest<Response>;[m
+\ No newline at end of file[m
+[32m+[m[32mpublic record Command(Guid userId, Guid FlashcardId) : IRequest<Response>;[m
+\ No newline at end of file[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/IA/GenerateEmbeddings/Handler.cs b/src/FocaAi.Application/StudyContext/FlashCard/IA/GenerateEmbeddings/Handler.cs[m
+[1mindex 18bd327..d9869b7 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/IA/GenerateEmbeddings/Handler.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/IA/GenerateEmbeddings/Handler.cs[m
+[36m@@ -14,15 +14,15 @@[m [mnamespace FocaAi.Application.StudyContext.FlashCard.IA.GenerateEmbeddings;[m
+ public sealed class Handler([m
+     IRepository repository,[m
+     IService service[m
+[31m-) : IRequestHandler<Request, Response>[m
+[32m+[m[32m) : IRequestHandler<Command, Response>[m
+ {[m
+     // Mova para configuração para poder usar text-embedding-3-large (3072)[m
+     private const int ExpectedEmbeddingDimension = 1536; // Matching the model in Service.cs[m
+ [m
+[31m-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)[m
+[32m+[m[32m    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)[m
+     {[m
+         // 1. Buscar o FlashCard específico pelo ID.[m
+[31m-        var flashCard = await repository.GetByIdAsync(request.FlashcardId, request.userId, cancellationToken);[m
+[32m+[m[32m        var flashCard = await repository.GetByIdAsync(command.FlashcardId, command.userId, cancellationToken);[m
+         if (flashCard is null)[m
+             return new Response("FlashCard não encontrado.", 404);[m
+ [m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/IA/HasEmbeddings/Request.cs b/src/FocaAi.Application/StudyContext/FlashCard/IA/HasEmbeddings/Command.cs[m
+[1msimilarity index 59%[m
+[1mrename from src/FocaAi.Application/StudyContext/FlashCard/IA/HasEmbeddings/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/FlashCard/IA/HasEmbeddings/Command.cs[m
+[1mindex c0ee76b..2a08fc2 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/IA/HasEmbeddings/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/IA/HasEmbeddings/Command.cs[m
+[36m@@ -2,4 +2,4 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.IA.HasEmbeddings;[m
+ [m
+[31m-public sealed record Request(Guid Id, Guid userId) : IRequest<Response>;[m
+\ No newline at end of file[m
+[32m+[m[32mpublic sealed record Command(Guid Id, Guid userId) : IRequest<Response>;[m
+\ No newline at end of file[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/IA/HasEmbeddings/Handler.cs b/src/FocaAi.Application/StudyContext/FlashCard/IA/HasEmbeddings/Handler.cs[m
+[1mindex 5e8e794..9e159be 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/IA/HasEmbeddings/Handler.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/IA/HasEmbeddings/Handler.cs[m
+[36m@@ -3,15 +3,15 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.IA.HasEmbeddings;[m
+ [m
+[31m-public class Handler(IRepository repository) : IRequestHandler<Request, Response>[m
+[32m+[m[32mpublic class Handler(IRepository repository) : IRequestHandler<Command, Response>[m
+ {[m
+[31m-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)[m
+[32m+[m[32m    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)[m
+     {[m
+         bool? hasEmbedding;[m
+         try[m
+         {[m
+             // 1. A chamada ao repositório agora retorna 'bool?' diretamente[m
+[31m-            hasEmbedding = await repository.CheckIfEmbeddingsExistForUserAsync(request.Id, request.userId, cancellationToken);[m
+[32m+[m[32m            hasEmbedding = await repository.CheckIfEmbeddingsExistForUserAsync(command.Id, command.userId, cancellationToken);[m
+         }[m
+         catch[m
+         {[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/IA/VectorSearch/Request.cs b/src/FocaAi.Application/StudyContext/FlashCard/IA/VectorSearch/Command.cs[m
+[1msimilarity index 73%[m
+[1mrename from src/FocaAi.Application/StudyContext/FlashCard/IA/VectorSearch/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/FlashCard/IA/VectorSearch/Command.cs[m
+[1mindex 7e551dd..947dd57 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/IA/VectorSearch/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/IA/VectorSearch/Command.cs[m
+[36m@@ -5,4 +5,4 @@[m [mnamespace FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch;[m
+ /// <summary>[m
+ ///     Command para busca de questões similares.[m
+ /// </summary>[m
+[31m-public record Request(FlashcardVectorSearchDto Dto) : IRequest<Response>;[m
+\ No newline at end of file[m
+[32m+[m[32mpublic record Command(FlashcardVectorSearchDto Dto) : IRequest<Response>;[m
+\ No newline at end of file[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/IA/VectorSearch/Handler.cs b/src/FocaAi.Application/StudyContext/FlashCard/IA/VectorSearch/Handler.cs[m
+[1mindex ba2c535..c1a0634 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/IA/VectorSearch/Handler.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/IA/VectorSearch/Handler.cs[m
+[36m@@ -3,11 +3,11 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch;[m
+ [m
+[31m-public class Handler(IRepository repository) : IRequestHandler<Request, Response>[m
+[32m+[m[32mpublic class Handler(IRepository repository) : IRequestHandler<Command, Response>[m
+ {[m
+[31m-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)[m
+[32m+[m[32m    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)[m
+     {[m
+[31m-        var dto = request.Dto;[m
+[32m+[m[32m        var dto = command.Dto;[m
+ [m
+       [m
+ [m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/Save/SaveQuestions/Request.cs b/src/FocaAi.Application/StudyContext/FlashCard/Save/SaveQuestions/Command.cs[m
+[1msimilarity index 62%[m
+[1mrename from src/FocaAi.Application/StudyContext/FlashCard/Save/SaveQuestions/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/FlashCard/Save/SaveQuestions/Command.cs[m
+[1mindex c280ef0..89a9d78 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/Save/SaveQuestions/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/Save/SaveQuestions/Command.cs[m
+[36m@@ -2,4 +2,4 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.Save.SaveQuestions;[m
+ [m
+[31m-public record Request(SaveQuestionsDto Data, Guid? UserId) : IRequest<Response>;[m
+\ No newline at end of file[m
+[32m+[m[32mpublic record Command(SaveQuestionsDto Data, Guid? UserId) : IRequest<Response>;[m
+\ No newline at end of file[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/FlashCard/Save/SaveQuestions/Handler.cs b/src/FocaAi.Application/StudyContext/FlashCard/Save/SaveQuestions/Handler.cs[m
+[1mindex 5c9007c..610d3b8 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/FlashCard/Save/SaveQuestions/Handler.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/FlashCard/Save/SaveQuestions/Handler.cs[m
+[36m@@ -3,18 +3,18 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.FlashCard.Save.SaveQuestions;[m
+ [m
+[31m-public class Handler(IRepository repository) : IRequestHandler<Request, Response>[m
+[32m+[m[32mpublic class Handler(IRepository repository) : IRequestHandler<Command, Response>[m
+ {[m
+[31m-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)[m
+[32m+[m[32m    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)[m
+     {[m
+[31m-        var dto = request.Data;[m
+[32m+[m[32m        var dto = command.Data;[m
+         if (dto is null)[m
+             return new Response("Dados inválidos", 400);[m
+ [m
+         Domain.StudyContext.Entities.FlashCard? card;[m
+         try[m
+         {[m
+[31m-            card = await repository.GetByIdAsync(dto.FlashCardId, request.UserId, cancellationToken);[m
+[32m+[m[32m            card = await repository.GetByIdAsync(dto.FlashCardId, command.UserId, cancellationToken);[m
+             if (card is null)[m
+                 return new Response("FlashCard não encontrado", 404);[m
+         }[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/Questions/ClassifySubjects/Request.cs b/src/FocaAi.Application/StudyContext/Questions/ClassifySubjects/Command.cs[m
+[1msimilarity index 73%[m
+[1mrename from src/FocaAi.Application/StudyContext/Questions/ClassifySubjects/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/Questions/ClassifySubjects/Command.cs[m
+[1mindex aa94921..af6bf4e 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/Questions/ClassifySubjects/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/Questions/ClassifySubjects/Command.cs[m
+[36m@@ -2,7 +2,7 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.Questions.ClassifySubjects;[m
+ [m
+[31m-public sealed record Request(int Max = 50) : IRequest<Response>[m
+[32m+[m[32mpublic sealed record Command(int Max = 50) : IRequest<Response>[m
+ {[m
+     public int Max { get; } = Max is < 1 or > 500 ? 50 : Max; // clamp para evitar abusos[m
+ }[m
+\ No newline at end of file[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/Questions/ClassifySubjects/Handler.cs b/src/FocaAi.Application/StudyContext/Questions/ClassifySubjects/Handler.cs[m
+[1mindex f28912c..bf39218 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/Questions/ClassifySubjects/Handler.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/Questions/ClassifySubjects/Handler.cs[m
+[36m@@ -3,11 +3,11 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.Questions.ClassifySubjects;[m
+ [m
+[31m-public sealed class Handler(IRepository repository, IService service) : IRequestHandler<Request, Response>[m
+[32m+[m[32mpublic sealed class Handler(IRepository repository, IService service) : IRequestHandler<Command, Response>[m
+ {[m
+[31m-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)[m
+[32m+[m[32m    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)[m
+     {[m
+[31m-        var list = await repository.GetQuestionsWithoutSubjectAsync(request.Max, cancellationToken);[m
+[32m+[m[32m        var list = await repository.GetQuestionsWithoutSubjectAsync(command.Max, cancellationToken);[m
+         if (list.Count == 0)[m
+             return new Response("Nenhuma questão pendente de classificação", 200);[m
+ [m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/Questions/GenerateEmbeddings/Request.cs b/src/FocaAi.Application/StudyContext/Questions/GenerateEmbeddings/Command.cs[m
+[1msimilarity index 85%[m
+[1mrename from src/FocaAi.Application/StudyContext/Questions/GenerateEmbeddings/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/Questions/GenerateEmbeddings/Command.cs[m
+[1mindex a055923..e2313cd 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/Questions/GenerateEmbeddings/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/Questions/GenerateEmbeddings/Command.cs[m
+[36m@@ -6,4 +6,4 @@[m [mnamespace FocaAi.Application.StudyContext.Questions.GenerateEmbeddings;[m
+ ///     Represents the request to generate embeddings for questions, specifying the maximum number to process.[m
+ /// </summary>[m
+ /// <param name="Max">The maximum number of questions to process.</param>[m
+[31m-public record Request(int Max) : IRequest<Response>;[m
+\ No newline at end of file[m
+[32m+[m[32mpublic record Command(int Max) : IRequest<Response>;[m
+\ No newline at end of file[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/Questions/GenerateEmbeddings/Handler.cs b/src/FocaAi.Application/StudyContext/Questions/GenerateEmbeddings/Handler.cs[m
+[1mindex bfd7e62..79e9e44 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/Questions/GenerateEmbeddings/Handler.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/Questions/GenerateEmbeddings/Handler.cs[m
+[36m@@ -14,7 +14,7 @@[m [mnamespace FocaAi.Application.StudyContext.Questions.GenerateEmbeddings;[m
+ public sealed class Handler([m
+     IRepository repository,[m
+     IService service // O IService agora deve suportar processamento em lote[m
+[31m-) : IRequestHandler<Request, Response>[m
+[32m+[m[32m) : IRequestHandler<Command, Response>[m
+ {[m
+     // O ideal é que isso venha de uma configuração para facilitar a troca de modelo (ex: small vs large)[m
+     private const int ExpectedEmbeddingDimension = 1536;[m
+[36m@@ -22,9 +22,9 @@[m [mpublic sealed class Handler([m
+     /// <summary>[m
+     ///     Orchestrates the process of fetching questions, generating embeddings in batch, and saving them.[m
+     /// </summary>[m
+[31m-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)[m
+[32m+[m[32m    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)[m
+     {[m
+[31m-        var questions = (await repository.GetQuestionsWithEmbeddingsAsync(request.Max, cancellationToken)).ToList();[m
+[32m+[m[32m        var questions = (await repository.GetQuestionsWithEmbeddingsAsync(command.Max, cancellationToken)).ToList();[m
+ [m
+         if (questions.Count == 0)[m
+             return new Response("Nenhuma questão pendente de embedding.", 404); // Use 404 para "Não encontrado"[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/Questions/ImportQuestions/Request.cs b/src/FocaAi.Application/StudyContext/Questions/ImportQuestions/Command.cs[m
+[1msimilarity index 92%[m
+[1mrename from src/FocaAi.Application/StudyContext/Questions/ImportQuestions/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/Questions/ImportQuestions/Command.cs[m
+[1mindex 9367d28..30e3b09 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/Questions/ImportQuestions/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/Questions/ImportQuestions/Command.cs[m
+[36m@@ -5,7 +5,7 @@[m [mnamespace FocaAi.Application.StudyContext.Questions.ImportQuestions;[m
+ /// <summary>[m
+ ///     Command para importação de questões.[m
+ /// </summary>[m
+[31m-public sealed record Request([m
+[32m+[m[32mpublic sealed record Command([m
+     List<ImportQuestionsItemDto> Items,[m
+     bool ParseOnly,[m
+     bool IgnoreExamIds,[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/Questions/ImportQuestions/Handler.cs b/src/FocaAi.Application/StudyContext/Questions/ImportQuestions/Handler.cs[m
+[1mindex cf4fb3f..7fdb2bb 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/Questions/ImportQuestions/Handler.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/Questions/ImportQuestions/Handler.cs[m
+[36m@@ -5,7 +5,7 @@[m [musing MediatR;[m
+ [m
+ namespace FocaAi.Application.StudyContext.Questions.ImportQuestions;[m
+ [m
+[31m-public sealed class Handler : IRequestHandler<Request, Response>[m
+[32m+[m[32mpublic sealed class Handler : IRequestHandler<Command, Response>[m
+ {[m
+     private readonly IRepository _repository;[m
+ [m
+[36m@@ -14,9 +14,9 @@[m [mpublic sealed class Handler : IRequestHandler<Request, Response>[m
+         _repository = repository;[m
+     }[m
+ [m
+[31m-    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)[m
+[32m+[m[32m    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)[m
+     {[m
+[31m-        if (request.Items == null || request.Items.Count == 0)[m
+[32m+[m[32m        if (command.Items == null || command.Items.Count == 0)[m
+             return new Response("Nenhuma questão recebida", 400);[m
+ [m
+         var created = 0;[m
+[36m@@ -24,14 +24,14 @@[m [mpublic sealed class Handler : IRequestHandler<Request, Response>[m
+         var duplicates = new List<DuplicateItem>();[m
+         var errors = new List<ErrorItem>();[m
+ [m
+[31m-        var distinctSubjects = request.Items[m
+[32m+[m[32m        var distinctSubjects = command.Items[m
+             .Where(i => i.SubjectsId.HasValue)[m
+             .Select(i => i.SubjectsId!.Value)[m
+             .Distinct()[m
+             .ToList();[m
+         var existingSubjects = await _repository.GetExistingSubjectsAsync(distinctSubjects, cancellationToken);[m
+ [m
+[31m-        foreach (var iq in request.Items)[m
+[32m+[m[32m        foreach (var iq in command.Items)[m
+             try[m
+             {[m
+                 if (string.IsNullOrWhiteSpace(iq.Statement) || string.IsNullOrWhiteSpace(iq.AlternativeA) ||[m
+[36m@@ -58,8 +58,8 @@[m [mpublic sealed class Handler : IRequestHandler<Request, Response>[m
+                 var question = new Question(iq.Statement, iq.AlternativeA, iq.AlternativeB, iq.AlternativeC,[m
+                     iq.AlternativeD, correct);[m
+ [m
+[31m-                var examId = await _repository.ResolveExamIdAsync(iq.ExamId, iq.ExamName, request.DefaultExamId,[m
+[31m-                    request.IgnoreExamIds, request.CreateExamIfMissing, cancellationToken);[m
+[32m+[m[32m                var examId = await _repository.ResolveExamIdAsync(iq.ExamId, iq.ExamName, command.DefaultExamId,[m
+[32m+[m[32m                    command.IgnoreExamIds, command.CreateExamIfMissing, cancellationToken);[m
+                 if (examId.HasValue)[m
+                     typeof(Question).GetProperty("ExamId")!.SetValue(question, examId.Value);[m
+                 if (iq.SubjectsId.HasValue)[m
+[36m@@ -69,7 +69,7 @@[m [mpublic sealed class Handler : IRequestHandler<Request, Response>[m
+                     {[m
+                         typeof(Question).GetProperty("SubjectsId")!.SetValue(question, subjId);[m
+                     }[m
+[31m-                    else if (request.IgnoreInvalidSubjects)[m
+[32m+[m[32m                    else if (command.IgnoreInvalidSubjects)[m
+                     {[m
+                         // Ignora silently[m
+                     }[m
+[36m@@ -83,7 +83,7 @@[m [mpublic sealed class Handler : IRequestHandler<Request, Response>[m
+                 if (iq.TopicClusterId.HasValue)[m
+                     typeof(Question).GetProperty("TopicClusterId")!.SetValue(question, iq.TopicClusterId);[m
+ [m
+[31m-                if (!request.ParseOnly)[m
+[32m+[m[32m                if (!command.ParseOnly)[m
+                 {[m
+                     await _repository.AddQuestionAsync(question, cancellationToken);[m
+                     created++;[m
+[36m@@ -94,23 +94,23 @@[m [mpublic sealed class Handler : IRequestHandler<Request, Response>[m
+                 errors.Add(new ErrorItem(iq.Statement, ex.Message));[m
+             }[m
+ [m
+[31m-        if (!request.ParseOnly)[m
+[32m+[m[32m        if (!command.ParseOnly)[m
+             await _repository.SaveAsync(cancellationToken);[m
+ [m
+         return new Response([m
+[31m-            request.Items.Count,[m
+[31m-            request.ParseOnly ? 0 : created,[m
+[32m+[m[32m            command.Items.Count,[m
+[32m+[m[32m            command.ParseOnly ? 0 : created,[m
+             skipped,[m
+             duplicates.Count,[m
+             errors.Count,[m
+[31m-            request.ParseOnly,[m
+[31m-            request.IgnoreExamIds,[m
+[31m-            request.DefaultExamId,[m
+[31m-            request.CreateExamIfMissing,[m
+[31m-            request.IgnoreInvalidSubjects,[m
+[32m+[m[32m            command.ParseOnly,[m
+[32m+[m[32m            command.IgnoreExamIds,[m
+[32m+[m[32m            command.DefaultExamId,[m
+[32m+[m[32m            command.CreateExamIfMissing,[m
+[32m+[m[32m            command.IgnoreInvalidSubjects,[m
+             errors,[m
+             duplicates,[m
+[31m-            request.ParseOnly ? "Parse executado" : "Importação concluída"[m
+[32m+[m[32m            command.ParseOnly ? "Parse executado" : "Importação concluída"[m
+         );[m
+     }[m
+ }[m
+\ No newline at end of file[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/Questions/VectorSearch/Request.cs b/src/FocaAi.Application/StudyContext/Questions/VectorSearch/Command.cs[m
+[1msimilarity index 71%[m
+[1mrename from src/FocaAi.Application/StudyContext/Questions/VectorSearch/Request.cs[m
+[1mrename to src/FocaAi.Application/StudyContext/Questions/VectorSearch/Command.cs[m
+[1mindex 8d60934..29c1a3e 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/Questions/VectorSearch/Request.cs[m
+[1m+++ b/src/FocaAi.Application/StudyContext/Questions/VectorSearch/Command.cs[m
+[36m@@ -5,4 +5,4 @@[m [mnamespace FocaAi.Application.StudyContext.Questions.VectorSearch;[m
+ /// <summary>[m
+ ///     Command para busca de questões similares.[m
+ /// </summary>[m
+[31m-public record Request(VectorSearchDto Dto) : IRequest<Response>;[m
+\ No newline at end of file[m
+[32m+[m[32mpublic record Command(VectorSearchDto Dto) : IRequest<Response>;[m
+\ No newline at end of file[m
+[1mdiff --git a/src/FocaAi.Application/StudyContext/Questions/VectorSearch/Handler.cs b/src/FocaAi.Application/StudyContext/Questions/VectorSearch/Handler.cs[m
+[1mindex 0cad7c4..db285be 100644[m
+[1m--- a/src/FocaAi.Application/StudyContext/Questions/VectorSearch/Handler.cs[
