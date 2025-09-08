@@ -19,17 +19,17 @@ public class Repository(AppDbContext context) : IRepository
     {
         var query = context.FlashCards
             .AsNoTracking()
-            .Where(f => f.userId == userId);
+            .Where(f => f.UserId == userId);
 
         if (subjectsId.HasValue) query = query.Where(f => f.SubjectsId == subjectsId.Value);
 
-        // Sorting
+        // Sorting now uses Tracker.CreatedAtUtc (column CreatedAt)
         query = sort switch
         {
-            "createdAsc" => query.OrderBy(f => f.CreatedAt).ThenBy(f => f.Id),
+            "createdAsc" => query.OrderBy(f => f.Tracker.CreatedAtUtc).ThenBy(f => f.Id),
             "titleAsc" => query.OrderBy(f => f.Title).ThenBy(f => f.Id),
             "titleDesc" => query.OrderByDescending(f => f.Title).ThenBy(f => f.Id),
-            _ => query.OrderByDescending(f => f.CreatedAt).ThenBy(f => f.Id) // createdDesc default
+            _ => query.OrderByDescending(f => f.Tracker.CreatedAtUtc).ThenBy(f => f.Id)
         };
 
         var totalCount = await query.CountAsync(cancellationToken);

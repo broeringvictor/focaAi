@@ -1,7 +1,7 @@
 using AuthEndpoints = FocaAi.WebApi.Endpoints.Identity.Auth.IdentityEndpoints;
 using EmailEndpoints = FocaAi.WebApi.Endpoints.Identity.Email.IdentityEndpoints;
 using PasswordGroupEndpoints = FocaAi.WebApi.Endpoints.Identity.Password.IdentityEndpoints;
-using TokensEndpoints = FocaAi.WebApi.Endpoints.Identity.Tokens.IdentityEndpoints;
+using SessionsEndpoints = FocaAi.WebApi.Endpoints.Identity.Sessions.IdentityEndpoints;
 using TwoFactorEndpoints = FocaAi.WebApi.Endpoints.Identity.TwoFactor.IdentityEndpoints;
 using AccountEndpoints = FocaAi.WebApi.Endpoints.Identity.Account.IdentityEndpoints;
 using ProfileEndpoints = FocaAi.WebApi.Endpoints.Identity.Profile.IdentityEndpoints;
@@ -15,48 +15,50 @@ public static class IdentityEndpoints
         var group = routes.MapGroup("/api/v1/identity")
             .WithOpenApi();
 
-        // Auth
-        var authGroup = group.MapGroup("/auth").WithTags("Identity - Auth");
-        AuthEndpoints.MapRegisterEndpoint(authGroup);
-        AuthEndpoints.MapLoginEndpoint(authGroup);
-        AuthEndpoints.MapLogoutEndpoint(authGroup);
+        // Users (registration)
+        var usersGroup = group.MapGroup("/users").WithTags("Identity - Users");
+        AuthEndpoints.MapRegisterEndpoint(usersGroup); // POST /users
 
-        // Profile
-        var profileGroup = group.MapGroup("/profile").WithTags("Identity - Profile");
-        ProfileEndpoints.MapProfileGetEndpoint(profileGroup);
-        ProfileEndpoints.MapProfileUpdateEndpoint(profileGroup);
+        // Profile (current user)
+        var profileMeGroup = group.MapGroup("/users/me").WithTags("Identity - Profile");
+        ProfileEndpoints.MapProfileGetEndpoint(profileMeGroup);   // GET /users/me
+        ProfileEndpoints.MapProfileUpdateEndpoint(profileMeGroup); // PUT /users/me
 
-        // Email
-        var emailGroup = group.MapGroup("/email").WithTags("Identity - Email");
-        EmailEndpoints.MapEmailConfirmEndpoint(emailGroup);
-        EmailEndpoints.MapEmailResendConfirmationEndpoint(emailGroup);
-        EmailEndpoints.MapEmailRequestConfirmationEndpoint(emailGroup);
+        // Sessions (login/logout + token lifecycle)
+        var sessionsGroup = group.MapGroup("/sessions").WithTags("Identity - Sessions");
+        SessionsEndpoints.MapSessionCreateEndpoint(sessionsGroup);
+        // "Delete current" logs out the current session (e.g., current device/browser).
+        SessionsEndpoints.MapSessionDeleteCurrentEndpoint(sessionsGroup);
+        SessionsEndpoints.MapSessionRefreshEndpoint(sessionsGroup);
+        // "Revoke" invalidates all sessions/tokens for the user (global logout).
+        SessionsEndpoints.MapSessionRevokeEndpoint(sessionsGroup);
 
-        // Tokens
-        var tokensGroup = group.MapGroup("/tokens").WithTags("Identity - Tokens");
-        TokensEndpoints.MapTokensRefreshEndpoint(tokensGroup);
-        TokensEndpoints.MapTokensRevokeEndpoint(tokensGroup);
+        // Emails (confirmation flows)
+        var emailsGroup = group.MapGroup("/emails").WithTags("Identity - Emails");
+        EmailEndpoints.MapEmailConfirmEndpoint(emailsGroup);              // GET /emails/confirmation
+        EmailEndpoints.MapEmailResendConfirmationEndpoint(emailsGroup);   // POST /emails/confirmation/resend
+        EmailEndpoints.MapEmailRequestConfirmationEndpoint(emailsGroup);  // POST /emails/confirmation/request
 
-        // Password
+        // Password flows
         var passwordGroup = group.MapGroup("/password").WithTags("Identity - Password");
-        PasswordGroupEndpoints.MapPasswordRequestResetEndpoint(passwordGroup);
-        PasswordGroupEndpoints.MapPasswordVerifyResetEndpoint(passwordGroup);
-        PasswordGroupEndpoints.MapPasswordForgotRequestByEmailEndpoint(passwordGroup);
-        PasswordGroupEndpoints.MapPasswordForgotVerifyEndpoint(passwordGroup);
+        PasswordGroupEndpoints.MapPasswordRequestResetEndpoint(passwordGroup);       // POST /password/reset
+        PasswordGroupEndpoints.MapPasswordVerifyResetEndpoint(passwordGroup);        // POST /password/reset/verify
+        PasswordGroupEndpoints.MapPasswordForgotRequestByEmailEndpoint(passwordGroup); // POST /password/forgot
+        PasswordGroupEndpoints.MapPasswordForgotVerifyEndpoint(passwordGroup);         // POST /password/forgot/verify
 
-        // 2FA
+        // Two-Factor
         var twoFactorGroup = group.MapGroup("/2fa").WithTags("Identity - TwoFactor");
-        TwoFactorEndpoints.MapTwoFactorEnableEndpoint(twoFactorGroup);
-        TwoFactorEndpoints.MapTwoFactorVerifyEndpoint(twoFactorGroup);
-        TwoFactorEndpoints.MapTwoFactorDisableEndpoint(twoFactorGroup);
-        TwoFactorEndpoints.MapTwoFactorRequestCodeEndpoint(twoFactorGroup);
+        TwoFactorEndpoints.MapTwoFactorEnableEndpoint(twoFactorGroup);   // PUT /2fa
+        TwoFactorEndpoints.MapTwoFactorVerifyEndpoint(twoFactorGroup);   // POST /2fa/verify
+        TwoFactorEndpoints.MapTwoFactorDisableEndpoint(twoFactorGroup);  // DELETE /2fa
+        TwoFactorEndpoints.MapTwoFactorRequestCodeEndpoint(twoFactorGroup); // POST /2fa/code
 
-        // Account
-        var accountGroup = group.MapGroup("/account").WithTags("Identity - Account");
-        AccountEndpoints.MapAccountLockEndpoint(accountGroup);
-        AccountEndpoints.MapAccountRequestUnlockEndpoint(accountGroup);
-        AccountEndpoints.MapAccountUnlockVerifyEndpoint(accountGroup);
-        AccountEndpoints.MapAccountUnlockByAdminEndpoint(accountGroup);
+        // Accounts (administrative & self-service lock/unlock)
+        var accountsGroup = group.MapGroup("/accounts").WithTags("Identity - Accounts");
+        AccountEndpoints.MapAccountLockEndpoint(accountsGroup);             // POST /accounts/{userName}/lock
+        AccountEndpoints.MapAccountRequestUnlockEndpoint(accountsGroup);    // POST /accounts/{userName}/unlock/request
+        AccountEndpoints.MapAccountUnlockVerifyEndpoint(accountsGroup);     // GET /accounts/{userName}/unlock/verify
+        AccountEndpoints.MapAccountUnlockByAdminEndpoint(accountsGroup);    // POST /accounts/{userName}/unlock/admin
 
         return routes;
     }

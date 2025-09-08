@@ -4,12 +4,12 @@ using FocaAi.Domain.StudyContext.Enums;
 namespace FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard;
 
 /// <summary>
-///     DTO para criação de um FlashCard baseado em markdown.
+///     DTO para criação de um Flashcard baseado em markdown.
 /// </summary>
 public class CreateFlashCardDto
 {
     // Statement agora opcional
-    [StringLength(10000, MinimumLength = 0, ErrorMessage = "O statement deve ter até 10000 caracteres.")]
+    [StringLength(200000, MinimumLength = 0, ErrorMessage = "O statement deve ter até 200000 caracteres.")]
     public string? Statement { get; set; }
 
     [Required(ErrorMessage = "Título é obrigatório.")]

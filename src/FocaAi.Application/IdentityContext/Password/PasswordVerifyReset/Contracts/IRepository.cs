@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace FocaAi.Application.IdentityContext.Password.PasswordVerifyReset.Contracts;
 
-public interface IRepository
+public interface IRepository : FocaAi.Domain.SharedContext.Repository.Abstractions.IRepository<ExtendIdentityUser>
 {
     Task<ExtendIdentityUser?> FindByNameAsync(string userName);
     Task<bool> CheckPasswordAsync(ExtendIdentityUser user, string password);

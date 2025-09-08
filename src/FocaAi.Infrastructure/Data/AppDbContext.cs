@@ -1,6 +1,8 @@
 using System.Reflection;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -19,22 +21,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         IdentityUserToken<Guid>
     >(options)
 {
-    public DbSet<FlashCard> FlashCards { get; set; } = null!;
+    public DbSet<Flashcard> FlashCards { get; set; } = null!;
     public DbSet<Question> Questions { get; set; } = null!;
     public DbSet<Exam> Exams { get; set; } = null!;
-    public DbSet<Subjects> Subjects { get; set; } = null!;
     public DbSet<UserQuestionProgress> UserQuestionProgresses { get; set; } = null!;
-    public DbSet<TopicCluster> TopicClusters { get; set; } = null!;
-    public DbSet<LegalCitation> LegalCitations { get; set; } = null!;
-    public DbSet<QuestionCitation> QuestionCitations { get; set; } = null!;
+    public DbSet<UserFlashCardProgress> UserFlashCardProgresses { get; set; } = null!;
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Garante que o modelo do Identity seja configurado primeiro
         base.OnModelCreating(modelBuilder);
 
-        // Aplica TODAS as suas configurações de mapeamento (TagMap, QuestionMap, IdentityUserMap, etc.)
-        // de uma só vez, de forma automática.
+        // Aplica TODAS as suas configurações de mapeamento de uma só vez, de forma automática.
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
         // Aplica os dados iniciais (seed) após o modelo estar totalmente configurado.

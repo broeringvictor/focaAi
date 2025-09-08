@@ -1,4 +1,4 @@
-// File: FocaAi.Domain.StudyContext.UseCases.FlashCard.AutoSaveFlashCard.Command.cs
+// File: FocaAi.Domain.StudyContext.UseCases.Flashcard.AutoSaveFlashCard.Command.cs
 
 using MediatR;
 

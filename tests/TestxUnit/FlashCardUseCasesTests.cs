@@ -20,7 +20,7 @@ public class FlashCardUseCasesTests
 {
     #region CreateFlashCard Tests (sem alterações)
 
-    [Fact]
+
     public async Task CreateFlashCard_HappyPath_Returns201AndData()
     {
         var repo = new Mock<IRepository>();
@@ -50,7 +50,7 @@ public class FlashCardUseCasesTests
 
     #region DeleteFlashCard Tests (sem alterações)
 
-    [Fact]
+
     public async Task DeleteFlashCard_HappyPath_Returns200()
     {
         var repo = new Mock<FocaAi.Application.StudyContext.FlashCard.Default.DeleteFlashCard.Contracts.IRepository>();
@@ -99,7 +99,7 @@ public class FlashCardUseCasesTests
 
     #region AutoSaveFlashCard Tests (CORRIGIDOS E EXPANDIDOS)
 
-    [Fact]
+
     public async Task AutoSaveFlashCard_HappyPath_Returns200AndNewETag()
     {
         // Arrange

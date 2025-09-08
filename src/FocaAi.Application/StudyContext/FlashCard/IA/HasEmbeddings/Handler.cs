@@ -15,7 +15,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
         }
         catch
         {
-            var resp = new Response("Falha ao consultar o FlashCard", 500);
+            var resp = new Response("Falha ao consultar o Flashcard", 500);
             resp.SetError("QUERY_ERROR");
             return resp;
         }

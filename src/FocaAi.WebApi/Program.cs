@@ -10,8 +10,30 @@
 using FocaAi.WebApi.Extensions;
 using FocaAi.WebApi.Extensions.AppBuilder;
 using FocaAi.WebApi.Extensions.ServiceBuilder;
+using FocaAi.WebApi.Middleware;
+using System.IO;
 
 var builder = WebApplication.CreateSlimBuilder(args);
+
+// Bind performance logging options (optional section)
+builder.Services.Configure<PerformanceLoggingOptions>(builder.Configuration.GetSection("PerformanceLogging"));
+
+// Garantir diretórios de logs (produção e desenvolvimento) antes de configurar Serilog
+try
+{
+    var baseDir = AppContext.BaseDirectory;
+    string[] logDirs =
+    [
+        Path.Combine(baseDir, "logs"),
+        Path.Combine(baseDir, "logs", "dev"),
+        Path.Combine(baseDir, "logs", "dev", "json")
+    ];
+    foreach (var d in logDirs)
+    {
+        if (!Directory.Exists(d)) Directory.CreateDirectory(d);
+    }
+}
+catch { /* Se falhar, Serilog tentará criar depois; ignoramos para não bloquear startup */ }
 
 #region 1. Registro de Serviços (Dependency Injection)
 
@@ -52,7 +74,6 @@ app.Lifetime.ApplicationStarted.Register(() =>
     var urls = app.Urls?.Any() == true ? string.Join(", ", app.Urls) : "http://localhost:5000; https://localhost:5001";
     app.Logger.LogInformation("FocaAi.WebApi iniciado. Ambiente: {Env}. Escutando em: {Urls}",
         app.Environment.EnvironmentName, urls);
-    Console.WriteLine($@"FocaAi.WebApi iniciado. Acesse {urls}");
 });
 
 #endregion

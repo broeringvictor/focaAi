@@ -1,5 +1,6 @@
 using FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
 using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard;
@@ -34,7 +35,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
             return loadUser;
         }
 
-        Domain.StudyContext.Entities.FlashCard card;
+        Flashcard card;
         try
         {
             // Title obrigatório
@@ -62,7 +63,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
 
             var statementNormalized = string.IsNullOrWhiteSpace(dto.Statement) ? string.Empty : dto.Statement.Trim();
 
-            card = new Domain.StudyContext.Entities.FlashCard(
+            card = new Flashcard(
                 user,
                 statementNormalized,
                 dto.Title.Trim(),
@@ -81,14 +82,14 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
         }
         catch
         {
-            var saveErr = new Response("Falha ao persistir FlashCard", 500);
+            var saveErr = new Response("Falha ao persistir Flashcard", 500);
             saveErr.SetError("PERSIST_ERROR");
             return saveErr;
         }
 
         return new Response(
-            "FlashCard criado",
-            new ResponseData(card.Id, card.userId, card.Statement, card.Title, card.SubjectsId)
+            "Flashcard criado",
+            new ResponseData(card.Id, card.UserId, card.Statement?.Value, card.Title, card.SubjectsId)
         );
     }
 }

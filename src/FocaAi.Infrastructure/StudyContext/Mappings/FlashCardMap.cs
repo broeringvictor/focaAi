@@ -1,46 +1,75 @@
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
 using FocaAi.Domain.StudyContext.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace FocaAi.Infrastructure.StudyContext.Mappings;
 
-public class FlashCardMap : IEntityTypeConfiguration<FlashCard>
+public class FlashCardMap : IEntityTypeConfiguration<Flashcard>
 {
-    public void Configure(EntityTypeBuilder<FlashCard> builder)
+    public void Configure(EntityTypeBuilder<Flashcard> builder)
     {
-        builder.ToTable("FlashCard");
+        builder.ToTable("Flashcard");
 
         builder.HasKey(x => x.Id);
 
         builder.Ignore(x => x.Images);
 
-        builder.Property(x => x.Statement)
-            .HasColumnType("NVARCHAR(MAX)")
-            .IsRequired();
+        // Statement as owned value object
+        builder.OwnsOne(f => f.Statement, sb =>
+        {
+            sb.Property(p => p.Value)
+              .HasColumnName("Statement")
+              .HasMaxLength(200000) // limit for flashcard
+              .IsRequired(false);
+        });
 
-        builder.Property(x => x.CreatedAt)
-            .HasColumnType("datetime2")
-            .HasDefaultValueSql("GETUTCDATE()");
-
-        builder.Property(x => x.UpdatedAt)
-            .HasColumnType("datetime2")
-            .HasDefaultValueSql("GETUTCDATE()");
+        // Map Tracker value object
+        builder.OwnsOne(x => x.Tracker, tb =>
+        {
+            tb.Property(p => p.CreatedAtUtc)
+              .HasColumnName("CreatedAt")
+              .HasColumnType("datetime2")
+              .HasDefaultValueSql("GETUTCDATE()");
+            tb.Property(p => p.UpdatedAtUtc)
+              .HasColumnName("UpdatedAt")
+              .HasColumnType("datetime2")
+              .HasDefaultValueSql("GETUTCDATE()");
+        });
 
         builder.HasOne(x => x.ExtendIdentityUser)
             .WithMany()
-            .HasForeignKey(x => x.userId)
+            .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
 
-        builder.HasOne(x => x.Subjects)
-            .WithMany()
-            .HasForeignKey(x => x.SubjectsId)
-            .HasPrincipalKey(x => x.AreaDoDireito)
-            .IsRequired(false);
+        builder.OwnsOne(f => f.Subject, sb =>
+        {
+            sb.Property(s => s.SubjectsId)
+              .HasColumnName("SubjectName")
+              .HasMaxLength(120)
+              .HasConversion(
+                    v => v.HasValue ? v.Value.ToString() : null,
+                    v => string.IsNullOrEmpty(v) ? (FocaAi.Domain.StudyContext.Enums.LawSubject?)null : Enum.Parse<FocaAi.Domain.StudyContext.Enums.LawSubject>(v!, true)
+               );
+            sb.Property(s => s.Presence)
+              .HasColumnName("SubjectPresence")
+              .IsRequired();
 
-        builder.HasIndex(x => new { x.SubjectsId, x.CreatedAt });
-        builder.HasIndex(x => new { x.SubjectsId, x.Title });
+            sb.HasIndex(s => s.SubjectsId)
+              .HasDatabaseName("IX_Flashcard_SubjectName");
+        });
+        builder.Navigation(f => f.Subject).IsRequired(false);
+
+
+        builder.Property(x => x.HasEmbedding);
+        builder.Property(x => x.EmbeddingCreatedAt)
+            .HasColumnType("datetime2")
+            .HasDefaultValueSql("GETUTCDATE()");
+        builder.Property(x => x.VectorEmbedding)
+            .HasColumnType("varbinary(6144)")
+            .IsRequired(false);
 
         builder.OwnsMany<Image>("_images", imageBuilder =>
         {
@@ -57,18 +86,6 @@ public class FlashCardMap : IEntityTypeConfiguration<FlashCard>
                 .HasColumnName("Url")
                 .HasColumnType("NVARCHAR(2000)")
                 .IsRequired();
-
-            builder.Property(x => x.HasEmbedding);
-                
-
-            builder.Property(x => x.EmbeddingCreatedAt)
-                .HasColumnType("datetime2")
-                .HasDefaultValueSql("GETUTCDATE()");
-
-            // 1536 floats * 4 bytes = 6144 bytes. Usar tamanho fixo otimiza armazenamento e evita blobs grandes.
-            builder.Property(x => x.VectorEmbedding)
-                .HasColumnType("varbinary(6144)")
-                .IsRequired(false);
         });
     }
 }

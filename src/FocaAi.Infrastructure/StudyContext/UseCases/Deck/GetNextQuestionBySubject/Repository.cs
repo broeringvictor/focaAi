@@ -1,5 +1,6 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -27,16 +28,18 @@ public class Repository(AppDbContext context) : Contracts_IRepository
     /// <inheritdoc />
     public async Task<UserQuestionProgress?> GetMostOverdueReviewAsync(Guid userId, List<Guid> questionIds, CancellationToken cancellationToken)
     {
-        // Se a lista de Ids for vazia, não há o que buscar.
+        // Lista vazia -> nada a retornar
         if (questionIds.Count == 0)
             return null;
-            
+
+        // Nova lógica: "overdue" = questão já vista (já tem registro) ordenada pela resposta mais antiga.
+        // Usamos o owned type Stats para permitir tradução SQL (Stats.LastAnswerAtUtc).
         return await context.UserQuestionProgresses
             .AsNoTracking()
-            .Where(p => p.userId == userId &&
+            .Where(p => p.UserId == userId &&
                         questionIds.Contains(p.QuestionId) &&
-                        p.NextReviewDate <= DateTime.UtcNow)
-            .OrderBy(p => p.NextReviewDate) // A data mais antiga primeiro
+                        p.Stats.LastAnswerAtUtc != null)
+            .OrderBy(p => p.Stats.LastAnswerAtUtc) // mais antiga primeiro
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -53,7 +56,7 @@ public class Repository(AppDbContext context) : Contracts_IRepository
         return await context.Questions
             .AsNoTracking()
             .Where(q => questionIds.Contains(q.Id) &&
-                        !context.UserQuestionProgresses.Any(p => p.userId == userId && p.QuestionId == q.Id))
+                        !context.UserQuestionProgresses.Any(p => p.UserId == userId && p.QuestionId == q.Id))
             .FirstOrDefaultAsync(cancellationToken);
     }
 

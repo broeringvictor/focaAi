@@ -8,15 +8,10 @@
 
     <ItemGroup>
       <PackageReference Include="MediatR" />
-      <PackageReference Include="Microsoft.Extensions.Identity.Stores" />
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\FocaAi.Domain\FocaAi.Domain.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="IdentityContext\Auth\Shared\" />
     </ItemGroup>
 
 </Project>

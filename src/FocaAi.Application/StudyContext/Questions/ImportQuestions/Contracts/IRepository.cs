@@ -1,9 +1,9 @@
 using FocaAi.Domain.StudyContext.Entities;
-using FocaAi.Domain.StudyContext.Enums;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 
 namespace FocaAi.Application.StudyContext.Questions.ImportQuestions.Contracts;
 
-public interface IRepository
+public interface IRepository : Domain.SharedContext.Repository.Abstractions.IRepository<Question>
 {
     Task<bool> ExistsQuestionAsync(string statement, string alternativeA, CancellationToken ct);
 
@@ -11,7 +11,6 @@ public interface IRepository
         bool createExamIfMissing, CancellationToken ct);
 
     Task AddQuestionAsync(Question question, CancellationToken ct);
-    Task<HashSet<LawSubject>> GetExistingSubjectsAsync(List<LawSubject> ids, CancellationToken ct);
 
     Task SaveAsync(CancellationToken ct);
 }

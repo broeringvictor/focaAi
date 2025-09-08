@@ -14,8 +14,8 @@ public static partial class StudyEndpoints
     {
         flashcardsGroup.MapPost("/vector-search-questions", VectorSearchFlashcardQuestionsEndpoint)
             .WithName("VectorSearchFlashcardQuestions")
-            .WithSummary("VectorSearchQuestions")
-            .WithDescription("Retorna as Top K questões mais similares ao vetor de um FlashCard específico.")
+            .WithSummary("Listar questões similares")
+            .WithDescription("Retorna as Top K questões mais similares ao vetor de um Flashcard específico.")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)

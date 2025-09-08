@@ -1,5 +1,6 @@
 using FocaAi.Application.StudyContext.Questions.ImportQuestions.Contracts;
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +21,7 @@ public sealed class Repository : IRepository
     {
         return _db.Set<Question>()
             .AsNoTracking()
-            .AnyAsync(q => q.Statement == statement && q.AlternativeA == alternativeA, ct);
+            .AnyAsync(q => q.Statement.Value == statement && q.AlternativeA == alternativeA, ct);
     }
 
     public async Task<int?> ResolveExamIdAsync(int? incomingExamId, string? examName, int? defaultExamId,
@@ -64,15 +65,7 @@ public sealed class Repository : IRepository
         return _db.AddAsync(question, ct).AsTask();
     }
 
-    public async Task<HashSet<LawSubject>> GetExistingSubjectsAsync(List<LawSubject> ids, CancellationToken ct)
-    {
-        var list = await _db.Set<Subjects>()
-            .AsNoTracking()
-            .Where(s => ids.Contains(s.AreaDoDireito))
-            .Select(s => s.AreaDoDireito)
-            .ToListAsync(ct);
-        return list.ToHashSet();
-    }
+
 
     public Task SaveAsync(CancellationToken ct)
     {

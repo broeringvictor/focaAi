@@ -1,5 +1,6 @@
 using FocaAi.Application.StudyContext.FlashCard.Default.CreateFlashCard.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,19 +10,11 @@ public class Repository(AppDbContext context) : IRepository
 {
     public Task<ExtendIdentityUser?> GetUserByIdAsync(Guid userId, CancellationToken cancellationToken)
     {
-        return context.Users?.FirstOrDefaultAsync<ExtendIdentityUser>(u => u.Id == userId, cancellationToken);
+        return context.Users?.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken)!;
     }
 
-    public async Task SaveAsync(Domain.StudyContext.Entities.FlashCard card, CancellationToken cancellationToken)
+    public async Task SaveAsync(Flashcard card, CancellationToken cancellationToken)
     {
-        if (card.SubjectsId.HasValue)
-        {
-            var exists = await context.Subjects.AnyAsync(
-                s => s.AreaDoDireito == card.SubjectsId.Value, cancellationToken);
-            if (!exists)
-                throw new InvalidOperationException("SubjectsId inválido");
-        }
-
         await context.FlashCards.AddAsync(card, cancellationToken);
         try
         {
@@ -29,8 +22,7 @@ public class Repository(AppDbContext context) : IRepository
         }
         catch (DbUpdateException ex)
         {
-            // Encapsulate for handler to transform into appropriate error message
-            throw new Exception("Erro de persistência de FlashCard", ex);
+            throw new Exception("Erro de persistência de Flashcard", ex);
         }
     }
 }

@@ -1,4 +1,6 @@
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
+using FocaAi.Domain.StudyContext.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -12,9 +14,13 @@ public class QuestionMap : IEntityTypeConfiguration<Question>
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Statement)
-            .HasColumnType("NVARCHAR(MAX)")
-            .IsRequired();
+        builder.OwnsOne(q => q.Statement, sb =>
+        {
+            sb.Property(p => p.Value)
+              .HasColumnName("Statement")
+              .HasColumnType("NVARCHAR(MAX)")
+              .IsRequired();
+        });
 
         builder.Property(x => x.AlternativeA)
             .HasColumnType("NVARCHAR(1000)")
@@ -44,14 +50,28 @@ public class QuestionMap : IEntityTypeConfiguration<Question>
             .HasColumnType("NVARCHAR(2000)")
             .IsRequired(false);
 
-        builder.HasOne(x => x.Subjects)
-            .WithMany(x => x.Questions)
-            .HasForeignKey(x => x.SubjectsId)
-            .IsRequired(false);
+        builder.OwnsOne(f => f.Subject, sb =>
+        {
+            sb.Property(s => s.SubjectsId)
+              .HasColumnName("SubjectName")
+              .HasMaxLength(120)
+              .HasConversion(
+                    v => v.HasValue ? v.Value.ToString() : null,
+                    v => string.IsNullOrEmpty(v) ? (FocaAi.Domain.StudyContext.Enums.LawSubject?)null : Enum.Parse<FocaAi.Domain.StudyContext.Enums.LawSubject>(v!, true)
+               );
+            sb.Property(s => s.Presence)
+              .HasColumnName("SubjectPresence")
+              .IsRequired();
+            sb.HasIndex(s => s.SubjectsId)
+              .HasDatabaseName("IX_Question_SubjectName");
+        });
+        builder.Navigation(f => f.Subject).IsRequired(false);
+
+
 
         builder
             .HasMany(question => question.FlashCards) // Uma Questão tem muitos FlashCards
-            .WithMany(flashCard => flashCard.Questions); // Um FlashCard tem muitas Questões
+            .WithMany(flashCard => flashCard.Questions); // Um Flashcard tem muitas Questões
 
         // Relacionamento com QuestionCitation configurado no mapa da entidade de junção.
     }

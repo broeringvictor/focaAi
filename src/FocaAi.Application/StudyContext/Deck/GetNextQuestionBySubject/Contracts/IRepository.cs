@@ -1,10 +1,11 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.StudyContext.Entities;
+using FocaAi.Domain.StudyContext.Entities.Questions;
 using FocaAi.Domain.StudyContext.Enums;
 
 namespace FocaAi.Application.StudyContext.Deck.GetNextQuestionBySubject.Contracts;
 
-public interface IRepository
+public interface IRepository : Domain.SharedContext.Repository.Abstractions.IRepository<Question>
 {
     /// <summary>
     /// Obtém os IDs de todas as questões associadas a um determinado assunto (LawSubject).

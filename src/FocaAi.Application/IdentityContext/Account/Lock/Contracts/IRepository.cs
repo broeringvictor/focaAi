@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace FocaAi.Application.IdentityContext.Account.Lock.Contracts;
 
-public interface IRepository
+public interface IRepository : FocaAi.Domain.SharedContext.Repository.Abstractions.IRepository<ExtendIdentityUser>
 {
     Task<ExtendIdentityUser?> FindByNameAsync(string userName);
     Task<IdentityResult> LockUntilAsync(ExtendIdentityUser user, DateTimeOffset lockoutEnd);

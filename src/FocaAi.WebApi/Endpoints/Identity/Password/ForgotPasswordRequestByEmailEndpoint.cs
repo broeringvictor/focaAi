@@ -8,8 +8,8 @@ public static partial class IdentityEndpoints
 {
     public static void MapPasswordForgotRequestByEmailEndpoint(RouteGroupBuilder password)
     {
-        password.MapPost("/forgot-request",
-                async (
+        // POST /api/v1/identity/password/forgot
+        password.MapPost("/forgot", async (
                     [FromBody] ForgotPasswordRequestDto dto,
                     [FromServices] IMediator mediator) =>
                 {
@@ -18,8 +18,8 @@ public static partial class IdentityEndpoints
                         ? Results.Ok(response.Message)
                         : Results.Problem(statusCode: response.StatusCode, detail: response.Message);
                 })
-            .WithName("Identity.Password.ForgotRequestByEmail")
+            .WithName("Password.Forgot.Request")
             .AllowAnonymous()
-            .WithSummary("Solicita o reset de senha por e-mail sem autenticação.");
+            .WithSummary("Solicita reset de senha por e-mail (anônimo).");
     }
 }

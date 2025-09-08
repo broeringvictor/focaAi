@@ -8,19 +8,19 @@ public static partial class IdentityEndpoints
 {
     public static void MapAccountUnlockVerifyEndpoint(RouteGroupBuilder account)
     {
-        account.MapGet("/unlock/verify",
-                async (
-                    [FromQuery] string userName,
+        // GET /api/v1/identity/accounts/{userName}/unlock/verify?token=...
+        account.MapGet("/{userName}/unlock/verify", async (
+                    [FromRoute] string userName,
                     [FromQuery] string token,
                     [FromServices] IMediator mediator) =>
                 {
-                    if (string.IsNullOrWhiteSpace(userName)) return Results.BadRequest("Username is missing");
-                    if (string.IsNullOrWhiteSpace(token)) return Results.BadRequest("Token is missing");
+                    if (string.IsNullOrWhiteSpace(userName)) return Results.BadRequest("Username missing");
+                    if (string.IsNullOrWhiteSpace(token)) return Results.BadRequest("Token missing");
 
                     var resp = await mediator.Send(new VerifyUnlock.Command(userName, token));
                     return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
-            .WithName("Account.UnlockVerify")
-            .WithSummary("Verify unlock account by email link.");
+            .WithName("Accounts.Unlock.Verify")
+            .WithSummary("Verifica token de desbloqueio da conta.");
     }
 }

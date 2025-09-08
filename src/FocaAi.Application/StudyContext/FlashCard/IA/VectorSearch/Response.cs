@@ -1,7 +1,7 @@
 namespace FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch;
 
 /// <summary>
-///     Resposta da busca vetorial de questões relacionadas a um FlashCard.
+///     Resposta da busca vetorial de questões relacionadas a um Flashcard.
 /// </summary>
 public class Response : SharedContext.Responses.Response
 {

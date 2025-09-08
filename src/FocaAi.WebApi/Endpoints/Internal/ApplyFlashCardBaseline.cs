@@ -29,10 +29,10 @@ public static partial class InternalEndpoints
             "IF OBJECT_ID(N'__EFMigrationsHistory') IS NULL BEGIN CREATE TABLE [__EFMigrationsHistory] ([MigrationId] nvarchar(150) NOT NULL, [ProductVersion] nvarchar(32) NOT NULL, CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])); END;",
             "IF NOT EXISTS (SELECT 1 FROM __EFMigrationsHistory WHERE MigrationId='20250731174441_initial') INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ('20250731174441_initial','9.0.0');",
             "IF NOT EXISTS (SELECT 1 FROM __EFMigrationsHistory WHERE MigrationId='20250810222145_v9') INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ('20250810222145_v9','9.0.0');",
-            "IF COL_LENGTH('FlashCard','Title') IS NULL ALTER TABLE FlashCard ADD Title NVARCHAR(MAX) NULL;",
-            "IF COL_LENGTH('FlashCard','SubjectsId') IS NULL ALTER TABLE FlashCard ADD SubjectsId INT NULL;",
-            "IF COL_LENGTH('FlashCard','SubjectsId') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_FlashCard_SubjectsId' AND object_id = OBJECT_ID('FlashCard')) CREATE INDEX IX_FlashCard_SubjectsId ON FlashCard(SubjectsId);",
-            "IF COL_LENGTH('FlashCard','SubjectsId') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name='FK_FlashCard_Subjects_SubjectsId') BEGIN IF COL_LENGTH('Subjects','AreaDoDireito') IS NOT NULL ALTER TABLE FlashCard ADD CONSTRAINT FK_FlashCard_Subjects_SubjectsId FOREIGN KEY (SubjectsId) REFERENCES Subjects(AreaDoDireito); ELSE ALTER TABLE FlashCard ADD CONSTRAINT FK_FlashCard_Subjects_SubjectsId FOREIGN KEY (SubjectsId) REFERENCES Subjects(Id); END;",
+            "IF COL_LENGTH('Flashcard','Title') IS NULL ALTER TABLE Flashcard ADD Title NVARCHAR(MAX) NULL;",
+            "IF COL_LENGTH('Flashcard','SubjectsId') IS NULL ALTER TABLE Flashcard ADD SubjectsId INT NULL;",
+            "IF COL_LENGTH('Flashcard','SubjectsId') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_FlashCard_SubjectsId' AND object_id = OBJECT_ID('Flashcard')) CREATE INDEX IX_FlashCard_SubjectsId ON Flashcard(SubjectsId);",
+            "IF COL_LENGTH('Flashcard','SubjectsId') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name='FK_FlashCard_Subjects_SubjectsId') BEGIN IF COL_LENGTH('Subject','AreaDoDireito') IS NOT NULL ALTER TABLE Flashcard ADD CONSTRAINT FK_FlashCard_Subjects_SubjectsId FOREIGN KEY (SubjectsId) REFERENCES Subject(AreaDoDireito); ELSE ALTER TABLE Flashcard ADD CONSTRAINT FK_FlashCard_Subjects_SubjectsId FOREIGN KEY (SubjectsId) REFERENCES Subject(Id); END;",
             "IF NOT EXISTS (SELECT 1 FROM __EFMigrationsHistory WHERE MigrationId='20250811215827_v10-flashcards-title-subjects') INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ('20250811215827_v10-flashcards-title-subjects','9.0.0');"
         };
         using var tx = await db.Database.BeginTransactionAsync();

@@ -17,7 +17,7 @@ public static partial class StudyEndpoints
         flashcardsGroup.MapPut("{id:guid}/content", AutosaveFlashcardEndpoint)
             .WithName("Autosave")
             .WithSummary("Auto-save")
-            .WithDescription("Atualiza o statement do FlashCard de forma idempotente; retorna ETag do conteúdo")
+            .WithDescription("Atualiza o statement do Flashcard de forma idempotente; retorna ETag do conteúdo")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)

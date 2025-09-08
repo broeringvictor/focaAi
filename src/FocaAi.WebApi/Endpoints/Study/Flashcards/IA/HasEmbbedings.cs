@@ -11,10 +11,11 @@ public static partial class StudyEndpoints
 {
     internal static void MapHasEmbeddingsEndpoint(RouteGroupBuilder flashcardsGroup)
     {
-        flashcardsGroup.MapGet("/has-embeddings/{id:guid}", HasEmbeddingsEndpoint)
-            .WithName("Has Embeddings")
-            .WithSummary("Has Embeddings")
-            .WithDescription("Returns the full details of a FlashCard belonging to the user")
+        // Only current status endpoint retained
+        flashcardsGroup.MapGet("/{id:guid}/embedding", GetFlashcardEmbeddingStatusEndpoint)
+            .WithName("GetFlashcardEmbeddingStatus")
+            .WithSummary("Verificar Embedding(bool)")
+            .WithDescription("Retorna status de embedding do Flashcard")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
@@ -22,7 +23,7 @@ public static partial class StudyEndpoints
     }
 
     private static async Task<Results<Ok<Response>, ProblemHttpResult>>
-        HasEmbeddingsEndpoint(
+        GetFlashcardEmbeddingStatusEndpoint(
             [FromRoute] Guid id,
             [FromServices] IMediator mediator,
             HttpContext httpContext)

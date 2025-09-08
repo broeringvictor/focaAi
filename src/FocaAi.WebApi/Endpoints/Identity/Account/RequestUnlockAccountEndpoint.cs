@@ -8,15 +8,15 @@ public static partial class IdentityEndpoints
 {
     public static void MapAccountRequestUnlockEndpoint(RouteGroupBuilder account)
     {
-        account.MapPost("/unlock/request",
-                async (
-                    [FromBody] UserNameDto dto,
+        // POST /api/v1/identity/accounts/{userName}/unlock/request
+        account.MapPost("/{userName}/unlock/request", async (
+                    [FromRoute] string userName,
                     [FromServices] IMediator mediator) =>
                 {
-                    var resp = await mediator.Send(new RequestUnlock.Command(dto.UserName));
+                    var resp = await mediator.Send(new RequestUnlock.Command(userName));
                     return resp.IsSuccess ? Results.Ok(resp.Message) : Results.BadRequest(resp.Message);
                 })
-            .WithName("Account.UnlockRequest")
-            .WithSummary("User request to unlock their account (email sent).");
+            .WithName("Accounts.Unlock.Request")
+            .WithSummary("Usuário solicita desbloqueio (e-mail enviado).");
     }
 }

@@ -1,4 +1,5 @@
 using FocaAi.Application.StudyContext.FlashCard.Save.SaveQuestions.Contracts;
+using FocaAi.Domain.StudyContext.Entities.Flashcards;
 using MediatR;
 
 namespace FocaAi.Application.StudyContext.FlashCard.Save.SaveQuestions;
@@ -11,16 +12,16 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
         if (dto is null)
             return new Response("Dados inválidos", 400);
 
-        Domain.StudyContext.Entities.FlashCard? card;
+        Flashcard? card;
         try
         {
             card = await repository.GetByIdAsync(dto.FlashCardId, command.UserId, cancellationToken);
             if (card is null)
-                return new Response("FlashCard não encontrado", 404);
+                return new Response("Flashcard não encontrado", 404);
         }
         catch
         {
-            return new Response("Falha ao carregar FlashCard", 500);
+            return new Response("Falha ao carregar Flashcard", 500);
         }
 
         try
@@ -41,6 +42,6 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
             return new Response("Falha ao persistir alterações", 500);
         }
 
-        return new Response("FlashCard atualizado");
+        return new Response("Flashcard atualizado");
     }
 }

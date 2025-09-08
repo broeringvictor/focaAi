@@ -8,9 +8,9 @@ namespace FocaAi.Application.StudyContext.FlashCard.IA.VectorSearch;
 public class FlashcardVectorSearchDto
 {
     /// <summary>
-    ///     ID do FlashCard para o qual se deseja encontrar questões similares.
+    ///     ID do Flashcard para o qual se deseja encontrar questões similares.
     /// </summary>
-    [Required(ErrorMessage = "O Id do FlashCard é obrigatório.")]
+    [Required(ErrorMessage = "O Id do Flashcard é obrigatório.")]
     public required Guid FlashCardId { get; set; }
 
     /// <summary>

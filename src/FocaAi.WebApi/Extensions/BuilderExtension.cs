@@ -47,9 +47,8 @@ public static class BuilderExtension
 
             var isDev = builder.Environment.IsDevelopment();
             options.EnableDetailedErrors(isDev);
-            options.EnableSensitiveDataLogging(isDev);
 
-            // Conditional verbose SQL logging for debugging: set FOCA_DEBUG_SQL=1
+            // Não habilita SensitiveDataLogging automaticamente; ative definindo FOCA_DEBUG_SQL.
             var debugSql = Environment.GetEnvironmentVariable("FOCA_DEBUG_SQL");
             if (!string.IsNullOrWhiteSpace(debugSql))
             {
@@ -57,12 +56,13 @@ public static class BuilderExtension
                 options.EnableDetailedErrors();
                 options.LogTo(msg =>
                 {
-                    // Filter only relevant EF categories (Commands + Schema)
                     if (msg.Contains("Executed DbCommand") || msg.Contains("Command executing") ||
                         msg.Contains("Failed executing"))
-                        Console.WriteLine($@"[EF-SQL] {msg}");
+                        Console.WriteLine($"[EF-SQL] {msg}");
                 });
             }
+
+            // Sem supressão de warnings: queremos vê-los em desenvolvimento.
         });
     }
 
@@ -73,7 +73,6 @@ public static class BuilderExtension
             x.RegisterServicesFromAssembly(typeof(Domain.AssemblyReference).Assembly);
             x.RegisterServicesFromAssembly(typeof(Program).Assembly);
             x.RegisterServicesFromAssembly(typeof(Application.AssemblyReference).Assembly);
-            // Ensure all loaded assemblies are scanned (guards against missing new handlers)
             x.RegisterServicesFromAssemblies(AppDomain.CurrentDomain.GetAssemblies());
         });
     }
@@ -85,17 +84,16 @@ public static class BuilderExtension
 
     private static void AddOpenAi(this WebApplicationBuilder builder)
     {
-        builder.Services.AddSingleton<EmbeddingClient>(provider =>
+        builder.Services.AddSingleton<EmbeddingClient>(_ =>
         {
             var apiKey = StringConfiguration.OpenAi.ApiKey;
             if (string.IsNullOrEmpty(apiKey))
                 throw new InvalidOperationException("OpenAI API key not configured");
-
             var client = new OpenAIClient(apiKey);
             return client.GetEmbeddingClient("text-embedding-3-small");
         });
 
-        builder.Services.AddSingleton<ChatClient>(provider =>
+        builder.Services.AddSingleton<ChatClient>(_ =>
         {
             var apiKey = StringConfiguration.OpenAi.ApiKey;
             if (string.IsNullOrEmpty(apiKey))

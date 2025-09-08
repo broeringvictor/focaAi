@@ -4,11 +4,11 @@ namespace FocaAi.Application.StudyContext.FlashCard.Default.GetByIdFlashCard;
 
 public sealed record ResponseData(
     Guid Id,
-    Guid userId,
+    Guid UserId,
     string? Title,
     LawSubject? SubjectsId,
     List<Guid> QuestionIds,
-    string Statement,
+    string? Statement,
     List<string> ImageUrls,
     DateTime CreatedAtUtc,
     DateTime UpdatedAtUtc,

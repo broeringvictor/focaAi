@@ -9,8 +9,8 @@ public static partial class IdentityEndpoints
 {
     public static void MapProfileGetEndpoint(RouteGroupBuilder profile)
     {
-        profile.MapGet("/",
-                async (
+        // GET /api/v1/identity/users/me
+        profile.MapGet("", async (
                     ClaimsPrincipal claimsPrincipal,
                     [FromServices] IMediator mediator) =>
                 {
@@ -24,7 +24,7 @@ public static partial class IdentityEndpoints
                         : Results.Problem(statusCode: resp.StatusCode, detail: resp.Message);
                 })
             .RequireAuthorization()
-            .WithName("Identity.Profile.Get")
-            .WithSummary("Obtém os detalhes do perfil do usuário.");
+            .WithName("Users.Me.Get")
+            .WithSummary("Obtém o perfil do usuário autenticado.");
     }
 }

@@ -5,7 +5,7 @@ using MediatR;
 
 namespace FocaAi.Application.StudyContext.Questions.ImportQuestions;
 
-public sealed class Handler : IRequestHandler<Command, Response>
+public sealed class Handler : IRequestHandler<Request, Response>
 {
     private readonly IRepository _repository;
 
@@ -14,9 +14,9 @@ public sealed class Handler : IRequestHandler<Command, Response>
         _repository = repository;
     }
 
-    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Request request, CancellationToken cancellationToken)
     {
-        if (command.Items == null || command.Items.Count == 0)
+        if (request.Items == null || request.Items.Count == 0)
             return new Response("Nenhuma questão recebida", 400);
 
         var created = 0;
@@ -24,14 +24,14 @@ public sealed class Handler : IRequestHandler<Command, Response>
         var duplicates = new List<DuplicateItem>();
         var errors = new List<ErrorItem>();
 
-        var distinctSubjects = command.Items
+        var distinctSubjects = request.Items
             .Where(i => i.SubjectsId.HasValue)
             .Select(i => i.SubjectsId!.Value)
             .Distinct()
             .ToList();
         var existingSubjects = await _repository.GetExistingSubjectsAsync(distinctSubjects, cancellationToken);
 
-        foreach (var iq in command.Items)
+        foreach (var iq in request.Items)
             try
             {
                 if (string.IsNullOrWhiteSpace(iq.Statement) || string.IsNullOrWhiteSpace(iq.AlternativeA) ||
@@ -58,8 +58,8 @@ public sealed class Handler : IRequestHandler<Command, Response>
                 var question = new Question(iq.Statement, iq.AlternativeA, iq.AlternativeB, iq.AlternativeC,
                     iq.AlternativeD, correct);
 
-                var examId = await _repository.ResolveExamIdAsync(iq.ExamId, iq.ExamName, command.DefaultExamId,
-                    command.IgnoreExamIds, command.CreateExamIfMissing, cancellationToken);
+                var examId = await _repository.ResolveExamIdAsync(iq.ExamId, iq.ExamName, request.DefaultExamId,
+                    request.IgnoreExamIds, request.CreateExamIfMissing, cancellationToken);
                 if (examId.HasValue)
                     typeof(Question).GetProperty("ExamId")!.SetValue(question, examId.Value);
                 if (iq.SubjectsId.HasValue)
@@ -69,7 +69,7 @@ public sealed class Handler : IRequestHandler<Command, Response>
                     {
                         typeof(Question).GetProperty("SubjectsId")!.SetValue(question, subjId);
                     }
-                    else if (command.IgnoreInvalidSubjects)
+                    else if (request.IgnoreInvalidSubjects)
                     {
                         // Ignora silently
                     }
@@ -83,7 +83,7 @@ public sealed class Handler : IRequestHandler<Command, Response>
                 if (iq.TopicClusterId.HasValue)
                     typeof(Question).GetProperty("TopicClusterId")!.SetValue(question, iq.TopicClusterId);
 
-                if (!command.ParseOnly)
+                if (!request.ParseOnly)
                 {
                     await _repository.AddQuestionAsync(question, cancellationToken);
                     created++;
@@ -94,23 +94,23 @@ public sealed class Handler : IRequestHandler<Command, Response>
                 errors.Add(new ErrorItem(iq.Statement, ex.Message));
             }
 
-        if (!command.ParseOnly)
+        if (!request.ParseOnly)
             await _repository.SaveAsync(cancellationToken);
 
         return new Response(
-            command.Items.Count,
-            command.ParseOnly ? 0 : created,
+            request.Items.Count,
+            request.ParseOnly ? 0 : created,
             skipped,
             duplicates.Count,
             errors.Count,
-            command.ParseOnly,
-            command.IgnoreExamIds,
-            command.DefaultExamId,
-            command.CreateExamIfMissing,
-            command.IgnoreInvalidSubjects,
+            request.ParseOnly,
+            request.IgnoreExamIds,
+            request.DefaultExamId,
+            request.CreateExamIfMissing,
+            request.IgnoreInvalidSubjects,
             errors,
             duplicates,
-            command.ParseOnly ? "Parse executado" : "Importação concluída"
+            request.ParseOnly ? "Parse executado" : "Importação concluída"
         );
     }
 }

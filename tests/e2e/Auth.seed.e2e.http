@@ -2,173 +2,90 @@
 @user1 = user@example.com
 @user2 = user@example6.com
 
-### Auth E2E with seeded users (no plaintext passwords available)
-# This suite verifies Auth endpoints behavior when accounts already exist.
-# Seeded users: {{user1}}, {{user2}} (EmailConfirmed=false, unknown plaintext passwords)
-# Expect login to fail (400/403) and register with existing email to return 400.
+### Auth E2E with seeded users (updated RESTful routes)
 
-###
+### Register existing user (should 400)
 # @name register_existing_user1
-POST {{host}}/api/v1/identity/auth/register
+POST {{host}}/api/v1/identity/users
 Content-Type: application/json
-
 {
   "fullName": "Seed User One",
   "email": "{{user1}}",
   "password": "P@ssw0rd!",
   "confirmPassword": "P@ssw0rd!"
 }
-> {%
-    client.test("Register existing email returns 400", function () {
-        client.assert(response.status === 400, "Expected 400 for existing email");
-        if (response.body && response.body.message) {
-            client.log(response.body.message);
-        }
-    });
-%}
+> {% client.test("Register existing email returns 400", () => client.assert(response.status === 400)); %}
 
-###
+### Seed user1 wrong password
 # @name login_user1_wrong
-POST {{host}}/api/v1/identity/auth/login
+POST {{host}}/api/v1/identity/sessions
 Content-Type: application/json
-
 {
   "email": "{{user1}}",
   "password": "WrongPass!",
   "isPersistent": true
 }
-> {%
-    client.test("Seed user1 login should fail (400 or 403)", function () {
-        client.assert([400, 403].includes(response.status), "Expected 400 or 403 for seeded user1");
-    });
-%}
+> {% client.test("Seed user1 login fails", () => client.assert([400,403].includes(response.status))); %}
 
-###
+### Seed user2 wrong password
 # @name login_user2_wrong
-POST {{host}}/api/v1/identity/auth/login
+POST {{host}}/api/v1/identity/sessions
 Content-Type: application/json
-
 {
   "email": "{{user2}}",
   "password": "WrongPass!",
   "isPersistent": true
 }
-> {%
-    client.test("Seed user2 login should fail (400 or 403)", function () {
-        client.assert([400, 403].includes(response.status), "Expected 400 or 403 for seeded user2");
-    });
-%}
+> {% client.test("Seed user2 login fails", () => client.assert([400,403].includes(response.status))); %}
 
-###
+### Logout unauthenticated
 # @name logout_unauthenticated
-POST {{host}}/api/v1/identity/auth/logout
-Content-Type: application/json
+DELETE {{host}}/api/v1/identity/sessions/current
+> {% client.test("Logout requires auth", () => client.assert([401].includes(response.status))); %}
 
-{}
-> {%
-    client.test("Logout requires auth (401)", function () {
-        client.assert([401].includes(response.status), "Expected 401 when not authenticated");
-    });
-%}
-
-###
+### Refresh without cookies
 # @name refresh_without_cookies
-POST {{host}}/api/v1/identity/tokens/refresh
+POST {{host}}/api/v1/identity/sessions/refresh
 Content-Type: application/json
-
 {}
-> {%
-    client.test("Refresh without cookies returns 400/401", function () {
-        client.assert([400, 401].includes(response.status), "Expected 400/401 for refresh without cookies");
-    });
-%}
+> {% client.test("Refresh without cookies", () => client.assert([400,401].includes(response.status))); %}
 
-###
+### Revoke without auth
 # @name revoke_without_auth
-POST {{host}}/api/v1/identity/tokens/revoke
-Content-Type: application/json
+DELETE {{host}}/api/v1/identity/sessions/current/revoke
+> {% client.test("Revoke without auth", () => client.assert([200,401].includes(response.status))); %}
 
-{}
-> {%
-    client.test("Revoke without auth returns 401 or 200 (impl-dependent)", function () {
-        client.assert([200, 401].includes(response.status), "Expected 200 or 401 for revoke without auth");
-    });
-%}
-
-### Email confirmation flows for seeded users
-# These endpoints don't require login and trigger email service behaviors.
-
-###
+### Email request confirmation
 # @name email_request_confirmation_user1
-POST {{host}}/api/v1/identity/email/request-confirmation
+POST {{host}}/api/v1/identity/emails/confirmation/request
 Content-Type: application/json
+{ "userName": "{{user1}}" }
+> {% client.test("Request confirmation", () => client.assert([200,400].includes(response.status))); %}
 
-{
-  "userName": "{{user1}}"
-}
-> {%
-    client.test("Request confirmation returns 200 or 400 (if user not found)", function () {
-        client.assert([200, 400].includes(response.status), "Expected 200/400");
-    });
-%}
-
-###
+### Email resend confirmation
 # @name email_resend_confirmation_user1
-POST {{host}}/api/v1/identity/email/resend-confirmation
+POST {{host}}/api/v1/identity/emails/confirmation/resend
 Content-Type: application/json
+{ "userName": "{{user1}}" }
+> {% client.test("Resend confirmation", () => client.assert([200,400].includes(response.status))); %}
 
-{
-  "userName": "{{user1}}"
-}
-> {%
-    client.test("Resend confirmation returns 200 or 400", function () {
-        client.assert([200, 400].includes(response.status), "Expected 200/400");
-    });
-%}
-
-### Password reset (forgot) for seeded users
-
-###
+### Forgot password request
 # @name password_forgot_request_user1
-POST {{host}}/api/v1/identity/password/forgot-request
+POST {{host}}/api/v1/identity/password/forgot
 Content-Type: application/json
+{ "email": "{{user1}}" }
+> {% client.test("Forgot password request", () => client.assert([200,400].includes(response.status))); %}
 
-{
-  "email": "{{user1}}"
-}
-> {%
-    client.test("Forgot password request returns 200 or 400", function () {
-        client.assert([200, 400].includes(response.status), "Expected 200/400");
-    });
-%}
-
-### Two-Factor flows for seeded users
-
-###
+### 2FA request code
 # @name twofa_request_code_user1
-POST {{host}}/api/v1/identity/2fa/request-code
+POST {{host}}/api/v1/identity/2fa/code
 Content-Type: application/json
+{ "userName": "{{user1}}" }
+> {% client.test("2FA code request", () => client.assert([200,400].includes(response.status))); %}
 
-{
-  "userName": "{{user1}}"
-}
-> {%
-    client.test("2FA request code returns 200 or 400", function () {
-        client.assert([200, 400].includes(response.status), "Expected 200/400");
-    });
-%}
-
-###
+### 2FA disable (DELETE with body)
 # @name twofa_disable_user1
-POST {{host}}/api/v1/identity/2fa/disable
+DELETE {{host}}/api/v1/identity/2fa
 Content-Type: application/json
-
-{
-  "userName": "{{user1}}"
-}
-> {%
-    client.test("2FA disable returns 200 or 400", function () {
-        client.assert([200, 400].includes(response.status), "Expected 200/400");
-    });
-%}
-
+{ "userName": "{{user1}}" }
+> {% client.test("2FA disable", () => client.assert([200,400].includes(response.status))); %}

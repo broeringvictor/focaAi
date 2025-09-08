@@ -81,12 +81,5 @@ public static class SeedData
                 RefreshTokenExpiry = null
             }
         );
-
-        // Subjects (enum LawSubject -> seed)
-        var subjectSeeds = Enum.GetValues(typeof(LawSubject))
-            .Cast<LawSubject>()
-            .Select(e => new Subjects(e))
-            .ToArray();
-        builder.Entity<Subjects>().HasData(subjectSeeds);
     }
 }

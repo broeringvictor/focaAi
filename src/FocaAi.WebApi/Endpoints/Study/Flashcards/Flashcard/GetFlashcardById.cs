@@ -13,8 +13,8 @@ public static partial class StudyEndpoints
     {
         flashcardsGroup.MapGet("/{id:guid}", GetFlashcardByIdEndpoint)
             .WithName("GetFlashcardById")
-            .WithSummary("GetById")
-            .WithDescription("Retorna os detalhes completos de um FlashCard pertencente ao usuário")
+            .WithSummary("Procurar pelo Id")
+            .WithDescription("Retorna os detalhes completos de um Flashcard pertencente ao usuário")
             .Produces<Response>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)

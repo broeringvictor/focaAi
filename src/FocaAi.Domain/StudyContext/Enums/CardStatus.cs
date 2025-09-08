@@ -8,20 +8,20 @@ public enum CardStatus
     /// <summary>
     ///     Cartão novo, ainda não foi estudado.
     /// </summary>
-    NEW = 0,
+    New = 0,
 
     /// <summary>
     ///     Cartão em processo de aprendizado (ainda sendo memorizado).
     /// </summary>
-    LEARNING = 1,
+    Learning = 1,
 
     /// <summary>
     ///     Cartão em revisão (já foi aprendido e está sendo revisado periodicamente).
     /// </summary>
-    REVIEW = 2,
+    Review = 2,
 
     /// <summary>
     ///     Cartão suspenso temporariamente pelo usuário.
     /// </summary>
-    SUSPENDED = 3
+    Suspended = 3
 }

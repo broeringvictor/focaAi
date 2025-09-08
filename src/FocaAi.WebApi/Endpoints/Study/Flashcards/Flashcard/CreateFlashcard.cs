@@ -15,9 +15,8 @@ public static partial class StudyEndpoints
     {
         flashcardsGroup.MapPost("", CreateFlashcardEndpoint)
             .WithName("CreateFlashcard")
-            .WithSummary("Cria um novo FlashCard em markdown")
-            .WithDescription("Cria e retorna os dados básicos do FlashCard")
-            .WithTags("Study.FlashCards")
+            .WithSummary("Criar")
+            .WithDescription("Cria e retorna os dados básicos do Flashcard")
             .Produces<Response>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
