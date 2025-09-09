@@ -22,6 +22,8 @@ public class UserQuestionProgressMap : IEntityTypeConfiguration<UserQuestionProg
             stats.Property(p => p.LongestStreak).HasColumnName("LongestStreak").IsRequired();
             stats.Property(p => p.LastAnswerAtUtc).HasColumnName("LastAnswerAtUtc");
             stats.Property(p => p.LastAnswerWasCorrect).HasColumnName("LastAnswerWasCorrect");
+            // ÍNDICE dentro do owned para LastAnswerAtUtc (se necessário para queries recentes)
+            stats.HasIndex(p => p.LastAnswerAtUtc).HasDatabaseName("IX_UserQuestionProgress_LastAnswerAtUtc");
         });
         builder.Navigation(x => x.Stats).IsRequired();
 
@@ -35,8 +37,6 @@ public class UserQuestionProgressMap : IEntityTypeConfiguration<UserQuestionProg
             .HasForeignKey(x => x.QuestionId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Index para ordenar revisões vencidas por data da última resposta
-        builder.HasIndex("UserId", "LastAnswerAtUtc")
-            .HasDatabaseName("IX_UserQuestionProgress_User_LastAnswerAtUtc");
+        // Removido índice root que referenciava LastAnswerAtUtc (propriedade de conveniência NotMapped)
     }
 }

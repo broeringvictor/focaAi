@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using FocaAi.Domain.SharedContext.Abstractions;
 using FocaAi.Domain.SharedContext.ValueObjects;
 using FocaAi.Domain.StudyContext.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace FocaAi.Domain.StudyContext.ValueObjects;
 
@@ -12,6 +13,7 @@ namespace FocaAi.Domain.StudyContext.ValueObjects;
 /// 2. Garantir consistência e imutabilidade.
 /// 3. Fornecer métodos de verificação da resposta correta.
 /// </summary>
+[Owned]
 public sealed record AlternativeQuestions : ValueObject
 {
     /// <summary>Construtor privado exigido pelo EF Core.</summary>

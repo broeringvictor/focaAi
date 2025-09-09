@@ -18,28 +18,36 @@ public class QuestionMap : IEntityTypeConfiguration<Question>
         {
             sb.Property(p => p.Value)
               .HasColumnName("Statement")
-              .HasColumnType("NVARCHAR(MAX)")
+              .HasColumnType("NVARCHAR(2500)")
               .IsRequired();
         });
 
-        builder.Property(x => x.AlternativeA)
-            .HasColumnType("NVARCHAR(1000)")
-            .IsRequired();
-
-        builder.Property(x => x.AlternativeB)
-            .HasColumnType("NVARCHAR(1000)")
-            .IsRequired();
-
-        builder.Property(x => x.AlternativeC)
-            .HasColumnType("NVARCHAR(1000)")
-            .IsRequired();
-
-        builder.Property(x => x.AlternativeD)
-            .HasColumnType("NVARCHAR(1000)")
-            .IsRequired();
-
-        builder.Property(x => x.CorrectAnswer)
-            .IsRequired();
+        // Removido mapeamento direto de AlternativeA/B/C/D e CorrectAnswer.
+        // Configuração correta via owned AlternativeQuestions.
+        builder.OwnsOne(q => q.AlternativeQuestions, ao =>
+        {
+            ao.Property(p => p.A)
+              .HasColumnName("AlternativeA")
+              .HasColumnType("NVARCHAR(1000)")
+              .IsRequired();
+            ao.Property(p => p.B)
+              .HasColumnName("AlternativeB")
+              .HasColumnType("NVARCHAR(1000)")
+              .IsRequired();
+            ao.Property(p => p.C)
+              .HasColumnName("AlternativeC")
+              .HasColumnType("NVARCHAR(1000)")
+              .IsRequired();
+            ao.Property(p => p.D)
+              .HasColumnName("AlternativeD")
+              .HasColumnType("NVARCHAR(1000)")
+              .IsRequired();
+            ao.Property(p => p.CorrectAnswer)
+              .HasColumnName("CorrectAnswer")
+              .IsRequired()
+              .HasConversion<int>();
+        });
+        builder.Navigation(q => q.AlternativeQuestions).IsRequired();
 
         // 1536 floats * 4 bytes = 6144 bytes. Usar tamanho fixo otimiza armazenamento e evita blobs grandes.
         builder.Property(x => x.VectorEmbedding)

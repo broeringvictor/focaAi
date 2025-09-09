@@ -89,7 +89,7 @@ public sealed class Handler(IRepository repository, IDateTimeProvider dateTimePr
             isCorrect,
             correctLetter,
             correctIndex,
-            cardProgress.NextReviewDate,
-            cardProgress.CardStatus.ToString());
+            cardProgress.Progress.NextReviewDate,
+            cardProgress.Progress.CardStatus.ToString());
     }
 }

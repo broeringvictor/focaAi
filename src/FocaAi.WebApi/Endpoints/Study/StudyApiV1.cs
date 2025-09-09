@@ -19,7 +19,6 @@ public static class StudyApiV1
         FlashcardEndpoints.MapGetAllFlashcardEndpoint(flashcardsGroup);
         FlashcardEndpoints.MapSummaryFlashcardEndpoint(flashcardsGroup);
         FlashcardEndpoints.MapGetFlashcardByIdEndpoint(flashcardsGroup);
-        FlashcardEndpoints.MapStudyFlashcardEndpoint(flashcardsGroup);
 
         // Deck (estudo principal: seleção e resposta)
         var deckGroup = group.MapGroup("/deck").WithTags("Study.Deck");

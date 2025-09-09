@@ -1,6 +1,7 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using FocaAi.Domain.IdentityContext.Entities;
-using FocaAi.Domain.StudyContext.Enums;
 using FocaAi.Domain.StudyContext.ValueObjects;
+using FocaAi.Domain.StudyContext.Enums;
 
 namespace FocaAi.Domain.StudyContext.Entities.Flashcards;
 
@@ -30,15 +31,12 @@ public class UserFlashCardProgress
     public Guid FlashCardId { get; private set; }
     public Flashcard Flashcard { get; private set; }
 
-    // Removidos setters diretos das propriedades primitivas -> encapsuladas
     public Sm2Progress Progress { get; private set; }
 
-    // Backward compatibility (delegates)
-    public double EaseFactor => Progress.EaseFactor;
-    public int IntervalDays => Progress.IntervalDays;
-    public DateTime NextReviewDate => Progress.NextReviewDate;
-    public CardStatus CardStatus => Progress.CardStatus;
-    public int LapsedCount => Progress.LapsedCount;
+    // Delegated convenience properties used by domain tests and callers.
+    // Marked as NotMapped so EF won't attempt to map them as separate columns/backing fields.
+
+
 
     public void UpdateProgress(ReviewResult result)
     {

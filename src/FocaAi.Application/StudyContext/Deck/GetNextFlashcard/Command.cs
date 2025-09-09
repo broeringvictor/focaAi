@@ -8,4 +8,5 @@ using MediatR;
 /// </summary>
 /// <param name="userId">Id do usuário autenticado.</param>
 /// <param name="Subject">Filtro opcional por área do direito.</param>
-public sealed record Command(Guid userId, LawSubject? Subject) : IRequest<Response>;
+/// <param name="IncludeQuestion">Se true, inclui dados completos da primeira questão.</param>
+public sealed record Command(Guid userId, LawSubject? Subject, bool IncludeQuestion) : IRequest<Response>;

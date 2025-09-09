@@ -1,6 +1,7 @@
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.StudyContext.ValueObjects;
 using FocaAi.Domain.SharedContext.Abstractions;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FocaAi.Domain.StudyContext.Entities.Questions;
 
@@ -41,14 +42,7 @@ public class UserQuestionProgress
         Stats = Stats.RegisterAnswer(isCorrect, provider);
     }
 
-    // Exposed read-only convenience properties
-    public int TotalAttempts => Stats.TotalAttempts;
-    public int CorrectAnswers => Stats.CorrectAnswers;
-    public int IncorrectAnswers => Stats.IncorrectAnswers;
-    public int CurrentStreak => Stats.CurrentStreak;
-    public int LongestStreak => Stats.LongestStreak;
-    public DateTime? LastAnswerAtUtc => Stats.LastAnswerAtUtc;
-    public bool? LastAnswerWasCorrect => Stats.LastAnswerWasCorrect;
+
 
     // --- Chaves Estrangeiras e Navegação ---
     public Guid UserId { get; private set; } 

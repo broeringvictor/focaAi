@@ -10,5 +10,11 @@ public sealed record ResponseData(
     string CardStatus,
     bool IsNew,
     Guid? FirstQuestionId,
-    string Instruction
+    string Instruction,
+    // Campos opcionais da primeira questão
+    string? FirstQuestionStatement,
+    string? FirstQuestionAlternativeA,
+    string? FirstQuestionAlternativeB,
+    string? FirstQuestionAlternativeC,
+    string? FirstQuestionAlternativeD
 );

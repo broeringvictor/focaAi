@@ -49,10 +49,10 @@ public class FlashcardProgressTests
         Assert.Equal(CardStatus.Review, progress.Progress.CardStatus);
 
         // Delegated properties
-        Assert.Equal(progress.EaseFactor, progress.Progress.EaseFactor);
-        Assert.Equal(progress.IntervalDays, progress.Progress.IntervalDays);
-        Assert.Equal(progress.NextReviewDate.Date, progress.Progress.NextReviewDate.Date);
-        Assert.Equal(progress.CardStatus, progress.Progress.CardStatus);
-        Assert.Equal(progress.LapsedCount, progress.Progress.LapsedCount);
+        Assert.Equal(progress.Progress.EaseFactor, progress.Progress.EaseFactor);
+        Assert.Equal(progress.Progress.IntervalDays, progress.Progress.IntervalDays);
+        Assert.Equal(progress.Progress.NextReviewDate.Date, progress.Progress.NextReviewDate.Date);
+        Assert.Equal(progress.Progress.CardStatus, progress.Progress.CardStatus);
+        Assert.Equal(progress.Progress.LapsedCount, progress.Progress.LapsedCount);
     }
 }

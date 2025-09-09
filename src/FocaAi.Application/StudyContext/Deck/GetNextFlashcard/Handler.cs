@@ -9,6 +9,34 @@ public sealed class Handler(IRepository repository) : IRequestHandler<Command, R
     public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
     {
         var today = DateTime.UtcNow.Date;
+
+        Response BuildResponse(
+            string message,
+            Domain.StudyContext.Entities.Flashcards.Flashcard flashcard,
+            bool isNew,
+            DateTime? nextReviewDate,
+            string cardStatus,
+            string instruction)
+        {
+            var firstQuestion = flashcard.Questions.FirstOrDefault();
+            var data = new ResponseData(
+                FlashcardId: flashcard.Id,
+                Title: flashcard.Title,
+                Subject: flashcard.SubjectsId,
+                NextReviewDate: nextReviewDate,
+                CardStatus: cardStatus,
+                IsNew: isNew,
+                FirstQuestionId: firstQuestion?.Id,
+                Instruction: instruction,
+                FirstQuestionStatement: command.IncludeQuestion && firstQuestion is not null ? firstQuestion.Statement.Value : null,
+                FirstQuestionAlternativeA: command.IncludeQuestion && firstQuestion is not null ? firstQuestion.AlternativeA : null,
+                FirstQuestionAlternativeB: command.IncludeQuestion && firstQuestion is not null ? firstQuestion.AlternativeB : null,
+                FirstQuestionAlternativeC: command.IncludeQuestion && firstQuestion is not null ? firstQuestion.AlternativeC : null,
+                FirstQuestionAlternativeD: command.IncludeQuestion && firstQuestion is not null ? firstQuestion.AlternativeD : null
+            );
+            return new Response(message, data);
+        }
+
         // 1. Due flashcard first (NextReviewDate <= today)
         var due = await repository.GetNextDueFlashcardAsync(command.userId, command.Subject, today, cancellationToken);
         if (due is not null)
@@ -16,18 +44,13 @@ public sealed class Handler(IRepository repository) : IRequestHandler<Command, R
             var flashcard = await repository.GetFlashcardByIdWithQuestionsAsync(due.FlashCardId, cancellationToken);
             if (flashcard is null)
                 return new Response("Flashcard inconsistente.", 500);
-            var firstQuestion = flashcard.Questions.FirstOrDefault();
-            var data = new ResponseData(
-                FlashcardId: flashcard.Id,
-                Title: flashcard.Title,
-                Subject: flashcard.SubjectsId,
-                NextReviewDate: due.NextReviewDate,
-                CardStatus: due.CardStatus.ToString(),
-                IsNew: false,
-                FirstQuestionId: firstQuestion?.Id,
-                Instruction: $"Estude este flashcard. Para ver detalhes: GET /api/v1/study/flashcards/{flashcard.Id}"
-            );
-            return new Response("Flashcard para revisão.", data);
+            return BuildResponse(
+                message: "Flashcard para revisão.",
+                flashcard: flashcard,
+                isNew: false,
+                nextReviewDate: due.Progress.NextReviewDate,
+                cardStatus: due.Progress.CardStatus.ToString(),
+                instruction: $"Estude este flashcard. Para ver detalhes: GET /api/v1/study/flashcards/{flashcard.Id}");
         }
         // 2. New flashcard (no progress yet)
         var newFlashcard = await repository.GetFirstNewFlashcardAsync(command.userId, command.Subject, cancellationToken);
@@ -38,18 +61,13 @@ public sealed class Handler(IRepository repository) : IRequestHandler<Command, R
                 return new Response("Usuário não encontrado.", 404);
             await repository.CreateInitialProgressAsync(user, newFlashcard, cancellationToken);
             await repository.SaveChangesAsync(cancellationToken);
-            var firstQuestion = newFlashcard.Questions.FirstOrDefault();
-            var data = new ResponseData(
-                FlashcardId: newFlashcard.Id,
-                Title: newFlashcard.Title,
-                Subject: newFlashcard.SubjectsId,
-                NextReviewDate: null,
-                CardStatus: "New",
-                IsNew: true,
-                FirstQuestionId: firstQuestion?.Id,
-                Instruction: $"Flashcard novo. Para começar: GET /api/v1/study/flashcards/{newFlashcard.Id}"
-            );
-            return new Response("Novo flashcard disponível.", data);
+            return BuildResponse(
+                message: "Novo flashcard disponível.",
+                flashcard: newFlashcard,
+                isNew: true,
+                nextReviewDate: null,
+                cardStatus: "New",
+                instruction: $"Flashcard novo. Para começar: GET /api/v1/study/flashcards/{newFlashcard.Id}");
         }
         // 3. Earliest upcoming (user is ahead)
         var upcoming = await repository.GetEarliestUpcomingFlashcardAsync(command.userId, command.Subject, today, cancellationToken);
@@ -58,18 +76,13 @@ public sealed class Handler(IRepository repository) : IRequestHandler<Command, R
             var flashcard = await repository.GetFlashcardByIdWithQuestionsAsync(upcoming.FlashCardId, cancellationToken);
             if (flashcard is null)
                 return new Response("Flashcard inconsistente.", 500);
-            var firstQuestion = flashcard.Questions.FirstOrDefault();
-            var data = new ResponseData(
-                FlashcardId: flashcard.Id,
-                Title: flashcard.Title,
-                Subject: flashcard.SubjectsId,
-                NextReviewDate: upcoming.NextReviewDate,
-                CardStatus: upcoming.CardStatus.ToString(),
-                IsNew: false,
-                FirstQuestionId: firstQuestion?.Id,
-                Instruction: $"Você está adiantado. Próxima revisão em {upcoming.NextReviewDate:yyyy-MM-dd}. Veja detalhes em GET /api/v1/study/flashcards/{flashcard.Id}"
-            );
-            return new Response("Nenhum flashcard devido agora. Próximo agendado.", data);
+            return BuildResponse(
+                message: "Nenhum flashcard devido agora. Próximo agendado.",
+                flashcard: flashcard,
+                isNew: false,
+                nextReviewDate: upcoming.Progress.NextReviewDate,
+                cardStatus: upcoming.Progress.CardStatus.ToString(),
+                instruction: $"Você está adiantado. Próxima revisão em {upcoming.Progress.NextReviewDate:yyyy-MM-dd}. Veja detalhes em GET /api/v1/study/flashcards/{flashcard.Id}");
         }
         return new Response("Nenhum flashcard disponível no momento."); // 204
     }

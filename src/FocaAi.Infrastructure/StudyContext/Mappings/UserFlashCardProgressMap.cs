@@ -19,8 +19,8 @@ public class UserFlashCardProgressMap : IEntityTypeConfiguration<UserFlashCardPr
             prog.Property(p => p.NextReviewDate).HasColumnName("NextReviewDate").IsRequired();
             prog.Property(p => p.CardStatus).HasColumnName("CardStatus").IsRequired();
             prog.Property(p => p.LapsedCount).HasColumnName("LapsedCount").IsRequired();
-            // Index only on NextReviewDate inside owned scope (helps global scans, composite added below)
             prog.HasIndex(p => p.NextReviewDate).HasDatabaseName("IX_UserFlashCardProgress_NextReviewDate");
+            prog.HasIndex(p => p.CardStatus).HasDatabaseName("IX_UserFlashCardProgress_Status");
         });
         builder.Navigation(x => x.Progress).IsRequired();
 
@@ -36,10 +36,6 @@ public class UserFlashCardProgressMap : IEntityTypeConfiguration<UserFlashCardPr
 
         builder.HasIndex(x => x.FlashCardId);
         builder.HasIndex(x => x.UserId);
-        // Composite indexes for due queries and status filtering
-        builder.HasIndex("UserId", "NextReviewDate")
-            .HasDatabaseName("IX_UserFlashCardProgress_User_NextReviewDate");
-        builder.HasIndex("UserId", "CardStatus", "NextReviewDate")
-            .HasDatabaseName("IX_UserFlashCardProgress_User_Status_NextReview");
+        // Composite via shadow not added para evitar conflitos com owned; se necessário criar migration manual.
     }
 }
