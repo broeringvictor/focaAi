@@ -19,6 +19,11 @@ public sealed record Price : ValueObject
 {
     // Mensagens / constantes
     internal const string NegativeErrorMessage = "Preço não pode ser negativo";
+    internal const string InvalidValueErrorMessage = "Valor inválido";
+    internal const string InvalidFormatErrorMessage = "Formato numérico inválido";
+    internal const string DeltaNegativeErrorMessage = "Delta não pode ser negativo";
+    internal const string FactorNegativeErrorMessage = "Fator não pode ser negativo";
+    internal const string PercentNegativeErrorMessage = "Percentual não pode ser negativo";
     internal const int Scale = 2;
 
     #region Constructors
@@ -46,10 +51,14 @@ public sealed record Price : ValueObject
     public static Price Create(string raw)
     {
         if (string.IsNullOrWhiteSpace(raw))
-            throw new ArgumentException("Valor inválido", nameof(raw));
+            throw new ArgumentException(InvalidValueErrorMessage, nameof(raw));
+
+        // Rejeita explicitamente formatos com vírgula para garantir comportamento consistente em qualquer cultura.
+        if (raw.Contains(','))
+            throw new ArgumentException(InvalidFormatErrorMessage, nameof(raw));
 
         if (!decimal.TryParse(raw, NumberStyles.Number | NumberStyles.AllowCurrencySymbol, CultureInfo.InvariantCulture, out var parsed))
-            throw new ArgumentException("Formato numérico inválido", nameof(raw));
+            throw new ArgumentException(InvalidFormatErrorMessage, nameof(raw));
 
         return Create(parsed);
     }
@@ -79,7 +88,7 @@ public sealed record Price : ValueObject
     public Price Decrease(decimal delta)
     {
         if (delta < 0)
-            throw new ArgumentException("Delta não pode ser negativo", nameof(delta));
+            throw new ArgumentException(DeltaNegativeErrorMessage, nameof(delta));
 
         var result = Value - delta;
         if (result < 0)
@@ -90,17 +99,14 @@ public sealed record Price : ValueObject
     public Price Multiply(decimal factor)
     {
         if (factor < 0)
-            throw new ArgumentException("Fator não pode ser negativo", nameof(factor));
-
+            throw new ArgumentException(FactorNegativeErrorMessage, nameof(factor));
         return Create(Value * factor);
     }
 
     public Price Percentage(decimal percent)
     {
-        // percent = 10 => 10%
         if (percent < 0)
-            throw new ArgumentException("Percentual não pode ser negativo", nameof(percent));
-
+            throw new ArgumentException(PercentNegativeErrorMessage, nameof(percent));
         return Create(Value * (percent / 100m));
     }
 

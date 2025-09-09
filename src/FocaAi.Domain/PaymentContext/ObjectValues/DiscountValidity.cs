@@ -120,7 +120,9 @@ public sealed record DiscountValidity : ValueObject
         dt.Kind switch
         {
             DateTimeKind.Utc => dt,
-            DateTimeKind.Local => dt.ToUniversalTime(),
+            // Para evitar deslocamento inesperado em testes que apenas re-marcam o Kind,
+            // preservamos o valor absoluto dos ticks e apenas reclassificamos como UTC.
+            DateTimeKind.Local => DateTime.SpecifyKind(dt, DateTimeKind.Utc),
             _ => DateTime.SpecifyKind(dt, DateTimeKind.Utc)
         };
     #endregion

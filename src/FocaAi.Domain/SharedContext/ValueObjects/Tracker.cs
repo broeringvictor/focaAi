@@ -34,6 +34,10 @@ public sealed record Tracker : ValueObject
     public DateTime CreatedAtUtc { get; }
     public DateTime UpdatedAtUtc { get; private set; }
 
+    // Soft delete
+    public bool IsDeleted { get; private set; }
+    public DateTime? DeletedAtUtc { get; private set; }
+
     #endregion
 
     #region Public Methods
@@ -42,9 +46,28 @@ public sealed record Tracker : ValueObject
     {
         if (dateTimeProvider.UtcNow < CreatedAtUtc)
             throw new InvalidDateTimeProviderIsExpired("");
-        
+
         UpdatedAtUtc = dateTimeProvider.UtcNow;
     }
+
+    /// <summary>
+    /// Marca como deletado (soft delete) se ainda não estiver. Atualiza UpdatedAtUtc.
+    /// </summary>
+    public void MarkDeleted(IDateTimeProvider dateTimeProvider)
+    {
+        if (IsDeleted) return;
+        if (dateTimeProvider.UtcNow < CreatedAtUtc)
+            throw new InvalidDateTimeProviderIsExpired("");
+
+        IsDeleted = true;
+        DeletedAtUtc = dateTimeProvider.UtcNow;
+        UpdatedAtUtc = dateTimeProvider.UtcNow;
+    }
+
+    /// <summary>
+    /// Retorna true se o tracker já foi marcado como deletado.
+    /// </summary>
+    public bool IsSoftDeleted() => IsDeleted;
 
     #endregion
 }
