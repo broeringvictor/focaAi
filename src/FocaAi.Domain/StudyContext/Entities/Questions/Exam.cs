@@ -1,6 +1,4 @@
-using FocaAi.Domain.StudyContext.Entities.Questions;
-
-namespace FocaAi.Domain.StudyContext.Entities;
+namespace FocaAi.Domain.StudyContext.Entities.Questions;
 
 public class Exam
 {

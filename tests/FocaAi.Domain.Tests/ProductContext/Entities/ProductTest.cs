@@ -20,7 +20,7 @@ public class ProductTest
 
         Assert.Equal("Notebook Gamer", product.Description.Title);
         Assert.Equal("notebook-gamer-rtx-4060", product.Slug.Value);
-        Assert.Equal(7600.00m, product.Price.Value);
+        Assert.Equal(7600.00m, product.Amount.Value);
         Assert.False(product.Tracker.IsSoftDeleted());
         Assert.True(product.Tracker.CreatedAtUtc <= product.Tracker.UpdatedAtUtc);
     }
@@ -40,7 +40,7 @@ public class ProductTest
 
         Assert.Equal("Mouse Sem Fio", product.Description.Title);
         Assert.Equal("mouse-sem-fio-rgb", product.Slug.Value);
-        Assert.Equal(199.46m, product.Price.Value);
+        Assert.Equal(199.46m, product.Amount.Value);
         Assert.True(product.Tracker.UpdatedAtUtc > beforeUpdate);
     }
 
@@ -76,7 +76,7 @@ public class ProductTest
 
         product.UpdatePrice(99.999m);
 
-        Assert.Equal(100.00m, product.Price.Value);
+        Assert.Equal(100.00m, product.Amount.Value);
         Assert.True(product.Tracker.UpdatedAtUtc > before);
     }
 
@@ -85,7 +85,7 @@ public class ProductTest
     {
         var product = NewProduct();
         product.IncreasePrice(50.256m);
-        Assert.Equal(7650.26m, product.Price.Value);
+        Assert.Equal(7650.26m, product.Amount.Value);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public class ProductTest
     {
         var product = NewProduct();
         product.DecreasePrice(600.40m);
-        Assert.Equal(6999.60m, product.Price.Value);
+        Assert.Equal(6999.60m, product.Amount.Value);
     }
 
     [Fact]
@@ -115,16 +115,16 @@ public class ProductTest
     {
         var product = NewProduct();
         product.ApplyPercentageDiscount(10m); // 7600 => 760.00 discount => 6840.00
-        Assert.Equal(6840.00m, product.Price.Value);
+        Assert.Equal(6840.00m, product.Amount.Value);
     }
 
     [Fact]
     public void ApplyPercentageDiscount_ZeroPercent_ShouldNotChange()
     {
         var product = NewProduct();
-        var before = product.Price.Value;
+        var before = product.Amount.Value;
         product.ApplyPercentageDiscount(0m);
-        Assert.Equal(before, product.Price.Value);
+        Assert.Equal(before, product.Amount.Value);
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public class ProductTest
     {
         var product = Product.Create("Item", "Desc", null, "Item slug", 10m);
         product.ApplyPercentageDiscount(100m);
-        Assert.Equal(0m, product.Price.Value);
+        Assert.Equal(0m, product.Amount.Value);
     }
 
     [Fact]

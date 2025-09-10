@@ -7,7 +7,7 @@ namespace FocaAi.Domain.ProductContext.Entities;
 
 /// <summary>
 /// Entidade de Produto (Aggregate Root).
-/// <para>Contém metadados (Description), Slug normalizado e Price como Value Objects.</para>
+/// <para>Contém metadados (Description), Slug normalizado e Amount como Value Objects.</para>
 /// <list type="bullet">
 ///   <item><description>Criar via fábricas Create(...).</description></item>
 ///   <item><description>Atualizações unitárias: UpdateDescription, UpdateSlug, UpdatePrice.</description></item>
@@ -22,20 +22,20 @@ public sealed class Product : Entity, IAggregateRoot
 {
     #region Constructors
 
-    private Product(EntityDescription description, Slug slug, Price price)
+    private Product(EntityDescription description, Slug slug, Amount amount)
         : base(Guid.CreateVersion7(), Tracker.Create())
     {
         Description = description;
         Slug = slug;
-        Price = price;
+        Amount = amount;
     }
 
     #endregion
 
     #region Factories
 
-    public static Product Create(EntityDescription description, Slug slug, Price price)
-        => new(description, slug, price);
+    public static Product Create(EntityDescription description, Slug slug, Amount amount)
+        => new(description, slug, amount);
 
     public static Product Create(
         string title,
@@ -46,7 +46,7 @@ public sealed class Product : Entity, IAggregateRoot
         => new(
             EntityDescription.Create(title, description, note),
             Slug.Create(slugRaw),
-            Price.Create(priceAmount));
+            Amount.Create(priceAmount));
 
     #endregion
 
@@ -54,7 +54,7 @@ public sealed class Product : Entity, IAggregateRoot
 
     public EntityDescription Description { get; private set; }
     public Slug Slug { get; private set; }
-    public Price Price { get; private set; }
+    public Amount Amount { get; private set; }
 
     // (Soft delete removido aqui — usar Tracker.IsSoftDeleted())
 
@@ -109,7 +109,7 @@ public sealed class Product : Entity, IAggregateRoot
     public void UpdatePrice(decimal amount)
     {
         EnsureNotDeleted();
-        Price = Price.Create(amount);
+        Amount = Amount.Create(amount);
         TouchTracker();
     }
 
@@ -117,7 +117,7 @@ public sealed class Product : Entity, IAggregateRoot
     {
         EnsureNotDeleted();
         if (delta < 0) throw new ArgumentException("Delta não pode ser negativo", nameof(delta));
-        Price = Price.Increase(delta);
+        Amount = Amount.Increase(delta);
         TouchTracker();
     }
 
@@ -125,7 +125,7 @@ public sealed class Product : Entity, IAggregateRoot
     {
         EnsureNotDeleted();
         if (delta < 0) throw new ArgumentException("Delta não pode ser negativo", nameof(delta));
-        Price = Price.Decrease(delta);
+        Amount = Amount.Decrease(delta);
         TouchTracker();
     }
 
@@ -134,10 +134,10 @@ public sealed class Product : Entity, IAggregateRoot
         EnsureNotDeleted();
         if (percent < 0) throw new ArgumentException("Percentual não pode ser negativo", nameof(percent));
         if (percent == 0) return;
-        var discount = Price.Percentage(percent);
-        Price = discount.Value >= Price.Value
-            ? Price.Create(0m)
-            : Price.Decrease(discount.Value);
+        var discount = Amount.Percentage(percent);
+        Amount = discount.Value >= Amount.Value
+            ? Amount.Create(0m)
+            : Amount.Decrease(discount.Value);
         TouchTracker();
     }
 

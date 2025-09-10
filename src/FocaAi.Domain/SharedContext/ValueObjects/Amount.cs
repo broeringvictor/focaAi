@@ -7,7 +7,7 @@ using System.Globalization;
 /// Representa um valor monetário imutável (decimal) normalizado para 2 casas decimais.
 /// <para>Uso principal:</para>
 /// <list type="bullet">
-///   <item><description>Criar via Price.Create(amount) ou Price.Create(string).</description></item>
+///   <item><description>Criar via Amount.Create(amount) ou Amount.Create(string).</description></item>
 ///   <item><description>Internamente arredonda para 2 casas decimais (MidpointRounding.AwayFromZero).</description></item>
 ///   <item><description>Garante valor não negativo (throws se &lt; 0).</description></item>
 ///   <item><description>Métodos utilitários: Increase, Decrease, Multiply, Percentage e IsZero.</description></item>
@@ -15,7 +15,7 @@ using System.Globalization;
 ///   <item><description>Imutável: qualquer alteração retorna nova instância.</description></item>
 /// </list>
 /// </summary>
-public sealed record Price : ValueObject
+public sealed record Amount : ValueObject
 {
     // Mensagens / constantes
     internal const string NegativeErrorMessage = "Preço não pode ser negativo";
@@ -28,9 +28,9 @@ public sealed record Price : ValueObject
 
     #region Constructors
 
-    private Price() { } // ORM / serializers
+    private Amount() { } // ORM / serializers
 
-    private Price(decimal value)
+    private Amount(decimal value)
     {
         Value = value;
     }
@@ -39,16 +39,16 @@ public sealed record Price : ValueObject
 
     #region Factories
 
-    public static Price Create(decimal amount)
+    public static Amount Create(decimal amount)
     {
         if (amount < 0)
             throw new ArgumentException(NegativeErrorMessage, nameof(amount));
 
         var normalized = Normalize(amount);
-        return new Price(normalized);
+        return new Amount(normalized);
     }
 
-    public static Price Create(string raw)
+    public static Amount Create(string raw)
     {
         if (string.IsNullOrWhiteSpace(raw))
             throw new ArgumentException(InvalidValueErrorMessage, nameof(raw));
@@ -63,10 +63,10 @@ public sealed record Price : ValueObject
         return Create(parsed);
     }
 
-    public static Price Zero => new(0m);
+    public static Amount Zero => new(0m);
 
-    public static implicit operator decimal(Price price) => price.Value;
-    public static implicit operator Price(decimal amount) => Create(amount);
+    public static implicit operator decimal(Amount amount) => amount.Value;
+    public static implicit operator Amount(decimal amount) => Create(amount);
 
     #endregion
 
@@ -81,11 +81,11 @@ public sealed record Price : ValueObject
 
     #region Public Methods
 
-    public Price Update(decimal newAmount) => Create(newAmount);
+    public Amount Update(decimal newAmount) => Create(newAmount);
 
-    public Price Increase(decimal delta) => Create(Value + delta);
+    public Amount Increase(decimal delta) => Create(Value + delta);
 
-    public Price Decrease(decimal delta)
+    public Amount Decrease(decimal delta)
     {
         if (delta < 0)
             throw new ArgumentException(DeltaNegativeErrorMessage, nameof(delta));
@@ -96,14 +96,14 @@ public sealed record Price : ValueObject
         return Create(result);
     }
 
-    public Price Multiply(decimal factor)
+    public Amount Multiply(decimal factor)
     {
         if (factor < 0)
             throw new ArgumentException(FactorNegativeErrorMessage, nameof(factor));
         return Create(Value * factor);
     }
 
-    public Price Percentage(decimal percent)
+    public Amount Percentage(decimal percent)
     {
         if (percent < 0)
             throw new ArgumentException(PercentNegativeErrorMessage, nameof(percent));
