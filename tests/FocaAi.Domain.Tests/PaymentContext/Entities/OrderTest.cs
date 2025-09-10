@@ -16,7 +16,7 @@ public class OrderTest
     private static ExtendIdentityUser NewUser() => new() { Id = Guid.NewGuid(), Email = "user@test.local" };
 
     [Fact]
-    public void Create_ShouldInitializeTotals_AndInitialEvent()
+    public void ShouldCreate_ShouldInitializeTotals_AndInitialEvent()
     {
         var user = NewUser();
         var p1 = NewProduct("ProdA", 10m);
@@ -31,7 +31,7 @@ public class OrderTest
     }
 
     [Fact]
-    public void ApplyVoucher_ShouldReduceTotal_ButNotNegative()
+    public void ShouldApplyVoucher_ShouldReduceTotal_ButNotNegative()
     {
         var user = NewUser();
         var p = NewProduct("ProdA", 15m);
@@ -46,7 +46,7 @@ public class OrderTest
     }
 
     [Fact]
-    public void StatusFlow_ShouldRaiseEvents_ForEachTransition()
+    public void ShouldStatusFlow_ShouldRaiseEvents_ForEachTransition()
     {
         var user = NewUser();
         var p = NewProduct("ProdA", 10m);
@@ -63,7 +63,7 @@ public class OrderTest
     }
 
     [Fact]
-    public void Cancel_ShouldRaiseCancelledEvent()
+    public void ShouldCancel_ShouldRaiseCancelledEvent()
     {
         var user = NewUser();
         var p = NewProduct("ProdA", 10m);
@@ -74,7 +74,7 @@ public class OrderTest
     }
 
     [Fact]
-    public void InvalidTransition_ShouldThrow()
+    public void ShouldInvalidTransition_ShouldThrow()
     {
         var user = NewUser();
         var p = NewProduct("ProdA", 10m);

@@ -78,7 +78,7 @@ public class TrackerTest
     }
 
     [Fact]
-    public void MarkDeleted_ShouldBeIdempotent()
+    public void ShouldMarkDeleted_BeIdempotent()
     {
         var tracker = Tracker.Create(_dateTimeProvider);
         _dateTimeProvider.AdvanceTime(TimeSpan.FromMinutes(2));
@@ -94,7 +94,7 @@ public class TrackerTest
     }
 
     [Fact]
-    public void MarkDeleted_ShouldThrow_WhenProviderBeforeCreation()
+    public void ShouldMarkDeleted_Throw_WhenProviderBeforeCreation()
     {
         var tracker = Tracker.Create(_dateTimeProvider);
         // Retrocede o tempo artificialmente

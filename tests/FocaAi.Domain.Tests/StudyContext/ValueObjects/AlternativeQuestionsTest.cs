@@ -5,10 +5,10 @@ using FocaAi.Domain.StudyContext.Enums;
 
 namespace FocaAi.Domain.Tests.StudyContext.ValueObjects;
 
-public class AlternativeQuestionsTests
+public class AlternativeQuestionsTest
 {
     [Fact]
-    public void Create_ShouldNormalize_AndStoreValues()
+    public void ShouldCreate_ShouldNormalize_AndStoreValues()
     {
         var vo = AlternativeQuestions.Create(
             "  Texto   A  ",
@@ -29,7 +29,7 @@ public class AlternativeQuestionsTests
     [InlineData("A", " ", "C", "D", "b")]
     [InlineData("A", "B", "\t", "D", "c")]
     [InlineData("A", "B", "C", "\n", "d")]
-    public void Create_ShouldThrow_WhenAnyAlternativeEmpty(
+    public void ShouldCreate_ShouldThrow_WhenAnyAlternativeEmpty(
         string a, string b, string c, string d, string correctLetter)
     {
         var correct = Enum.Parse<CorrectAlternative>(correctLetter.ToUpperInvariant());
@@ -38,7 +38,7 @@ public class AlternativeQuestionsTests
     }
 
     [Fact]
-    public void IsCorrect_ShouldMatch_ByEnum()
+    public void ShouldIsCorrect_ShouldMatch_ByEnum()
     {
         var vo = AlternativeQuestions.Create("A1", "B1", "C1", "D1", CorrectAlternative.D);
         Assert.True(vo.IsCorrect(CorrectAlternative.D));
@@ -50,7 +50,7 @@ public class AlternativeQuestionsTests
     [InlineData("B", CorrectAlternative.B)]
     [InlineData(" c ", CorrectAlternative.C)]
     [InlineData("D", CorrectAlternative.D)]
-    public void IsCorrect_ShouldMatch_ByLetter(string answer, CorrectAlternative correct)
+    public void ShouldIsCorrect_ShouldMatch_ByLetter(string answer, CorrectAlternative correct)
     {
         var vo = AlternativeQuestions.Create("Aa", "Bb", "Cc", "Dd", correct);
         Assert.True(vo.IsCorrect(answer));
@@ -61,14 +61,14 @@ public class AlternativeQuestionsTests
     [InlineData("Z")]
     [InlineData("")]
     [InlineData(" ")]
-    public void IsCorrect_ShouldReturnFalse_ForInvalidLetters(string answer)
+    public void ShouldIsCorrect_ShouldReturnFalse_ForInvalidLetters(string answer)
     {
         var vo = AlternativeQuestions.Create("A", "B", "C", "D", CorrectAlternative.B);
         Assert.False(vo.IsCorrect(answer));
     }
 
     [Fact]
-    public void Update_ShouldReturn_NewInstance_WithNewValues()
+    public void ShouldUpdate_ShouldReturn_NewInstance_WithNewValues()
     {
         var original = AlternativeQuestions.Create("A", "B", "C", "D", CorrectAlternative.A);
         var updated = original.Update(" A2  ", "B2", " C2 ", " D2  ", CorrectAlternative.C);
@@ -85,4 +85,3 @@ public class AlternativeQuestionsTests
         Assert.Equal(CorrectAlternative.A, original.CorrectAnswer);
     }
 }
-

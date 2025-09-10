@@ -6,10 +6,10 @@ using FocaAi.Domain.Tests.SharedContext.Mocks;
 
 namespace FocaAi.Domain.Tests.StudyContext.ValueObjects;
 
-public class Sm2ProgressTests
+public class Sm2ProgressTest
 {
     [Fact]
-    public void CreateDefault_WithProvider_ShouldReturn_BaselineState()
+    public void ShouldCreateDefault_WithProvider_ShouldReturn_BaselineState()
     {
         var provider = new FakeDateTimeProvider(new DateTime(2025, 9, 10, 9, 0, 0, DateTimeKind.Utc));
         var progress = Sm2Progress.CreateDefault(provider);
@@ -22,7 +22,7 @@ public class Sm2ProgressTests
     }
 
     [Fact]
-    public void CreateDefault_WithoutProvider_ShouldReturn_BaselineState()
+    public void ShouldCreateDefault_WithoutProvider_ShouldReturn_BaselineState()
     {
         var progress = Sm2Progress.CreateDefault();
 
@@ -35,7 +35,7 @@ public class Sm2ProgressTests
     }
 
     [Fact]
-    public void Update_ShouldReturn_NewInstance_WithAppliedReviewResult()
+    public void ShouldUpdate_ShouldReturn_NewInstance_WithAppliedReviewResult()
     {
         var provider = new FakeDateTimeProvider(new DateTime(2025, 9, 11, 10, 0, 0, DateTimeKind.Utc));
         var original = Sm2Progress.CreateDefault(provider);
@@ -64,7 +64,7 @@ public class Sm2ProgressTests
     }
 
     [Fact]
-    public void Update_MultipleCalls_ShouldProduce_DifferentInstances()
+    public void ShouldUpdate_MultipleCalls_ShouldProduce_DifferentInstances()
     {
         var provider = new FakeDateTimeProvider(new DateTime(2025, 9, 12, 11, 0, 0, DateTimeKind.Utc));
         var progress = Sm2Progress.CreateDefault(provider);

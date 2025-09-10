@@ -26,7 +26,7 @@ public class ProductTest
     }
 
     [Fact]
-    public void Edit_ShouldChange_AllCoreValues_And_UpdateTracker()
+    public void ShouldEdit_ShouldChange_AllCoreValues_And_UpdateTracker()
     {
         var product = NewProduct();
         var beforeUpdate = product.Tracker.UpdatedAtUtc;
@@ -45,7 +45,7 @@ public class ProductTest
     }
 
     [Fact]
-    public void UpdateDescription_ShouldModify_OnlyDescription_AndTouchTracker()
+    public void ShouldUpdateDescription_ShouldModify_OnlyDescription_AndTouchTracker()
     {
         var product = NewProduct();
         var before = product.Tracker.UpdatedAtUtc;
@@ -57,7 +57,7 @@ public class ProductTest
     }
 
     [Fact]
-    public void UpdateSlug_ShouldModify_OnlySlug()
+    public void ShouldUpdateSlug_ShouldModify_OnlySlug()
     {
         var product = NewProduct();
         var before = product.Tracker.UpdatedAtUtc;
@@ -69,7 +69,7 @@ public class ProductTest
     }
 
     [Fact]
-    public void UpdatePrice_ShouldModify_OnlyPrice()
+    public void ShouldUpdatePrice_ShouldModify_OnlyPrice()
     {
         var product = NewProduct();
         var before = product.Tracker.UpdatedAtUtc;
@@ -81,7 +81,7 @@ public class ProductTest
     }
 
     [Fact]
-    public void IncreasePrice_ShouldAddValue()
+    public void ShouldIncreasePrice_ShouldAddValue()
     {
         var product = NewProduct();
         product.IncreasePrice(50.256m);
@@ -89,7 +89,7 @@ public class ProductTest
     }
 
     [Fact]
-    public void DecreasePrice_ShouldSubtractValue()
+    public void ShouldDecreasePrice_ShouldSubtractValue()
     {
         var product = NewProduct();
         product.DecreasePrice(600.40m);
@@ -97,21 +97,21 @@ public class ProductTest
     }
 
     [Fact]
-    public void DecreasePrice_ShouldThrow_IfNegativeDelta()
+    public void ShouldDecreasePrice_ShouldThrow_IfNegativeDelta()
     {
         var product = NewProduct();
         Assert.Throws<ArgumentException>(() => product.DecreasePrice(-5m));
     }
 
     [Fact]
-    public void IncreasePrice_ShouldThrow_IfNegativeDelta()
+    public void ShouldIncreasePrice_ShouldThrow_IfNegativeDelta()
     {
         var product = NewProduct();
         Assert.Throws<ArgumentException>(() => product.IncreasePrice(-1m));
     }
 
     [Fact]
-    public void ApplyPercentageDiscount_ShouldReducePrice()
+    public void ShouldApplyPercentageDiscount_ShouldReducePrice()
     {
         var product = NewProduct();
         product.ApplyPercentageDiscount(10m); // 7600 => 760.00 discount => 6840.00
@@ -119,7 +119,7 @@ public class ProductTest
     }
 
     [Fact]
-    public void ApplyPercentageDiscount_ZeroPercent_ShouldNotChange()
+    public void ShouldApplyPercentageDiscount_ZeroPercent_ShouldNotChange()
     {
         var product = NewProduct();
         var before = product.Amount.Value;
@@ -128,7 +128,7 @@ public class ProductTest
     }
 
     [Fact]
-    public void ApplyPercentageDiscount_GreaterOrEqual_ThanPrice_ShouldZero()
+    public void ShouldApplyPercentageDiscount_GreaterOrEqual_ThanPrice_ShouldZero()
     {
         var product = Product.Create("Item", "Desc", null, "Item slug", 10m);
         product.ApplyPercentageDiscount(100m);
@@ -136,14 +136,14 @@ public class ProductTest
     }
 
     [Fact]
-    public void ApplyPercentageDiscount_ShouldThrow_WhenNegative()
+    public void ShouldApplyPercentageDiscount_ShouldThrow_WhenNegative()
     {
         var product = NewProduct();
         Assert.Throws<ArgumentException>(() => product.ApplyPercentageDiscount(-1m));
     }
 
     [Fact]
-    public void Delete_ShouldUseTrackerSoftDelete()
+    public void ShouldDelete_ShouldUseTrackerSoftDelete()
     {
         var product = NewProduct();
         Assert.False(product.Tracker.IsSoftDeleted());
@@ -152,7 +152,7 @@ public class ProductTest
     }
 
     [Fact]
-    public void Delete_ShouldBeIdempotent()
+    public void ShouldDelete_ShouldBeIdempotent()
     {
         var product = NewProduct();
         product.Delete();
@@ -162,7 +162,7 @@ public class ProductTest
     }
 
     [Fact]
-    public void AfterDelete_Modifications_ShouldThrow()
+    public void ShouldAfterDelete_Modifications_ShouldThrow()
     {
         var product = NewProduct();
         product.Delete();
@@ -174,7 +174,7 @@ public class ProductTest
     }
 
     [Fact]
-    public void MultipleSequentialOperations_ShouldAlwaysAdvanceUpdatedAt()
+    public void ShouldMultipleSequentialOperations_ShouldAlwaysAdvanceUpdatedAt()
     {
         var product = NewProduct();
         var t1 = product.Tracker.UpdatedAtUtc;

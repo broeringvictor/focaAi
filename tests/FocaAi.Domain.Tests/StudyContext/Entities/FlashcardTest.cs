@@ -8,7 +8,7 @@ using Xunit;
 
 namespace FocaAi.Domain.Tests.StudyContext.Entities;
 
-public class FlashcardTests
+public class FlashcardTest
 {
     private sealed class TestDateTimeProvider(DateTime utcNow) : IDateTimeProvider
     {

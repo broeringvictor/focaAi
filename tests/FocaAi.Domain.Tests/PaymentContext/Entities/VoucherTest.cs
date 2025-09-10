@@ -15,14 +15,14 @@ public class VoucherTest
             .FirstOrDefault(t => t is not null);
 
     [Fact]
-    public void VoucherEntity_ShouldExist()
+    public void ShouldVoucherEntity_Exist()
     {
         var type = GetVoucherType();
         Assert.NotNull(type);
     }
 
     [Fact]
-    public void VoucherEntity_ShouldExpose_CommonProperties_IfExists()
+    public void ShouldVoucherEntity_Expose_CommonProperties_IfExists()
     {
         var type = GetVoucherType();
         if (type is null)
@@ -52,7 +52,7 @@ public class VoucherTest
      }
 
      [Fact]
-     public void VoucherEntity_FactoryCreate_ShouldReturnInstance_WithValidValueObjects()
+     public void ShouldVoucherEntity_FactoryCreate_ReturnInstance_WithValidValueObjects()
      {
          var type = GetVoucherType();
          if (type is null) return;
@@ -136,7 +136,7 @@ public class VoucherTest
      }
 
     [Fact]
-    public void VoucherEntity_ShouldNotBeActive_AfterUse_IfAPIsExist()
+    public void ShouldVoucherEntity_NotBeActive_AfterUse_IfAPIsExist()
     {
         var type = GetVoucherType();
         if (type is null) return;

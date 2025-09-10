@@ -8,10 +8,10 @@ using FocaAi.Domain.Tests.SharedContext.Mocks;
 
 namespace FocaAi.Domain.Tests.StudyContext.ValueObjects;
 
-public class Sm2AlgorithmTests
+public class Sm2AlgorithmTest
 {
     [Fact]
-    public void Learning_Hard_ShouldSchedule_LearningInterval()
+    public void ShouldLearning_Hard_ShouldSchedule_LearningInterval()
     {
         var provider = new FakeDateTimeProvider(new DateTime(2025, 9, 1, 2, 0, 0, DateTimeKind.Utc));
         var progress = Sm2Progress.CreateDefault(provider);
@@ -26,7 +26,7 @@ public class Sm2AlgorithmTests
     }
 
     [Fact]
-    public void Learning_Good_ShouldGraduate_ToReview_WithFirstInterval()
+    public void ShouldLearning_Good_ShouldGraduate_ToReview_WithFirstInterval()
     {
         var provider = new FakeDateTimeProvider(new DateTime(2025, 9, 2, 3, 0, 0, DateTimeKind.Utc));
         var progress = Sm2Progress.CreateDefault(provider);
@@ -41,7 +41,7 @@ public class Sm2AlgorithmTests
     }
 
     [Fact]
-    public void Review_Hard_ShouldDecrease_EaseFactor_AndIncreaseInterval()
+    public void ShouldReview_Hard_ShouldDecrease_EaseFactor_AndIncreaseInterval()
     {
         var provider = new FakeDateTimeProvider(new DateTime(2025, 9, 3, 4, 0, 0, DateTimeKind.Utc));
         var initial = Sm2Progress.CreateDefault(provider);
@@ -62,7 +62,7 @@ public class Sm2AlgorithmTests
     }
 
     [Fact]
-    public void Review_Easy_ShouldIncrease_EaseFactor_AndGrowIntervalSignificantly()
+    public void ShouldReview_Easy_ShouldIncrease_EaseFactor_AndGrowIntervalSignificantly()
     {
         var provider = new FakeDateTimeProvider(new DateTime(2025, 9, 4, 5, 0, 0, DateTimeKind.Utc));
         var initial = Sm2Progress.CreateDefault(provider);
@@ -85,7 +85,7 @@ public class Sm2AlgorithmTests
     }
 
     [Fact]
-    public void Lapse_Again_Should_SetLearning_AndIncreaseLapsedCount_AndDecreaseEaseFactor_ButNotBelowMin()
+    public void ShouldLapse_Again_Should_SetLearning_AndIncreaseLapsedCount_AndDecreaseEaseFactor_ButNotBelowMin()
     {
         var provider = new FakeDateTimeProvider(new DateTime(2025, 9, 5, 6, 0, 0, DateTimeKind.Utc));
         var progress = Sm2Progress.CreateDefault(provider);
@@ -101,7 +101,7 @@ public class Sm2AlgorithmTests
     }
 
     [Fact]
-    public void EaseFactor_ShouldNotDrop_Below_Minimum_OnReview_Hard()
+    public void ShouldEaseFactor_ShouldNotDrop_Below_Minimum_OnReview_Hard()
     {
         var provider = new FakeDateTimeProvider(new DateTime(2025, 9, 6, 7, 0, 0, DateTimeKind.Utc));
         var baseline = Sm2Progress.CreateDefault(provider);
@@ -114,7 +114,7 @@ public class Sm2AlgorithmTests
     }
 
     [Fact]
-    public void ApplyAndUpdate_ShouldReturn_NewSm2Progress_WithAppliedValues()
+    public void ShouldApplyAndUpdate_ShouldReturn_NewSm2Progress_WithAppliedValues()
     {
         var provider = new FakeDateTimeProvider(new DateTime(2025, 9, 7, 8, 0, 0, DateTimeKind.Utc));
         var progress = Sm2Progress.CreateDefault(provider);

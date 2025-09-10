@@ -5,7 +5,7 @@ using FocaAi.Domain.Tests.SharedContext.Mocks;
 
 namespace FocaAi.Domain.Tests.StudyContext.ValueObjects;
 
-public class QuestionAnswerStatsTests
+public class QuestionAnswerStatsTest
 {
     [Fact]
     public void CreateEmpty_ShouldHaveZeroes_AndNulls()

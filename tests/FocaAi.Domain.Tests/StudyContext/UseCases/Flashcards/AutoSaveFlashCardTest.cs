@@ -13,7 +13,7 @@ using Xunit;
 
 namespace FocaAi.Domain.Tests.StudyContext.UseCases.Flashcards;
 
-public class AutoSaveFlashCardTests
+public class AutoSaveFlashCardTest
 {
     private sealed class TestDateTimeProvider : IDateTimeProvider
     {

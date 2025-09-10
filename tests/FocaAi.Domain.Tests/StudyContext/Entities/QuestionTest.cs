@@ -8,12 +8,12 @@ using Xunit;
 
 namespace FocaAi.Domain.Tests.StudyContext.Entities;
 
-public class QuestionTests
+public class QuestionTest
 {
     private sealed class TestDateTimeProvider(DateTime now) : IDateTimeProvider { public DateTime UtcNow => now; }
 
     [Fact(DisplayName = "Should create valid Question with full data and Subject enum")]
-    public void Create_ValidQuestion_Succeeds()
+    public void ShouldCreate_ValidQuestion_Succeeds()
     {
         var q = new Question(
             statement: "Enunciado da questão",
@@ -35,7 +35,7 @@ public class QuestionTests
     }
 
     [Fact(DisplayName = "Should throw when statement empty")]
-    public void Create_Invalid_EmptyStatement_Throws()
+    public void ShouldCreate_Invalid_EmptyStatement_Throws()
     {
         Assert.Throws<ArgumentException>(() => new Question(
             statement: "   ",
@@ -47,7 +47,7 @@ public class QuestionTests
     }
 
     [Fact(DisplayName = "Alternatives preserved exactly")]
-    public void Alternatives_Preserved()
+    public void ShouldAlternatives_Preserved()
     {
         var q = new Question("Stmt", " A  ".Trim(), "B", "C", "D", CorrectAlternative.B);
         Assert.Equal("A", q.AlternativeA);
@@ -57,7 +57,7 @@ public class QuestionTests
     }
 
     [Fact(DisplayName = "Statement ValueObject immutability (new instance per re-create)")]
-    public void Statement_Immutability_ViaReconstruction()
+    public void ShouldStatement_Immutability_ViaReconstruction()
     {
         var q1 = new Question("Original", "A", "B", "C", "D", CorrectAlternative.C);
         var originalVo = q1.Statement;
@@ -70,7 +70,7 @@ public class QuestionTests
     }
 
     [Fact(DisplayName = "Subject change via SetSubject overloads")]
-    public void Subject_Change_Via_SetSubject()
+    public void ShouldSubject_Change_Via_SetSubject()
     {
         var q = new Question("Stmt", "A", "B", "C", "D", CorrectAlternative.D, null);
         Assert.Null(q.SubjectsId);
@@ -92,10 +92,9 @@ public class QuestionTests
     }
 
     [Fact(DisplayName = "Cannot create Question when any alternative empty")]
-    public void Create_Invalid_EmptyAlternative_Throws()
+    public void ShouldCreate_Invalid_EmptyAlternative_Throws()
     {
         Assert.Throws<ArgumentException>(() => new Question("Stmt", "", "B", "C", "D", CorrectAlternative.A));
         Assert.Throws<ArgumentException>(() => new Question("Stmt", "A", " ", "C", "D", CorrectAlternative.A));
     }
 }
-

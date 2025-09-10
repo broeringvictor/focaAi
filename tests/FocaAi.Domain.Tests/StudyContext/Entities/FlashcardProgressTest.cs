@@ -7,7 +7,7 @@ using FocaAi.Domain.StudyContext.Enums;
 
 namespace FocaAi.Domain.Tests.StudyContext.Entities;
 
-public class FlashcardProgressTests
+public class FlashcardProgressTest
 {
     [Fact]
     public void Constructor_ShouldInitialize_Progress_WithDefaultSm2()
