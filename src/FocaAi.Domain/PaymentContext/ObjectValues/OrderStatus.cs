@@ -28,9 +28,9 @@ public sealed record OrderStatus : ValueObject
     public static readonly OrderStatus Cancelled = new(EOrderStatus.Cancelled);
     public static readonly OrderStatus Refunded = new(EOrderStatus.Refunded);
 
-    private static readonly IReadOnlyList<OrderStatus> _all = new[] { WaitingPayment, WaitingConfirmation, ConfirmedPayment, Cancelled, Refunded };
+    private static readonly IReadOnlyList<OrderStatus> _All = new[] { WaitingPayment, WaitingConfirmation, ConfirmedPayment, Cancelled, Refunded };
     /// <summary>Lista imutável de todos os status.</summary>
-    public static IReadOnlyList<OrderStatus> All => _all;
+    public static IReadOnlyList<OrderStatus> All => _All;
     #endregion
 
     #region Constructors
@@ -42,7 +42,7 @@ public sealed record OrderStatus : ValueObject
     public static OrderStatus Create(EOrderStatus value)
     {
         EnsureDefined(value);
-        return _all.First(s => s.Value == value);
+        return _All.First(s => s.Value == value);
     }
 
     public static OrderStatus FromInt(int raw)

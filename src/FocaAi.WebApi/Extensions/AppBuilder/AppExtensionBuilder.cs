@@ -1,6 +1,7 @@
 ﻿using FocaAi.WebApi.Endpoints.Identity;
 using FocaAi.WebApi.Endpoints.Internal;
 using FocaAi.WebApi.Endpoints.Study;
+using FocaAi.WebApi.Endpoints.ProductContext; // atualizado para expor MapProductApiV1
 using FocaAi.WebApi.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Scalar.AspNetCore;
@@ -47,6 +48,7 @@ public static class AppExtensionBuilder
         // Map all identity-related endpoints through IdentityApiV1
         app.MapIdentityApiV1();
         app.MapStudyApiV1();
+        app.MapProductApiV1();
         app.MapInternalApiV1();
     }
 

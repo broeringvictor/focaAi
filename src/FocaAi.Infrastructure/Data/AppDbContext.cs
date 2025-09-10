@@ -27,6 +27,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<UserQuestionProgress> UserQuestionProgresses { get; set; } = null!;
     public DbSet<UserFlashCardProgress> UserFlashCardProgresses { get; set; } = null!;
 
+    // Products
+    public DbSet<FocaAi.Domain.ProductContext.Entities.Product> Products { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

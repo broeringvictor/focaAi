@@ -12,8 +12,9 @@ public static class BuilderExtension
 {
     public static void AddBuilderHandler(this WebApplicationBuilder builder)
     {
-        builder.AddConfiguration();
         builder.Services.AddValidation();
+        builder.AddConfiguration();
+        
         builder.AddMediator();
         builder.AddDatabase();
         builder.AddOpenAi();
