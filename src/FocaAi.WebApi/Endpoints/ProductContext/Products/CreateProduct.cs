@@ -14,18 +14,27 @@ public static partial class ProductApi
             .WithSummary("Criar produto")
             .WithDescription("Cria um produto e retorna os dados básicos")
             .Produces(StatusCodes.Status201Created)
+            .Produces(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status500InternalServerError);
     }
 
-    private static async Task<Results<Created<object>, ProblemHttpResult>> CreateProductEndpoint(
+    private static async Task<Results<Created<object>, Conflict<object>, ProblemHttpResult>> CreateProductEndpoint(
         [FromBody] CreateCmd.CreateProductDto dto,
         [FromServices] IMediator mediator,
         CancellationToken ct)
     {
         var resp = await mediator.Send(new CreateCmd.Command(dto), ct);
         if (resp.Data is null)
+        {
+            if (resp.StatusCode == 409)
+            {
+                var conflictBody = new { message = resp.Message, status = resp.StatusCode };
+                return TypedResults.Conflict((object)conflictBody);
+            }
+            // fallback problem
             return TypedResults.Problem(title: resp.Message, statusCode: resp.StatusCode);
+        }
 
         var body = new
         {

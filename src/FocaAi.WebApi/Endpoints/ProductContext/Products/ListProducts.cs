@@ -11,7 +11,7 @@ public static partial class ProductApi
     {
         group.MapGet("", ListProductsEndpoint)
             .WithName("ListProducts")
-            .WithSummary("Listar produtos")
+            .WithSummary("Listar")
             .Produces(StatusCodes.Status200OK);
     }
 

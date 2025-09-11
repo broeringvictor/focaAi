@@ -21,4 +21,7 @@ public class Repository : IRepository
         await context.Products.AddAsync(product, ct);
         await context.SaveChangesAsync(ct);
     }
+
+    public async Task<bool> ExistsBySlugAsync(string slug, CancellationToken ct)
+        => await context.Products.AnyAsync(p => p.Slug.Value == slug && !p.Tracker.IsDeleted, ct);
 }

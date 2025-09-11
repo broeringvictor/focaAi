@@ -15,7 +15,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
         var dto = request.Data;
         try
         {
-            product.Edit(dto.Title, dto.Description, dto.Note, dto.Slug, dto.PriceAmount);
+            product.Edit(dto.Title, dto.Description, dto.Note, dto.Slug, dto.Price);
         }
         catch (Exception ex)
         {

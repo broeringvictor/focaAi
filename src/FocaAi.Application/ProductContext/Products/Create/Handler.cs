@@ -15,6 +15,11 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
         if (string.IsNullOrWhiteSpace(dto.Slug))
             return new Response("Slug é obrigatório", 400);
 
+        // Nova: verificação de unicidade
+        var normalizedSlug = dto.Slug.Trim();
+        if (await repository.ExistsBySlugAsync(normalizedSlug, ct))
+            return new Response("Já existe um produto com este slug.", 409);
+
         Product product;
         try
         {
@@ -22,8 +27,8 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
                 title: dto.Title,
                 description: dto.Description,
                 note: dto.Note,
-                slugRaw: dto.Slug,
-                priceAmount: dto.PriceAmount);
+                slugRaw: normalizedSlug,
+                priceAmount: dto.Price);
         }
         catch (Exception ex)
         {

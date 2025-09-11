@@ -43,10 +43,10 @@ public class ProductMap : IEntityTypeConfiguration<Product>
               .HasColumnName("SeoDescription")
               .HasMaxLength(160)
               .IsRequired(false);
-        });
 
-        // Correto: índice único sobre o valor do owned
-        builder.HasIndex(p => p.Slug.Value).IsUnique();
+            // Índice único sobre o valor do owned
+            sb.HasIndex(s => s.Value).IsUnique();
+        });
 
         // Map Amount
         builder.OwnsOne(p => p.Amount, ab =>

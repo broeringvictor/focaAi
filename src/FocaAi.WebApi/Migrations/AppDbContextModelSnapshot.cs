@@ -156,12 +156,11 @@ namespace FocaAi.WebApi.Migrations
             modelBuilder.Entity("FocaAi.Domain.ProductContext.Entities.Product", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Product", (string)null);
+                    b.ToTable("Products", (string)null);
                 });
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Flashcards.Flashcard", b =>
@@ -462,7 +461,8 @@ namespace FocaAi.WebApi.Migrations
                                 .HasColumnName("DeletedAt");
 
                             b1.Property<bool>("IsDeleted")
-                                .HasColumnType("bit");
+                                .HasColumnType("bit")
+                                .HasColumnName("IsDeleted");
 
                             b1.Property<DateTime>("UpdatedAtUtc")
                                 .HasColumnType("datetime2")
@@ -470,7 +470,7 @@ namespace FocaAi.WebApi.Migrations
 
                             b1.HasKey("ProductId");
 
-                            b1.ToTable("Product");
+                            b1.ToTable("Products");
 
                             b1.WithOwner()
                                 .HasForeignKey("ProductId");
@@ -487,7 +487,7 @@ namespace FocaAi.WebApi.Migrations
 
                             b1.HasKey("ProductId");
 
-                            b1.ToTable("Product");
+                            b1.ToTable("Products");
 
                             b1.WithOwner()
                                 .HasForeignKey("ProductId");
@@ -516,7 +516,7 @@ namespace FocaAi.WebApi.Migrations
 
                             b1.HasKey("ProductId");
 
-                            b1.ToTable("Product");
+                            b1.ToTable("Products");
 
                             b1.WithOwner()
                                 .HasForeignKey("ProductId");
@@ -529,7 +529,8 @@ namespace FocaAi.WebApi.Migrations
 
                             b1.Property<string>("SeoDescription")
                                 .HasMaxLength(160)
-                                .HasColumnType("nvarchar(160)");
+                                .HasColumnType("nvarchar(160)")
+                                .HasColumnName("SeoDescription");
 
                             b1.Property<string>("Value")
                                 .IsRequired()
@@ -540,9 +541,9 @@ namespace FocaAi.WebApi.Migrations
                             b1.HasKey("ProductId");
 
                             b1.HasIndex("Value")
-                                .HasDatabaseName("IX_Product_Slug");
+                                .IsUnique();
 
-                            b1.ToTable("Product");
+                            b1.ToTable("Products");
 
                             b1.WithOwner()
                                 .HasForeignKey("ProductId");

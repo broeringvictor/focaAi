@@ -23,6 +23,7 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" /> <!-- added -->
         <PackageReference Include="Scalar.AspNetCore" />
         <PackageReference Include="Google.Apis.Auth" />
         <PackageReference Include="Scrutor" />

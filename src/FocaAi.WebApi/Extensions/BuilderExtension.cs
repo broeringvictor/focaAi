@@ -2,6 +2,7 @@ using FocaAi.Domain;
 using FocaAi.Infrastructure.Configuration;
 using FocaAi.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using OpenAI;
 using OpenAI.Chat;
 using OpenAI.Embeddings;
@@ -10,6 +11,8 @@ namespace FocaAi.WebApi.Extensions;
 
 public static class BuilderExtension
 {
+    private static readonly InMemoryDatabaseRoot _testDbRoot = new(); // for tests
+
     public static void AddBuilderHandler(this WebApplicationBuilder builder)
     {
         builder.Services.AddValidation();
@@ -34,6 +37,16 @@ public static class BuilderExtension
 
     private static void AddDatabase(this WebApplicationBuilder builder)
     {
+        // NEW: If test flag set, use shared InMemory DB and return early
+        if (Environment.GetEnvironmentVariable("FOCA_TEST_INMEMORY") == "1")
+        {
+            builder.Services.AddDbContext<AppDbContext>(options =>
+            {
+                options.UseInMemoryDatabase("TestDb", _testDbRoot);
+            });
+            return; // prevent SqlServer provider registration
+        }
+
         builder.Services.AddDbContext<AppDbContext>(options =>
         {
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");

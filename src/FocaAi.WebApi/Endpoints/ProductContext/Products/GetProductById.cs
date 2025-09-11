@@ -10,7 +10,7 @@ public static partial class ProductApi
     {
         group.MapGet("/{id:guid}", GetProductByIdEndpoint)
             .WithName("GetProductById")
-            .WithSummary("Obter por Id")
+            .WithSummary("Bucar pelo Id")
             .Produces(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status404NotFound);
     }

@@ -11,7 +11,7 @@ public static partial class ProductApi
     {
         group.MapDelete("/{id:guid}", DeleteProductEndpoint)
             .WithName("DeleteProduct")
-            .WithSummary("Remover produto")
+            .WithSummary("Deletar")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError);

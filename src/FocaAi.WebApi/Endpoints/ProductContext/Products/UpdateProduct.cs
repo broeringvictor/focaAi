@@ -11,7 +11,7 @@ public static partial class ProductApi
     {
         group.MapPut("/{id:guid}", UpdateProductEndpoint)
             .WithName("UpdateProduct")
-            .WithSummary("Atualizar produto")
+            .WithSummary("Atualizar")
             .Produces(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status400BadRequest);

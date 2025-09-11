@@ -13,7 +13,7 @@ public static partial class StudyEndpoints
     {
         deckGroup.MapPost("/flashcards/{flashcardId:guid}/questions/{questionId:guid}/answer", HandleAnswer)
             .WithName("Deck.AnswerFlashcardQuestion")
-            .WithSummary("Responder questão de flashcard (Deck)")
+            .WithSummary("Responder questão")
             .WithDescription("Responde a questão (AnswerIndex 0-3) com QualityLevel opcional (0=Hard,1=Good,2=Easy se acertar). Atualiza flashcard e questão.")
             .Produces<Response>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status400BadRequest)

@@ -16,5 +16,5 @@ public sealed class CreateProductDto
     [Required, StringLength(160, MinimumLength = 2)]
     public string Slug { get; init; } = string.Empty;
     [Range(0, 9999999)]
-    public decimal PriceAmount { get; init; }
+    public decimal Price { get; init; }
 }
