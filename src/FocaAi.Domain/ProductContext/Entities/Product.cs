@@ -22,6 +22,14 @@ public sealed class Product : Entity, IAggregateRoot
 {
     #region Constructors
 
+    private Product() : base(Guid.CreateVersion7(), Tracker.Create())
+    {
+        // Para EF / Serializers
+        Description = null!;
+        Slug = null!;
+        Amount = null!;
+    }
+
     private Product(EntityDescription description, Slug slug, Amount amount)
         : base(Guid.CreateVersion7(), Tracker.Create())
     {

@@ -153,24 +153,15 @@ namespace FocaAi.WebApi.Migrations
                         });
                 });
 
-            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Exam", b =>
+            modelBuilder.Entity("FocaAi.Domain.ProductContext.Entities.Product", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("NVARCHAR(150)");
-
-                    b.Property<DateOnly>("Year")
-                        .HasColumnType("date");
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Exam", (string)null);
+                    b.ToTable("Product", (string)null);
                 });
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Flashcards.Flashcard", b =>
@@ -218,6 +209,26 @@ namespace FocaAi.WebApi.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("UserFlashCardProgress", (string)null);
+                });
+
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Questions.Exam", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("NVARCHAR(150)");
+
+                    b.Property<DateOnly>("Year")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Exam", (string)null);
                 });
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Questions.Question", b =>
@@ -435,6 +446,121 @@ namespace FocaAi.WebApi.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("FocaAi.Domain.ProductContext.Entities.Product", b =>
+                {
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Tracker", "Tracker", b1 =>
+                        {
+                            b1.Property<Guid>("ProductId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTime>("CreatedAtUtc")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("CreatedAt");
+
+                            b1.Property<DateTime?>("DeletedAtUtc")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("DeletedAt");
+
+                            b1.Property<bool>("IsDeleted")
+                                .HasColumnType("bit");
+
+                            b1.Property<DateTime>("UpdatedAtUtc")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("UpdatedAt");
+
+                            b1.HasKey("ProductId");
+
+                            b1.ToTable("Product");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProductId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Amount", "Amount", b1 =>
+                        {
+                            b1.Property<Guid>("ProductId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<decimal>("Value")
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("Price");
+
+                            b1.HasKey("ProductId");
+
+                            b1.ToTable("Product");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProductId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.EntityDescription", "Description", b1 =>
+                        {
+                            b1.Property<Guid>("ProductId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Description")
+                                .HasMaxLength(2000)
+                                .HasColumnType("nvarchar(2000)")
+                                .HasColumnName("Description");
+
+                            b1.Property<string>("Note")
+                                .HasMaxLength(500)
+                                .HasColumnType("nvarchar(500)")
+                                .HasColumnName("Note");
+
+                            b1.Property<string>("Title")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("Title");
+
+                            b1.HasKey("ProductId");
+
+                            b1.ToTable("Product");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProductId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Slug", "Slug", b1 =>
+                        {
+                            b1.Property<Guid>("ProductId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("SeoDescription")
+                                .HasMaxLength(160)
+                                .HasColumnType("nvarchar(160)");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("Slug");
+
+                            b1.HasKey("ProductId");
+
+                            b1.HasIndex("Value")
+                                .HasDatabaseName("IX_Product_Slug");
+
+                            b1.ToTable("Product");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProductId");
+                        });
+
+                    b.Navigation("Amount")
+                        .IsRequired();
+
+                    b.Navigation("Description")
+                        .IsRequired();
+
+                    b.Navigation("Slug")
+                        .IsRequired();
+
+                    b.Navigation("Tracker")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Flashcards.Flashcard", b =>
                 {
                     b.HasOne("FocaAi.Domain.IdentityContext.Entities.ExtendIdentityUser", "ExtendIdentityUser")
@@ -474,31 +600,6 @@ namespace FocaAi.WebApi.Migrations
                                 .HasForeignKey("FlashCardId");
                         });
 
-                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Tracker", "Tracker", b1 =>
-                        {
-                            b1.Property<Guid>("FlashcardId")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<DateTime>("CreatedAtUtc")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("datetime2")
-                                .HasColumnName("CreatedAt")
-                                .HasDefaultValueSql("GETUTCDATE()");
-
-                            b1.Property<DateTime>("UpdatedAtUtc")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("datetime2")
-                                .HasColumnName("UpdatedAt")
-                                .HasDefaultValueSql("GETUTCDATE()");
-
-                            b1.HasKey("FlashcardId");
-
-                            b1.ToTable("Flashcard");
-
-                            b1.WithOwner()
-                                .HasForeignKey("FlashcardId");
-                        });
-
                     b.OwnsOne("FocaAi.Domain.StudyContext.ValueObjects.Statement", "Statement", b1 =>
                         {
                             b1.Property<Guid>("FlashcardId")
@@ -535,6 +636,37 @@ namespace FocaAi.WebApi.Migrations
 
                             b1.HasIndex("SubjectsId")
                                 .HasDatabaseName("IX_Flashcard_SubjectName");
+
+                            b1.ToTable("Flashcard");
+
+                            b1.WithOwner()
+                                .HasForeignKey("FlashcardId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Tracker", "Tracker", b1 =>
+                        {
+                            b1.Property<Guid>("FlashcardId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTime>("CreatedAtUtc")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("datetime2")
+                                .HasColumnName("CreatedAt")
+                                .HasDefaultValueSql("GETUTCDATE()");
+
+                            b1.Property<DateTime?>("DeletedAtUtc")
+                                .HasColumnType("datetime2");
+
+                            b1.Property<bool>("IsDeleted")
+                                .HasColumnType("bit");
+
+                            b1.Property<DateTime>("UpdatedAtUtc")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("datetime2")
+                                .HasColumnName("UpdatedAt")
+                                .HasDefaultValueSql("GETUTCDATE()");
+
+                            b1.HasKey("FlashcardId");
 
                             b1.ToTable("Flashcard");
 
@@ -620,7 +752,7 @@ namespace FocaAi.WebApi.Migrations
 
             modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Questions.Question", b =>
                 {
-                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Exam", "Exam")
+                    b.HasOne("FocaAi.Domain.StudyContext.Entities.Questions.Exam", "Exam")
                         .WithMany("Questions")
                         .HasForeignKey("ExamId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -841,7 +973,7 @@ namespace FocaAi.WebApi.Migrations
                     b.Navigation("UserQuestionProgresses");
                 });
 
-            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Exam", b =>
+            modelBuilder.Entity("FocaAi.Domain.StudyContext.Entities.Questions.Exam", b =>
                 {
                     b.Navigation("Questions");
                 });

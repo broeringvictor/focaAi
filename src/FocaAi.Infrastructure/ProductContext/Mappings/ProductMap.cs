@@ -8,8 +8,11 @@ public class ProductMap : IEntityTypeConfiguration<Product>
 {
     public void Configure(EntityTypeBuilder<Product> builder)
     {
-        builder.ToTable("Product");
+        builder.ToTable("Products"); // antes: "Product"
         builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Id)
+               .ValueGeneratedNever(); 
 
         // Map Description value object
         builder.OwnsOne(p => p.Description, db =>
@@ -35,8 +38,15 @@ public class ProductMap : IEntityTypeConfiguration<Product>
               .HasColumnName("Slug")
               .HasMaxLength(200)
               .IsRequired();
-            sb.HasIndex(s => s.Value).HasDatabaseName("IX_Product_Slug").IsUnique(false);
+
+            sb.Property(s => s.SeoDescription)
+              .HasColumnName("SeoDescription")
+              .HasMaxLength(160)
+              .IsRequired(false);
         });
+
+        // Correto: índice único sobre o valor do owned
+        builder.HasIndex(p => p.Slug.Value).IsUnique();
 
         // Map Amount
         builder.OwnsOne(p => p.Amount, ab =>
@@ -60,6 +70,12 @@ public class ProductMap : IEntityTypeConfiguration<Product>
               .HasColumnName("DeletedAt")
               .HasColumnType("datetime2")
               .IsRequired(false);
+            tb.Property(p => p.IsDeleted)
+              .HasColumnName("IsDeleted")
+              .HasColumnType("bit");
         });
+
+        // (Opcional) Filtro global se existir regra para excluir soft deleted:
+        // builder.HasQueryFilter(p => !p.Tracker.IsDeleted);
     }
 }

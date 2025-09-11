@@ -2,5 +2,9 @@ using MediatR;
 
 namespace FocaAi.Application.ProductContext.Products.ListAll;
 
-public readonly record struct Query() : IRequest<Response>;
-// Response e ResponseData definidos em arquivos próprios
+// Adicionados: Page, PageSize, Term (filtro simples por texto)
+public readonly record struct Query(
+    int Page = 1,
+    int PageSize = 10,
+    string? Term = null
+) : IRequest<Response>;

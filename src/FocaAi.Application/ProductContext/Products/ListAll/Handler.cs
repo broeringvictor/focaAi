@@ -5,12 +5,15 @@ namespace FocaAi.Application.ProductContext.Products.ListAll;
 
 public class Handler(IRepository repository) : IRequestHandler<Query, Response>
 {
-    public async Task<Response> Handle(Query request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Query request, CancellationToken ct)
     {
-        var items = await repository.ListAsync(cancellationToken);
-        var list = items
-            .Where(p => !p.Tracker.IsSoftDeleted())
-            .Select(product => new ResponseData(
+        var (items, totalItems, page, pageSize) = await repository.ListAsync(
+            request.Page,
+            request.PageSize,
+            request.Term,
+            ct);
+
+        var data = items.Select(product => new ResponseData(
                 product.Id,
                 product.Description.Title,
                 product.Description.Description,
@@ -18,6 +21,7 @@ public class Handler(IRepository repository) : IRequestHandler<Query, Response>
                 product.Slug.Value,
                 product.Amount.Value))
             .ToList();
-        return new Response("Lista de produtos", list);
+
+        return new Response(data, totalItems, page, pageSize, "Lista de produtos");
     }
 }

@@ -1,14 +1,14 @@
 using FocaAi.Application.ProductContext.Products.Update.Contracts;
-using FocaAi.Application.ProductContext.Products.Shared;
+
 using MediatR;
 
 namespace FocaAi.Application.ProductContext.Products.Update;
 
 public class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Command request, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command request, CancellationToken ct)
     {
-        var product = await repository.GetByIdAsync(request.Id, cancellationToken);
+        var product = await repository.GetByIdAsync(request.Id, ct);
         if (product is null || product.Tracker.IsSoftDeleted())
             return new Response("Produto não encontrado", 404);
 
@@ -22,7 +22,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
             return new Response(ex.Message, 400);
         }
 
-        await repository.UpdateAsync(product, cancellationToken);
+        await repository.UpdateAsync(product, ct);
 
         var data = new ResponseData(
             product.Id,

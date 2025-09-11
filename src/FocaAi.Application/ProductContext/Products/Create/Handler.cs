@@ -6,7 +6,7 @@ namespace FocaAi.Application.ProductContext.Products.Create;
 
 public class Handler(IRepository repository) : IRequestHandler<Command, Response>
 {
-    public async Task<Response> Handle(Command command, CancellationToken cancellationToken)
+    public async Task<Response> Handle(Command command, CancellationToken ct)
     {
         var dto = command.Data;
         // Validações básicas (DataAnnotations seriam aplicadas em camada superior se usado Validator)
@@ -30,7 +30,7 @@ public class Handler(IRepository repository) : IRequestHandler<Command, Response
             return new Response(ex.Message, 400);
         }
 
-        await repository.AddAsync(product, cancellationToken);
+        await repository.AddAsync(product, ct);
 
         var data = new ResponseData(
             product.Id,
