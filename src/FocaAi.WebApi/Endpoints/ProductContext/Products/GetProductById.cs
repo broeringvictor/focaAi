@@ -8,7 +8,7 @@ public static partial class ProductApi
 {
     internal static void MapGetProductByIdEndpoint(RouteGroupBuilder group)
     {
-        group.MapGet("/{id:guid}", GetProductByIdEndpoint)
+        group.MapGet("/id={id:guid}", GetProductByIdEndpoint)
             .WithName("GetProductById")
             .WithSummary("Bucar pelo Id")
             .Produces(StatusCodes.Status200OK)

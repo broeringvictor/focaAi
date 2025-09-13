@@ -33,7 +33,7 @@ public class GetByIdTest(HttpClientFixture fx)
         var root = doc.RootElement;
         var id = root.GetProperty("id").GetGuid();
 
-        var resp = await _client.GetAsync($"/api/v1/products/{id}");
+        var resp = await _client.GetAsync($"/api/v1/products/id={id}");
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
 
         var body = await resp.Content.ReadAsStringAsync();

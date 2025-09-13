@@ -30,7 +30,6 @@
 
     <ItemGroup>
         <Folder Include="IdentityContext\UseCases\Email\"/>
-        <Folder Include="ProductContext\UseCases\GetBySlug\" />
     </ItemGroup>
 
 </Project>

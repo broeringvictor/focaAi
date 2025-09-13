@@ -9,7 +9,6 @@ public static class ProductApiV1
     {
         var group = routes
             .MapGroup("/api/v1/products")
-            .WithOpenApi()
             .WithTags("Products");
 
         ProductApi.ProductApi.MapListProductsEndpoint(group);
@@ -17,7 +16,7 @@ public static class ProductApiV1
         ProductApi.ProductApi.MapCreateProductEndpoint(group);
         ProductApi.ProductApi.MapUpdateProductEndpoint(group);
         ProductApi.ProductApi.MapDeleteProductEndpoint(group);
-
+        ProductApi.ProductApi.MapGetProductBySlugEndpoint(group);
         return routes;
     }
 }

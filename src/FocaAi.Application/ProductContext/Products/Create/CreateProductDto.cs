@@ -7,14 +7,17 @@ namespace FocaAi.Application.ProductContext.Products.Create;
 /// </summary>
 public sealed class CreateProductDto
 {
-    [Required, StringLength(120, MinimumLength = 3)]
+    [Length(3, 200, ErrorMessage = "O Titulo deve ser entre 3 e 200 caracteres.")]
     public string Title { get; init; } = string.Empty;
-    [StringLength(4000)]
+    
+    [Length(3, 2000, ErrorMessage = "A descrição deve ser entre 3 e 2000 caracteres.")]
     public string? Description { get; init; }
-    [StringLength(1024)]
+    
+    
+    [Length(3, 500, ErrorMessage = "A nota deve ser entre 3 e 500 caracteres.")]
     public string? Note { get; init; }
-    [Required, StringLength(160, MinimumLength = 2)]
+    
+    [Length(3, 200, ErrorMessage = "O Slug deve ser entre 3 e 200 caracteres.")]
     public string Slug { get; init; } = string.Empty;
-    [Range(0, 9999999)]
     public decimal Price { get; init; }
 }
