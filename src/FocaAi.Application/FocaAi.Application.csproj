@@ -14,4 +14,8 @@
       <ProjectReference Include="..\FocaAi.Domain\FocaAi.Domain.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="PaymentContext\Order\" />
+    </ItemGroup>
+
 </Project>

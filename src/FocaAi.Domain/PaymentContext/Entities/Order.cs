@@ -29,24 +29,21 @@ public class Order : Entity, IAggregateRoot
 
     private Order(
         ExtendIdentityUser user,
-        EntityDescription description,
         IEnumerable<Product> products,
         PaymentGateway gateway,
         Voucher? voucher,
         ReferenceCode referenceCode,
-        OrderStatus status,
-        Slug slug)
+        OrderStatus status)
         : base(Guid.CreateVersion7(), SharedContext.ValueObjects.Tracker.Create())
     {
         UserId = user.Id;
         User = user;
-        Description = description;
+
         Products = products?.ToList() ?? new();
         PaymentGateway = gateway;
         Voucher = voucher;
         ReferenceCode = referenceCode;
         Status = status;
-        Slug = slug;
         RecalculateTotals();
         // Evento inicial (status WaitingPayment)
         RaiseDomainEvent(new OrderWaitingPaymentDomainEvent(Id, DateTime.UtcNow));
@@ -56,31 +53,39 @@ public class Order : Entity, IAggregateRoot
     #region Factories
     public static Order Create(
         ExtendIdentityUser user,
-        string title,
-        string? description,
-        string? note,
         IEnumerable<Product> products,
         PaymentGateway gateway,
         Voucher? voucher = null,
-        ReferenceCode? referenceCode = null,
-        string? slugRaw = null)
+        ReferenceCode? referenceCode = null)
     {
-        var desc = EntityDescription.Create(title, description, note);
-        var slug = Slug.Create(slugRaw ?? title);
         var status = OrderStatus.WaitingPayment;
         var refCode = referenceCode ?? ReferenceCode.Generate();
-        return new Order(user, desc, products, gateway, voucher, refCode, status, slug);
+        return new Order(user, products, gateway, voucher, refCode, status);
     }
+
+    // Novo: criar a partir do enum do gateway (facilita no handler)
+    public static Order Create(
+        ExtendIdentityUser user,
+        IEnumerable<Product> products,
+        EPaymentGatway gateway,
+        Voucher? voucher = null,
+        ReferenceCode? referenceCode = null)
+        => Create(user, products, PaymentGateway.Create(gateway), voucher, referenceCode);
+
+    // Novo: criar a partir do nome do gateway (ex.: "Stripe")
+    public static Order Create(
+        ExtendIdentityUser user,
+        IEnumerable<Product> products,
+        string gatewayName,
+        Voucher? voucher = null,
+        ReferenceCode? referenceCode = null)
+        => Create(user, products, PaymentGateway.Parse(gatewayName), voucher, referenceCode);
     #endregion
     
     #region Properties
-    public Slug Slug { get; private set; } = null!;
 
     public Guid UserId { get; private set; }
     public ExtendIdentityUser User { get; private set; } = null!;
-    
-    public EntityDescription Description { get; private set; } = null!;
-    
     public Voucher? Voucher { get; private set; }
     
     public List<Product> Products { get; private set; } = new();
@@ -135,18 +140,26 @@ public class Order : Entity, IAggregateRoot
         Touch();
     }
 
-    public void UpdateDescription(string title, string? description, string? note)
-    {
-        EnsureMutable();
-        Description = EntityDescription.Create(title, description, note);
-        Slug = Slug.Create(title); // sincroniza slug com título se desejado
-        Touch();
-    }
-
     public void SetPaymentGateway(PaymentGateway gateway)
     {
         EnsureMutable();
         PaymentGateway = gateway;
+        Touch();
+    }
+
+    // Novo: setar gateway via enum (handler pode receber EPaymentGatway)
+    public void SetPaymentGateway(EPaymentGatway gateway)
+    {
+        EnsureMutable();
+        PaymentGateway = PaymentGateway.Create(gateway);
+        Touch();
+    }
+
+    // Novo: setar gateway via string (handler pode receber string do request)
+    public void SetPaymentGateway(string gatewayName)
+    {
+        EnsureMutable();
+        PaymentGateway = PaymentGateway.Parse(gatewayName);
         Touch();
     }
 
