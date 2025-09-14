@@ -12,6 +12,8 @@ public sealed class Handler : IRequestHandler<Command, Response>
     {
         _repository = repository;
     }
+    
+    
 
     public async Task<Response> Handle(Command request, CancellationToken ct)
     {
@@ -24,6 +26,11 @@ public sealed class Handler : IRequestHandler<Command, Response>
         // 1) Load user
         var user = await _repository.GetUserAsync(request.UserId, ct)
                    ?? throw new InvalidOperationException("Usuário não encontrado");
+
+        // 1.1) Validar se o UserInformation está preenchido para ordem de pagamento
+        var userInformation = await _repository.GetUserInformationAsync(request.UserId, ct);
+        if (userInformation is null || !userInformation.IsReadyForPaymentOrder())
+            throw new InvalidOperationException("Informações do usuário incompletas para prosseguir com a ordem de pagamento.");
 
         // 2) Load products
         var products = await _repository.GetProductsByIdsAsync(request.ProductsId, ct);
