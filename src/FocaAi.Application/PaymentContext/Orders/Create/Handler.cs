@@ -9,67 +9,120 @@ public sealed class Handler(IRepository repository) : IRequestHandler<Command, R
 {
     public async Task<Response> Handle(Command request, CancellationToken ct)
     {
-        if (request.UserId == Guid.Empty)
-            throw new ArgumentException("UserId inválido", nameof(request.UserId));
+        #region Validation
+        if (!TryValidateRequest(request, out var validationError))
+            return validationError!;
+        #endregion
 
-        if (request.ProductsId is null || request.ProductsId.Length == 0)
-            throw new ArgumentException("É necessário informar ao menos um produto", nameof(request.ProductsId));
+        #region LoadUser
+        var (userOk, user, userError) = await TryLoadUserAsync(request.UserId, ct);
+        if (!userOk) return userError!;
+        #endregion
 
-        // 1) Load user
-        var user = await repository.GetUserAsync(request.UserId, ct)
-                   ?? throw new InvalidOperationException("Usuário não encontrado");
+        #region UserInformation check
+        var (infoOk, infoError) = await TryEnsureUserInformationAsync(request.UserId, ct);
+        if (!infoOk) return infoError!;
+        #endregion
 
-        // 1.1) Validar se o UserInformation está preenchido para ordem de pagamento
-        var userInformation = await repository.GetUserInformationAsync(request.UserId, ct);
-        if (userInformation is null || !userInformation.IsReadyForPaymentOrder())
-            return new Response("Informações do usuário incompletas para prosseguir com a ordem de pagamento.", 400);
+        #region LoadProducts
+        var (productsOk, products, productsError) = await TryLoadProductsAsync(request.ProductsId, ct);
+        if (!productsOk) return productsError!;
+        #endregion
 
-        // 2) Load products
-        var products = await repository.GetProductsByIdsAsync(request.ProductsId, ct);
-        if (products.Count == 0)
-            throw new InvalidOperationException("Produtos não encontrados");
-
-        // 3) Voucher (opcional): se informado, validar e aplicar
+        #region Voucher (optional)
         var utcNow = DateTime.UtcNow;
         var voucherCode = TryGetVoucherCodeFromRequest(request);
-        Voucher? voucher = null;
+        var (voucherOk, voucher, voucherError) = await TryLoadAndValidateVoucherAsync(voucherCode, utcNow, ct);
+        if (!voucherOk) return voucherError!;
+        #endregion
 
-        if (!string.IsNullOrWhiteSpace(voucherCode))
-        {
-            var found = await repository.GetVoucherByCodeAsync(voucherCode!, ct)
-                        ?? throw new InvalidOperationException("Voucher não encontrado.");
-
-            if (!found.DiscountValidity.Evaluate(utcNow))
-                throw new InvalidOperationException("Voucher inválido ou expirado.");
-
-            if (found.IsUsed)
-                throw new InvalidOperationException("Voucher já utilizado.");
-
-            voucher = found;
-        }
-
-        // 4) Create order (usa voucher quando válido)
+        #region CreateAndPersist (atomic)
         var order = voucher is null
-            ? Order.Create(user, products, request.Gateway)
-            : Order.Create(user, products, request.Gateway, voucher);
+            ? Order.Create(user!, products!, request.Gateway)
+            : Order.Create(user!, products!, request.Gateway, voucher);
 
-        // 4.1) Persistência atômica: só marcará como usado se tudo salvar com sucesso
         using var tx = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled);
         if (voucher is not null)
-            voucher.Use(utcNow); // idempotente; será persistido apenas se o SaveChanges concluir
+            voucher.Use(utcNow); // só persistirá se SaveChanges concluir
 
         await repository.AddAsync(order, ct);
         await repository.SaveChangesAsync(ct);
         tx.Complete();
+        #endregion
 
-        return new Response(
+        // Monta o payload compatível com ResponseData (Price = Total)
+        var data = new ResponseData(
             order.Id,
-            order.ReferenceCode.Value,
-            order.Subtotal.Value,
-            order.Discount.Value,
             order.Total.Value,
-            order.Status.Value.ToString()
+            order.Status.Value.ToString(),
+            string.Empty // PaymentLink ainda não implementado
         );
+        return new Response("Pedido criado com sucesso.", data);
+    }
+
+    #region Private Try helpers
+
+    private static bool TryValidateRequest(Command request, out Response? error)
+    {
+        if (request.UserId == Guid.Empty)
+        {
+            error = new Response("UserId inválido.", 400);
+            return false;
+        }
+
+        if (request.ProductsId is null || request.ProductsId.Length == 0)
+        {
+            error = new Response("É necessário informar ao menos um produto.", 400);
+            return false;
+        }
+
+        error = null;
+        return true;
+    }
+
+    private async Task<(bool ok, Domain.IdentityContext.Entities.ExtendIdentityUser? user, Response? error)>
+        TryLoadUserAsync(Guid userId, CancellationToken ct)
+    {
+        var user = await repository.GetUserAsync(userId, ct);
+        if (user is null)
+            return (false, null, new Response("Usuário não encontrado.", 404));
+        return (true, user, null);
+    }
+
+    private async Task<(bool ok, Response? error)> TryEnsureUserInformationAsync(Guid userId, CancellationToken ct)
+    {
+        var userInformation = await repository.GetUserInformationAsync(userId, ct);
+        if (userInformation is null || !userInformation.IsReadyForPaymentOrder())
+            return (false, new Response("Informações do usuário incompletas para prosseguir com a ordem de pagamento.", 400));
+        return (true, null);
+    }
+
+    private async Task<(bool ok, List<Domain.ProductContext.Entities.Product>? products, Response? error)>
+        TryLoadProductsAsync(IEnumerable<Guid> productIds, CancellationToken ct)
+    {
+        var list = await repository.GetProductsByIdsAsync(productIds, ct);
+        if (list.Count == 0)
+            return (false, null, new Response("Produtos não encontrados.", 404));
+        return (true, list, null);
+    }
+
+    private async Task<(bool ok, Voucher? voucher, Response? error)>
+        TryLoadAndValidateVoucherAsync(string? code, DateTime utcNow, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            return (true, null, null); // voucher é opcional
+
+        var voucher = await repository.GetVoucherByCodeAsync(code, ct);
+        if (voucher is null)
+            return (false, null, new Response("Voucher não encontrado.", 404));
+
+        if (!voucher.DiscountValidity.Evaluate(utcNow))
+            return (false, null, new Response("Voucher inválido ou expirado.", 400));
+
+        if (voucher.IsUsed)
+            return (false, null, new Response("Voucher já utilizado.", 400));
+
+        return (true, voucher, null);
     }
 
     // Tenta obter o código do voucher do Command sem alterar sua assinatura
@@ -80,4 +133,6 @@ public sealed class Handler(IRepository repository) : IRequestHandler<Command, R
         var value = prop?.GetValue(request) as string;
         return string.IsNullOrWhiteSpace(value) ? null : value;
     }
+
+    #endregion
 }
