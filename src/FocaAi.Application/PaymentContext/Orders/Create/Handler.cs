@@ -37,27 +37,19 @@ public sealed class Handler(IRepository repository) : IRequestHandler<Command, R
         #endregion
 
         #region CreateAndPersist (atomic)
-        var order = voucher is null
-            ? Order.Create(user!, products!, request.Gateway)
-            : Order.Create(user!, products!, request.Gateway, voucher);
-
-        using var tx = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled);
-        if (voucher is not null)
-            voucher.Use(utcNow); // só persistirá se SaveChanges concluir
-
-        await repository.AddAsync(order, ct);
-        await repository.SaveChangesAsync(ct);
-        tx.Complete();
+        var (ok, order, persistError) = await TryCreateAndPersistAsync(user!, products!, request.Gateway, voucher, utcNow, ct);
+        if (!ok) return persistError!;
         #endregion
 
-        // Monta o payload compatível com ResponseData (Price = Total)
+        #region Success Response
         var data = new ResponseData(
-            order.Id,
+            order!.Id,
             order.Total.Value,
             order.Status.Value.ToString(),
             string.Empty // PaymentLink ainda não implementado
         );
         return new Response("Pedido criado com sucesso.", data);
+        #endregion
     }
 
     #region Private Try helpers
@@ -123,6 +115,37 @@ public sealed class Handler(IRepository repository) : IRequestHandler<Command, R
             return (false, null, new Response("Voucher já utilizado.", 400));
 
         return (true, voucher, null);
+    }
+
+    private async Task<(bool ok, Domain.PaymentContext.Entities.Order? order, Response? error)>
+        TryCreateAndPersistAsync(
+            Domain.IdentityContext.Entities.ExtendIdentityUser user,
+            List<Domain.ProductContext.Entities.Product> products,
+            Domain.PaymentContext.Enums.EPaymentGatway gateway,
+            Voucher? voucher,
+            DateTime utcNow,
+            CancellationToken ct)
+    {
+        try
+        {
+            var order = voucher is null
+                ? Domain.PaymentContext.Entities.Order.Create(user, products, gateway)
+                : Domain.PaymentContext.Entities.Order.Create(user, products, gateway, voucher);
+
+            using var tx = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled);
+            if (voucher is not null)
+                voucher.Use(utcNow); // só persistirá se SaveChanges concluir
+
+            await repository.AddAsync(order, ct);
+            await repository.SaveChangesAsync(ct);
+            tx.Complete();
+
+            return (true, order, null);
+        }
+        catch
+        {
+            return (false, null, new Response("Falha ao criar o pedido. Tente novamente.", 500));
+        }
     }
 
     // Tenta obter o código do voucher do Command sem alterar sua assinatura
