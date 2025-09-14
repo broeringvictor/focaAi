@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FocaAi.WebApi.Endpoints.PaymentContext.Orders;
 
-public static class CreateOrderApi
+public static partial class PaymentApiV1
 {
     public static IEndpointRouteBuilder MapCreateOrder(this IEndpointRouteBuilder app)
     {

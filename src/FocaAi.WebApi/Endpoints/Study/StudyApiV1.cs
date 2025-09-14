@@ -9,8 +9,8 @@ public static class StudyApiV1
 {
     public static IEndpointRouteBuilder MapStudyApiV1(this IEndpointRouteBuilder routes)
     {
-        var group = routes.MapGroup("/api/v1/study")
-            .WithOpenApi();
+        var group = routes.MapGroup("/api/v1/study");
+            
 
         // Flashcards CRUD/visualização
         var flashcardsGroup = group.MapGroup("/flashcards").WithTags("Study.Flashcards");

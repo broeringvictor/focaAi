@@ -21,7 +21,8 @@ public class OrderTest
         var user = NewUser();
         var p1 = NewProduct("ProdA", 10m);
         var p2 = NewProduct("ProdB", 20m);
-        var order = Order.Create(user, "Pedido X", "desc", null, new[] { p1, p2 }, PaymentGateway.Stripe);
+        // Ajuste: nova assinatura de Order.Create
+        var order = Order.Create(user, new[] { p1, p2 }, PaymentGateway.Stripe);
 
         Assert.Equal(30m, order.Subtotal.Value);
         Assert.Equal(0m, order.Discount.Value);
@@ -35,8 +36,19 @@ public class OrderTest
     {
         var user = NewUser();
         var p = NewProduct("ProdA", 15m);
-        var order = Order.Create(user, "Pedido", null, null, new[] { p }, PaymentGateway.AbacatePay);
-        var voucher = Voucher.Create(VoucherCode.Create("ABC123", 50m), EntityDescription.Create("v","d",null), DiscountValidity.Create(DateTime.UtcNow.AddMinutes(-1), DateTime.UtcNow.AddMinutes(10)), new SystemDateTimeProvider());
+        var order = Order.Create(user, new[] { p }, PaymentGateway.AbacatePay);
+
+        // Atualizado: criar voucher com assinatura atual (inclui título e e-mail do criador)
+        var voucher = Voucher.Create(
+            codeRaw: "ABC123",
+            amount: 50m,
+            title: "Voucher ABC123",
+            description: null,
+            note: null,
+            startDateUtc: DateTime.UtcNow.AddMinutes(-1),
+            endDateUtc: DateTime.UtcNow.AddMinutes(10),
+            createdByEmail: user.Email!
+        );
 
         order.ApplyVoucher(voucher);
 
@@ -50,7 +62,7 @@ public class OrderTest
     {
         var user = NewUser();
         var p = NewProduct("ProdA", 10m);
-        var order = Order.Create(user, "Pedido", null, null, new[] { p }, PaymentGateway.Stripe);
+        var order = Order.Create(user, new[] { p }, PaymentGateway.Stripe);
         order.UpdateStatus(EOrderStatus.WaitingConfirmation);
         order.MarkPaymentConfirmed();
         order.MarkRefunded();
@@ -67,7 +79,7 @@ public class OrderTest
     {
         var user = NewUser();
         var p = NewProduct("ProdA", 10m);
-        var order = Order.Create(user, "Pedido", null, null, new[] { p }, PaymentGateway.Stripe);
+        var order = Order.Create(user, new[] { p }, PaymentGateway.Stripe);
         order.Cancel();
         var events = order.GetDomainEvents();
         Assert.Contains(events, e => e.GetType().Name == nameof(OrderCancelledDomainEvent));
@@ -78,13 +90,8 @@ public class OrderTest
     {
         var user = NewUser();
         var p = NewProduct("ProdA", 10m);
-        var order = Order.Create(user, "Pedido", null, null, new[] { p }, PaymentGateway.Stripe);
+        var order = Order.Create(user, new[] { p }, PaymentGateway.Stripe);
         // WaitingPayment -> ConfirmedPayment direto não permitido
         Assert.Throws<InvalidOperationException>(() => order.MarkPaymentConfirmed());
-    }
-
-    private sealed class SystemDateTimeProvider : FocaAi.Domain.SharedContext.Abstractions.IDateTimeProvider
-    {
-        public DateTime UtcNow => DateTime.UtcNow;
     }
 }

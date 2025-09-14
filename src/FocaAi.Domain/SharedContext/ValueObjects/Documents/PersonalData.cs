@@ -9,49 +9,100 @@ namespace FocaAi.Domain.SharedContext.ValueObjects.Documents
 
         private PersonalData() { }
 
-        private PersonalData(DateTime? birthDate, string nationality)
+        private PersonalData(string firstName, string? lastName, string nationality)
         {
-            BirthDate = birthDate;
-            Nationality = NormalizeNationality(nationality);
+            FirstName = NormalizeName(firstName, nameof(FirstName), required: true);
+            LastName = NormalizeName(lastName, nameof(LastName), required: false);
+            Nationality = NormalizeName(nationality, nameof(Nationality), required: true);
+            FullName = BuildFullName(FirstName, LastName);
         }
 
         #endregion
 
         #region Factories
 
-        public static PersonalData Create(DateTime? birthDate, string nationality)
-            => new(birthDate, nationality);
+        public static PersonalData Create(string firstName, string? lastName, string nationality)
+            => new(firstName, lastName, nationality);
 
         #endregion
 
         #region Properties
 
-        [DataType(DataType.Date)]
-        public DateTime? BirthDate { get; }
+        [Required]
+        [MaxLength(80)]
+        public string FirstName { get; }
 
-        [Required(ErrorMessage = "Nationality is required.")]
-        [MaxLength(40, ErrorMessage = "Nationality must be at most 40 characters.")]
-        public string Nationality { get; } = string.Empty;
+        [MaxLength(120)]
+        public string? LastName { get; }
+
+        [Required]
+        [MaxLength(8)]
+        public string Nationality { get; }
+
+        [Required]
+        [MaxLength(200)]
+        public string FullName { get; }
 
         #endregion
 
         #region Public Methods
 
-        public PersonalData Update(DateTime? birthDate = null, string? nationality = null)
-            => new(birthDate ?? BirthDate, nationality ?? Nationality);
+        public PersonalData Update(string? firstName = null, string? lastName = null, string? nationality = null)
+            => new(
+                firstName ?? FirstName,
+                lastName ?? LastName,
+                nationality ?? Nationality
+            );
 
-        public override string ToString()
-            => $"{BirthDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "N/A"} - {Nationality}";
+        public override string ToString() => FullName;
 
         #endregion
 
-        #region Normalization
+        #region Private Methods
 
-        private static string NormalizeNationality(string? value)
+        private static string NormalizeName(string? value, string field, bool required)
         {
             if (string.IsNullOrWhiteSpace(value))
-                throw new ArgumentException("Nationality is required.", nameof(value));
-            return value.Trim().ToUpperInvariant();
+            {
+                if (required)
+                    throw new ArgumentException($"{field} is required.");
+                return null!;
+            }
+
+            // Trim + collapse internal whitespace
+            var trimmed = value.Trim();
+            return CollapseWhitespace(trimmed);
+        }
+
+        private static string BuildFullName(string first, string? last)
+        {
+            var full = last is null or { Length: 0 } ? first : $"{first} {last}";
+            return CollapseWhitespace(full);
+        }
+
+        private static string CollapseWhitespace(string input)
+        {
+            if (string.IsNullOrEmpty(input)) return input;
+            // Replace any sequence of whitespace with a single space
+            var result = new System.Text.StringBuilder(input.Length);
+            bool prevSpace = false;
+            foreach (var ch in input)
+            {
+                if (char.IsWhiteSpace(ch))
+                {
+                    if (!prevSpace)
+                    {
+                        result.Append(' ');
+                        prevSpace = true;
+                    }
+                }
+                else
+                {
+                    result.Append(ch);
+                    prevSpace = false;
+                }
+            }
+            return result.ToString();
         }
 
         #endregion

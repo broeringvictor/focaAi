@@ -1,6 +1,7 @@
 using FocaAi.Domain.PaymentContext.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using FocaAi.Domain.IdentityContext.Entities;
 
 namespace FocaAi.Infrastructure.PaymentContext.Mapping;
 
@@ -13,6 +14,12 @@ public sealed class UserInformationMap : IEntityTypeConfiguration<UserInformatio
         // Primary key as requested
         builder.HasKey(x => x.UserId);
         builder.Property(x => x.UserId).ValueGeneratedNever();
+        
+        builder.HasOne<ExtendIdentityUser>()
+            .WithOne()
+            .HasForeignKey<UserInformation>(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
 
         // Address (owned)
         builder.OwnsOne(x => x.Address, a =>
@@ -29,7 +36,7 @@ public sealed class UserInformationMap : IEntityTypeConfiguration<UserInformatio
 
             a.Property(p => p.State)
                 .HasColumnName("State")
-                .HasConversion<string>() // store enum name/abbr
+                .HasConversion<string>() // store enum abbreviation/name
                 .HasMaxLength(2)
                 .IsRequired();
 
@@ -46,6 +53,11 @@ public sealed class UserInformationMap : IEntityTypeConfiguration<UserInformatio
                 .HasColumnName("ZipCode")
                 .HasColumnType("char(8)")
                 .IsRequired();
+
+            a.Property(p => p.Neighborhood)
+                .HasColumnName("Neighborhood")
+                .HasMaxLength(60)
+                .IsRequired();
         });
 
         // CPF (owned)
@@ -60,13 +72,23 @@ public sealed class UserInformationMap : IEntityTypeConfiguration<UserInformatio
         // PersonalData (owned)
         builder.OwnsOne(x => x.PersonalData, p =>
         {
-            p.Property(pd => pd.BirthDate)
-                .HasColumnName("BirthDate")
-                .HasColumnType("date");
+            p.Property(pd => pd.FirstName)
+                .HasColumnName("FirstName")
+                .HasMaxLength(80)
+                .IsRequired();
+
+            p.Property(pd => pd.LastName)
+                .HasColumnName("LastName")
+                .HasMaxLength(120);
+
+            p.Property(pd => pd.FullName)
+                .HasColumnName("FullName")
+                .HasMaxLength(200)
+                .IsRequired();
 
             p.Property(pd => pd.Nationality)
                 .HasColumnName("Nationality")
-                .HasMaxLength(40)
+                .HasMaxLength(8)
                 .IsRequired();
         });
 

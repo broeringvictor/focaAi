@@ -17,7 +17,8 @@ using System;
                 BrazilianStates state,
                 string number,
                 string zipCode,
-                string? complement)
+                string? complement,
+                string neighborhood)
             {
                 Street = NormalizeText(street, nameof(Street));
                 City = NormalizeText(city, nameof(City));
@@ -25,6 +26,7 @@ using System;
                 Number = NormalizeText(number, nameof(Number));
                 ZipCode = NormalizeZipCode(zipCode);
                 Complement = NormalizeText(complement, nameof(Complement), false);
+                Neighborhood = NormalizeText(neighborhood, nameof(Neighborhood));
             }
         
             #endregion
@@ -37,8 +39,9 @@ using System;
                 BrazilianStates state,
                 string number,
                 string zipCode,
-                string? complement = null)
-                => new(street, city, state, number, zipCode, complement);
+                string? complement = null,
+                string neighborhood = "")
+                => new(street, city, state, number, zipCode, complement, neighborhood);
         
             #endregion
         
@@ -66,6 +69,10 @@ using System;
             [RegularExpression(@"^\d{8}$", ErrorMessage = "ZipCode must have 8 digits.")]
             public string ZipCode { get; }
         
+            [Required]
+            [MaxLength(60)]
+            public string Neighborhood { get; }
+        
             #endregion
         
             #region Public Methods
@@ -76,14 +83,16 @@ using System;
                 BrazilianStates? state = null,
                 string? number = null,
                 string? zipCode = null,
-                string? complement = null)
+                string? complement = null,
+                string? neighborhood = null)
                 => new(
                     street ?? Street,
                     city ?? City,
                     state ?? State,
                     number ?? Number,
                     zipCode ?? ZipCode,
-                    complement ?? Complement
+                    complement ?? Complement,
+                    neighborhood ?? Neighborhood
                 );
         
             public override string ToString()
@@ -101,7 +110,7 @@ using System;
                         throw new ArgumentException($"{field} is required.");
                     return null!;
                 }
-                return value.Trim().ToUpperInvariant();
+                return value.Trim(); // mantém casing original
             }
         
             private static string NormalizeZipCode(string zipCode)

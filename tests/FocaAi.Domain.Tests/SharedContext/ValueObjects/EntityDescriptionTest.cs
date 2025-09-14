@@ -1,7 +1,6 @@
-using FocaAi.Domain.PaymentContext.ObjectValues;
 using FocaAi.Domain.SharedContext.ValueObjects;
 
-namespace FocaAi.Domain.Tests.PaymentContext.ObjectValue;
+namespace FocaAi.Domain.Tests.SharedContext.ValueObjects;
 
 public class EntityDescriptionTest
 {

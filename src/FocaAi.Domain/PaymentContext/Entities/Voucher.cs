@@ -2,10 +2,11 @@ using FocaAi.Domain.PaymentContext.ObjectValues;
 using FocaAi.Domain.SharedContext.Entities;
 using FocaAi.Domain.SharedContext.ValueObjects;
 using FocaAi.Domain.SharedContext.Abstractions;
+using FocaAi.Domain.SharedContext.Aggregates.Abstractions;
 
 namespace FocaAi.Domain.PaymentContext.Entities;
 
-public class Voucher : Entity
+public class Voucher : Entity, IAggregateRoot
 {
     #region Constructors
     
@@ -15,14 +16,16 @@ public class Voucher : Entity
         VoucherCode = null!;
         Description = null!;
         DiscountValidity = null!;
+        CreatedByEmail = null!;
     }
 
-    private Voucher(VoucherCode code, EntityDescription description, DiscountValidity validity, IDateTimeProvider provider)
+    private Voucher(VoucherCode code, EntityDescription description, DiscountValidity validity, string createdByEmail, IDateTimeProvider provider)
         : base(Guid.CreateVersion7(), SharedContext.ValueObjects.Tracker.Create(provider))
     {
         VoucherCode = code;
         Description = description;
         DiscountValidity = validity;
+        CreatedByEmail = NormalizeEmail(createdByEmail);
     }
     
     #endregion
@@ -37,23 +40,25 @@ public class Voucher : Entity
         string? note,
         DateTime startDateUtc,
         DateTime endDateUtc,
+        string createdByEmail,
         IDateTimeProvider? provider = null)
     {
         var p = provider ?? new SystemDateTimeProvider();
         var code = VoucherCode.Create(codeRaw, amount);
         var desc = EntityDescription.Create(title, description, note);
         var validity = DiscountValidity.Create(startDateUtc, endDateUtc);
-        return new Voucher(code, desc, validity, p);
+        return new Voucher(code, desc, validity, createdByEmail, p);
     }
 
     public static Voucher Create(
         VoucherCode code,
         EntityDescription description,
         DiscountValidity validity,
+        string createdByEmail,
         IDateTimeProvider? provider = null)
     {
         var p = provider ?? new SystemDateTimeProvider();
-        return new Voucher(code, description, validity, p);
+        return new Voucher(code, description, validity, createdByEmail, p);
     }
 
     #endregion
@@ -62,6 +67,9 @@ public class Voucher : Entity
     public VoucherCode VoucherCode { get; private set; }
     public EntityDescription Description { get; private set; }
     public DiscountValidity DiscountValidity { get; private set; }
+
+    // NEW: quem criou o voucher (capturado de Claims)
+    public string CreatedByEmail { get; private set; }
 
     // Computed convenience
     public string Code => VoucherCode.Value;
@@ -156,6 +164,18 @@ public class Voucher : Entity
     private sealed class SystemDateTimeProvider : IDateTimeProvider
     {
         public DateTime UtcNow => DateTime.UtcNow;
+    }
+
+    private static string NormalizeEmail(string? email)
+    {
+        var e = email?.Trim();
+        if (string.IsNullOrWhiteSpace(e))
+            throw new ArgumentException("O e-mail de criação é obrigatório.", nameof(email));
+        e = e.ToLowerInvariant();
+        // validação simples para evitar formatos obviamente inválidos
+        if (!e.Contains('@') || e.StartsWith("@") || e.EndsWith("@"))
+            throw new ArgumentException("E-mail inválido.", nameof(email));
+        return e;
     }
 
     #endregion
