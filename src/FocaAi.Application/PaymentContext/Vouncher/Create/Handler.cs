@@ -11,23 +11,38 @@ public sealed class Handler(IRepository repository) : IRequestHandler<Command, R
         // Garantir unicidade do código
         var existing = await repository.GetVoucherByCodeAsync(request.Code, ct);
         if (existing is not null)
-            throw new InvalidOperationException("Já existe um voucher com este código.");
+            return new Response("Já existe um voucher com este código.", 409);
 
         // Guard mínimo para e-mail vindo dos claims
         if (string.IsNullOrWhiteSpace(request.CreatedByEmail))
-            throw new ArgumentException("E-mail do criador é obrigatório.", nameof(request.CreatedByEmail));
+            return new Response("E-mail do criador é obrigatório.", 400);
 
-        // Cria o voucher conforme VO e regras existentes
-        var voucher = Voucher.Create(
-            codeRaw: request.Code,
-            amount: request.Amount,
-            title: request.Title,
-            description: request.Description,
-            note: request.Note,
-            startDateUtc: request.StartDateUtc,
-            endDateUtc: request.EndDateUtc,
-            createdByEmail: request.CreatedByEmail
-        );
+        // Valida datas básicas
+        if (request.EndDateUtc < request.StartDateUtc)
+            return new Response("Data final não pode ser anterior à data inicial.", 400);
+
+        Voucher voucher;
+        try
+        {
+            voucher = Voucher.Create(
+                codeRaw: request.Code,
+                amount: request.Amount,
+                title: request.Title,
+                description: request.Description,
+                note: request.Note,
+                startDateUtc: request.StartDateUtc,
+                endDateUtc: request.EndDateUtc,
+                createdByEmail: request.CreatedByEmail
+            );
+        }
+        catch (ArgumentException ex)
+        {
+            return new Response($"Dados inválidos: {ex.Message}", 400);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return new Response($"Operação inválida: {ex.Message}", 400);
+        }
 
         await repository.AddAsync(voucher, ct);
         await repository.SaveChangesAsync(ct);

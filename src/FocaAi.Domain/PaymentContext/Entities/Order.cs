@@ -45,8 +45,16 @@ public class Order : Entity, IAggregateRoot
         ReferenceCode = referenceCode;
         Status = status;
         RecalculateTotals();
+
         // Evento inicial (status WaitingPayment)
         RaiseDomainEvent(new OrderWaitingPaymentDomainEvent(Id, DateTime.UtcNow));
+
+        // Novo: evento de criação da ordem com dados mínimos (domínio)
+        RaiseDomainEvent(new OrderCreatedDomainEvent(
+            Id,
+            PaymentGateway.Selected,
+            Total.Value,
+            DateTime.UtcNow));
     }
     #endregion
     

@@ -25,6 +25,7 @@ public static class BuilderExtension
 
     private static void AddConfiguration(this WebApplicationBuilder builder)
     {
+        
         builder.Configuration.GetSection("Secrets").Bind(StringConfiguration.Secrets);
         builder.Configuration.GetSection("SendGrid").Bind(StringConfiguration.SendGrid);
         builder.Configuration.GetSection("OpenAiConfiguration").Bind(StringConfiguration.OpenAi);
@@ -32,6 +33,7 @@ public static class BuilderExtension
         builder.Configuration.GetSection("WebApp").Bind(StringConfiguration.WebApp);
         builder.Configuration.GetSection("Google").Bind(StringConfiguration.Google);
         builder.Configuration.GetSection("Database").Bind(StringConfiguration.Database);
+        builder.Configuration.GetSection("AsaasPayment").Bind(StringConfiguration.Secrets);
         builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
     }
 

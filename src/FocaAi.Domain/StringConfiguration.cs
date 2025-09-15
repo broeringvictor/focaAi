@@ -14,6 +14,8 @@ public static class StringConfiguration
     public static PaginedConfiguration Pagined { get; set; } = new();
 
     public static GoogleAuthConfiguration Google { get; set; } = new();
+    
+    public static AsaasPaymentConfiguration AsaasPayment { get; set; } = new();
 
     public class DatabaseConfiguration
     {
@@ -58,5 +60,10 @@ public static class StringConfiguration
     {
         public string ClientId { get; set; } = string.Empty;
         public string ClientSecret { get; set; } = string.Empty;
+    }
+    
+    public class AsaasPaymentConfiguration
+    {
+        public string ApiKey { get; set; } = string.Empty;
     }
 }

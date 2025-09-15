@@ -2,6 +2,11 @@ using FocaAi.Domain.PaymentContext.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using FocaAi.Domain.IdentityContext.Entities;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using FocaAi.Domain.PaymentContext.ObjectValues;
+using System.Linq;
 
 namespace FocaAi.Infrastructure.PaymentContext.Mapping;
 
@@ -96,5 +101,29 @@ public sealed class UserInformationMap : IEntityTypeConfiguration<UserInformatio
         builder.Navigation(x => x.Address).IsRequired();
         builder.Navigation(x => x.Cpf).IsRequired();
         builder.Navigation(x => x.PersonalData).IsRequired();
+
+        // GatewayUsers (JSON-backed list)
+        var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
+        var gatewayUsersConverter = new ValueConverter<List<GetwayUserId>, string>(
+            v => JsonSerializer.Serialize(v, jsonOptions),
+            v => string.IsNullOrWhiteSpace(v)
+                    ? new List<GetwayUserId>()
+                    : (JsonSerializer.Deserialize<List<GetwayUserId>>(v, jsonOptions) ?? new List<GetwayUserId>())
+        );
+
+        var gatewayUsersComparer = new ValueComparer<List<GetwayUserId>>(
+            (l, r) => ReferenceEquals(l, r) || (l != null && r != null && l.SequenceEqual(r)),
+            v => v.Aggregate(0, (a, i) => HashCode.Combine(a, i.GetHashCode())),
+            v => v.ToList()
+        );
+
+        var gatewayUsersProperty = builder.Property(x => x.GatewayUsers)
+            .HasConversion(gatewayUsersConverter)
+            .HasColumnName("GatewayUsers")
+            .HasColumnType("nvarchar(max)")
+            .HasDefaultValueSql("N'[]'");
+
+        gatewayUsersProperty.Metadata.SetValueComparer(gatewayUsersComparer);
     }
 }

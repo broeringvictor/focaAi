@@ -1,6 +1,7 @@
 using Amazon;
 using Amazon.SimpleEmail;
 using FocaAi.Application;
+using FocaAi.Application.PaymentContext.Payments.Geteway;
 using FocaAi.Application.Shared.Contracts;
 using FocaAi.Application.StudyContext.FlashCard.IA.GenerateEmbeddings.Contracts;
 using FocaAi.Domain;
@@ -8,6 +9,7 @@ using FocaAi.Domain.IdentityContext.Contracts;
 using FocaAi.Domain.IdentityContext.Entities;
 using FocaAi.Domain.SharedContext.Abstractions;
 using FocaAi.Infrastructure.IdentityContext.UseCases.Auth.JwtToken;
+using FocaAi.Infrastructure.PaymentContext.UseCases.Payments;
 using FocaAi.Infrastructure.SharedContext.Services;
 using FocaAi.WebApi.Services;
 using MediatR;
@@ -111,6 +113,10 @@ public static class ServiceCollectionExtensions
 
         // DateTime provider singleton
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
+
+        // Payment resolver explicit registration
+        services.AddTransient<IPaymentGatewayResolver,
+            PaymentGatewayResolver>();
 
         return services;
     }

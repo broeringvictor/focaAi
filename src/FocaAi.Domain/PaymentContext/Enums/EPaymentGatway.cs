@@ -17,4 +17,6 @@ public enum EPaymentGatway
     Stripe = 1,
     /// <summary>Gateway interno / placeholder AbacatePay.</summary>
     AbacatePay = 2,
+    
+    Asaas = 3
 }

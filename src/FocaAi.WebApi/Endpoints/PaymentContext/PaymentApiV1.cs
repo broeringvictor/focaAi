@@ -11,7 +11,7 @@ public static class PaymentApiV1
         Orders.PaymentApiV1.MapCreateOrder(ordersGroup);
         
         var voucherGroup = group.MapGroup("/voucher").WithTags("Payment - Voucher").RequireAuthorization();
-        Vouncher.PaymentApiV1.
+        Vouncher.PaymentApiV1.MapCreateVoucher(voucherGroup);
         return routes;
     }
 }

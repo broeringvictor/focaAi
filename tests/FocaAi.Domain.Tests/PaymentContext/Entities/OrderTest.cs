@@ -22,7 +22,7 @@ public class OrderTest
         var p1 = NewProduct("ProdA", 10m);
         var p2 = NewProduct("ProdB", 20m);
         // Ajuste: nova assinatura de Order.Create
-        var order = Order.Create(user, new[] { p1, p2 }, PaymentGateway.Stripe);
+        var order = Order.Create(user, new[] { p1, p2 }, EPaymentGatway.Stripe);
 
         Assert.Equal(30m, order.Subtotal.Value);
         Assert.Equal(0m, order.Discount.Value);
@@ -36,7 +36,7 @@ public class OrderTest
     {
         var user = NewUser();
         var p = NewProduct("ProdA", 15m);
-        var order = Order.Create(user, new[] { p }, PaymentGateway.AbacatePay);
+        var order = Order.Create(user, new[] { p }, EPaymentGatway.AbacatePay);
 
         // Atualizado: criar voucher com assinatura atual (inclui título e e-mail do criador)
         var voucher = Voucher.Create(
@@ -62,7 +62,7 @@ public class OrderTest
     {
         var user = NewUser();
         var p = NewProduct("ProdA", 10m);
-        var order = Order.Create(user, new[] { p }, PaymentGateway.Stripe);
+        var order = Order.Create(user, new[] { p }, EPaymentGatway.Stripe);
         order.UpdateStatus(EOrderStatus.WaitingConfirmation);
         order.MarkPaymentConfirmed();
         order.MarkRefunded();
@@ -79,7 +79,7 @@ public class OrderTest
     {
         var user = NewUser();
         var p = NewProduct("ProdA", 10m);
-        var order = Order.Create(user, new[] { p }, PaymentGateway.Stripe);
+        var order = Order.Create(user, new[] { p }, EPaymentGatway.Stripe);
         order.Cancel();
         var events = order.GetDomainEvents();
         Assert.Contains(events, e => e.GetType().Name == nameof(OrderCancelledDomainEvent));
@@ -90,7 +90,7 @@ public class OrderTest
     {
         var user = NewUser();
         var p = NewProduct("ProdA", 10m);
-        var order = Order.Create(user, new[] { p }, PaymentGateway.Stripe);
+        var order = Order.Create(user, new[] { p }, EPaymentGatway.Stripe);
         // WaitingPayment -> ConfirmedPayment direto não permitido
         Assert.Throws<InvalidOperationException>(() => order.MarkPaymentConfirmed());
     }

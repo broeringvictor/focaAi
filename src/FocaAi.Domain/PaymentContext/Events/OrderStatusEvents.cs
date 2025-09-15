@@ -17,3 +17,9 @@ public sealed record OrderStatusChangedDomainEvent(
     EOrderStatus CurrentStatus,
     DateTime OccurredAtUtc) : IDomainEvent;
 
+// Novo: evento de criação de pedido (usado para iniciar o fluxo de pagamento)
+public sealed record OrderCreatedDomainEvent(
+    Guid OrderId,
+    EPaymentGatway Gateway,
+    decimal Total,
+    DateTime OccurredAtUtc) : IDomainEvent;

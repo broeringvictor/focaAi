@@ -42,11 +42,14 @@ public sealed class Handler(IRepository repository) : IRequestHandler<Command, R
         #endregion
 
         #region Success Response
+        // ...removido publish de Application (OrderCreatedNotification). 
+        // O evento de domínio OrderCreatedDomainEvent é disparado pela entidade Order.
+
         var data = new ResponseData(
             order!.Id,
             order.Total.Value,
             order.Status.Value.ToString(),
-            string.Empty // PaymentLink ainda não implementado
+            string.Empty // PaymentLink ainda não implementado (será gerado pelo handler do evento de domínio)
         );
         return new Response("Pedido criado com sucesso.", data);
         #endregion
