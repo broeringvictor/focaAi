@@ -31,10 +31,9 @@ public sealed class VoucherMap : IEntityTypeConfiguration<Voucher>
               .HasColumnName("Amount")
               .HasColumnType("decimal(18,2)")
               .IsRequired();
-        });
 
-        // Unique index on Code
-        builder.HasIndex(x => x.VoucherCode.Value).IsUnique();
+            vc.HasIndex(p => p.Value).IsUnique();
+        });
 
         // Description (owned)
         builder.OwnsOne(x => x.Description, d =>

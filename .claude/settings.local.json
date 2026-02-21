@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tail:*)",
+      "Bash(cd:*)",
+      "Bash(cd /c/dev/project && dotnet build src/FocaAi.WebApp/FocaAi.WebApp/FocaAi.WebApp.csproj 2>&1)",
+      "Bash(head:*)"
+    ]
+  }
+}

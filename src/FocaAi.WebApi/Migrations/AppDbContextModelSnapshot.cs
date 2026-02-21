@@ -17,7 +17,7 @@ namespace FocaAi.WebApi.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0-preview.7.25380.108")
+                .HasAnnotation("ProductVersion", "10.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -151,6 +151,59 @@ namespace FocaAi.WebApi.Migrations
                             SecurityStamp = "G2UNOKQAHAAQL33PYMQ7IAC724OPCY3G",
                             UserName = "string13456"
                         });
+                });
+
+            modelBuilder.Entity("FocaAi.Domain.PaymentContext.Entities.Order", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("VoucherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("VoucherId");
+
+                    b.ToTable("Orders", (string)null);
+                });
+
+            modelBuilder.Entity("FocaAi.Domain.PaymentContext.Entities.UserInformation", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("GatewayUsers")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("GatewayUsers")
+                        .HasDefaultValueSql("N'[]'");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("UserInformations", (string)null);
+                });
+
+            modelBuilder.Entity("FocaAi.Domain.PaymentContext.Entities.Voucher", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedByEmail")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)")
+                        .HasColumnName("CreatedByEmail");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Vouchers", (string)null);
                 });
 
             modelBuilder.Entity("FocaAi.Domain.ProductContext.Entities.Product", b =>
@@ -430,6 +483,21 @@ namespace FocaAi.WebApi.Migrations
                     b.ToTable("IdentityUserToken", (string)null);
                 });
 
+            modelBuilder.Entity("OrderProducts", b =>
+                {
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("OrderId", "ProductId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("OrderProducts", (string)null);
+                });
+
             modelBuilder.Entity("FlashcardQuestion", b =>
                 {
                     b.HasOne("FocaAi.Domain.StudyContext.Entities.Flashcards.Flashcard", null)
@@ -445,11 +513,73 @@ namespace FocaAi.WebApi.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("FocaAi.Domain.ProductContext.Entities.Product", b =>
+            modelBuilder.Entity("FocaAi.Domain.PaymentContext.Entities.Order", b =>
                 {
+                    b.HasOne("FocaAi.Domain.IdentityContext.Entities.ExtendIdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FocaAi.Domain.PaymentContext.Entities.Voucher", "Voucher")
+                        .WithMany()
+                        .HasForeignKey("VoucherId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Amount", "Discount", b1 =>
+                        {
+                            b1.Property<Guid>("OrderId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<decimal>("Value")
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("Discount");
+
+                            b1.HasKey("OrderId");
+
+                            b1.ToTable("Orders");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OrderId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Amount", "Subtotal", b1 =>
+                        {
+                            b1.Property<Guid>("OrderId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<decimal>("Value")
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("Subtotal");
+
+                            b1.HasKey("OrderId");
+
+                            b1.ToTable("Orders");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OrderId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Amount", "Total", b1 =>
+                        {
+                            b1.Property<Guid>("OrderId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<decimal>("Value")
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("Total");
+
+                            b1.HasKey("OrderId");
+
+                            b1.ToTable("Orders");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OrderId");
+                        });
+
                     b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Tracker", "Tracker", b1 =>
                         {
-                            b1.Property<Guid>("ProductId")
+                            b1.Property<Guid>("OrderId")
                                 .HasColumnType("uniqueidentifier");
 
                             b1.Property<DateTime>("CreatedAtUtc")
@@ -468,14 +598,375 @@ namespace FocaAi.WebApi.Migrations
                                 .HasColumnType("datetime2")
                                 .HasColumnName("UpdatedAt");
 
-                            b1.HasKey("ProductId");
+                            b1.HasKey("OrderId");
 
-                            b1.ToTable("Products");
+                            b1.ToTable("Orders");
 
                             b1.WithOwner()
-                                .HasForeignKey("ProductId");
+                                .HasForeignKey("OrderId");
                         });
 
+                    b.OwnsOne("FocaAi.Domain.PaymentContext.ObjectValues.ExternalReference", "ExternalReference", b1 =>
+                        {
+                            b1.Property<Guid>("OrderId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Value")
+                                .HasMaxLength(128)
+                                .HasColumnType("nvarchar(128)")
+                                .HasColumnName("ExternalReference");
+
+                            b1.HasKey("OrderId");
+
+                            b1.ToTable("Orders");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OrderId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.PaymentContext.ObjectValues.OrderStatus", "Status", b1 =>
+                        {
+                            b1.Property<Guid>("OrderId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("Value")
+                                .HasColumnType("int")
+                                .HasColumnName("Status");
+
+                            b1.HasKey("OrderId");
+
+                            b1.ToTable("Orders");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OrderId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.PaymentContext.ObjectValues.PaymentGateway", "PaymentGateway", b1 =>
+                        {
+                            b1.Property<Guid>("OrderId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Selected")
+                                .IsRequired()
+                                .HasMaxLength(80)
+                                .HasColumnType("nvarchar(80)")
+                                .HasColumnName("PaymentGateway");
+
+                            b1.HasKey("OrderId");
+
+                            b1.ToTable("Orders");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OrderId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.PaymentContext.ObjectValues.ReferenceCode", "ReferenceCode", b1 =>
+                        {
+                            b1.Property<Guid>("OrderId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("nvarchar(64)")
+                                .HasColumnName("ReferenceCode");
+
+                            b1.HasKey("OrderId");
+
+                            b1.HasIndex("Value")
+                                .IsUnique();
+
+                            b1.ToTable("Orders");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OrderId");
+                        });
+
+                    b.Navigation("Discount")
+                        .IsRequired();
+
+                    b.Navigation("ExternalReference");
+
+                    b.Navigation("PaymentGateway")
+                        .IsRequired();
+
+                    b.Navigation("ReferenceCode")
+                        .IsRequired();
+
+                    b.Navigation("Status")
+                        .IsRequired();
+
+                    b.Navigation("Subtotal")
+                        .IsRequired();
+
+                    b.Navigation("Total")
+                        .IsRequired();
+
+                    b.Navigation("Tracker")
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("Voucher");
+                });
+
+            modelBuilder.Entity("FocaAi.Domain.PaymentContext.Entities.UserInformation", b =>
+                {
+                    b.HasOne("FocaAi.Domain.IdentityContext.Entities.ExtendIdentityUser", null)
+                        .WithOne()
+                        .HasForeignKey("FocaAi.Domain.PaymentContext.Entities.UserInformation", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Documents.Address", "Address", b1 =>
+                        {
+                            b1.Property<Guid>("UserInformationUserId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("City")
+                                .IsRequired()
+                                .HasMaxLength(60)
+                                .HasColumnType("nvarchar(60)")
+                                .HasColumnName("City");
+
+                            b1.Property<string>("Complement")
+                                .HasMaxLength(30)
+                                .HasColumnType("nvarchar(30)")
+                                .HasColumnName("Complement");
+
+                            b1.Property<string>("Neighborhood")
+                                .IsRequired()
+                                .HasMaxLength(60)
+                                .HasColumnType("nvarchar(60)")
+                                .HasColumnName("Neighborhood");
+
+                            b1.Property<string>("Number")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("nvarchar(10)")
+                                .HasColumnName("Number");
+
+                            b1.Property<string>("State")
+                                .IsRequired()
+                                .HasMaxLength(2)
+                                .HasColumnType("nvarchar(2)")
+                                .HasColumnName("State");
+
+                            b1.Property<string>("Street")
+                                .IsRequired()
+                                .HasMaxLength(72)
+                                .HasColumnType("nvarchar(72)")
+                                .HasColumnName("Street");
+
+                            b1.Property<string>("ZipCode")
+                                .IsRequired()
+                                .HasColumnType("char(8)")
+                                .HasColumnName("ZipCode");
+
+                            b1.HasKey("UserInformationUserId");
+
+                            b1.ToTable("UserInformations");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserInformationUserId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Documents.Cpf", "Cpf", b1 =>
+                        {
+                            b1.Property<Guid>("UserInformationUserId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasColumnType("char(11)")
+                                .HasColumnName("Cpf");
+
+                            b1.HasKey("UserInformationUserId");
+
+                            b1.ToTable("UserInformations");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserInformationUserId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Documents.PersonalData", "PersonalData", b1 =>
+                        {
+                            b1.Property<Guid>("UserInformationUserId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("FirstName")
+                                .IsRequired()
+                                .HasMaxLength(80)
+                                .HasColumnType("nvarchar(80)")
+                                .HasColumnName("FirstName");
+
+                            b1.Property<string>("FullName")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("FullName");
+
+                            b1.Property<string>("LastName")
+                                .HasMaxLength(120)
+                                .HasColumnType("nvarchar(120)")
+                                .HasColumnName("LastName");
+
+                            b1.Property<string>("Nationality")
+                                .IsRequired()
+                                .HasMaxLength(8)
+                                .HasColumnType("nvarchar(8)")
+                                .HasColumnName("Nationality");
+
+                            b1.HasKey("UserInformationUserId");
+
+                            b1.ToTable("UserInformations");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserInformationUserId");
+                        });
+
+                    b.Navigation("Address")
+                        .IsRequired();
+
+                    b.Navigation("Cpf")
+                        .IsRequired();
+
+                    b.Navigation("PersonalData")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FocaAi.Domain.PaymentContext.Entities.Voucher", b =>
+                {
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.EntityDescription", "Description", b1 =>
+                        {
+                            b1.Property<Guid>("VoucherId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Description")
+                                .HasMaxLength(1024)
+                                .HasColumnType("nvarchar(1024)")
+                                .HasColumnName("Description");
+
+                            b1.Property<string>("Note")
+                                .HasMaxLength(512)
+                                .HasColumnType("nvarchar(512)")
+                                .HasColumnName("Note");
+
+                            b1.Property<string>("Title")
+                                .IsRequired()
+                                .HasMaxLength(160)
+                                .HasColumnType("nvarchar(160)")
+                                .HasColumnName("Title");
+
+                            b1.HasKey("VoucherId");
+
+                            b1.ToTable("Vouchers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("VoucherId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Tracker", "Tracker", b1 =>
+                        {
+                            b1.Property<Guid>("VoucherId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTime>("CreatedAtUtc")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("CreatedAtUtc");
+
+                            b1.Property<DateTime?>("DeletedAtUtc")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("DeletedAtUtc");
+
+                            b1.Property<bool>("IsDeleted")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bit")
+                                .HasDefaultValue(false)
+                                .HasColumnName("IsDeleted");
+
+                            b1.Property<DateTime>("UpdatedAtUtc")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("UpdatedAtUtc");
+
+                            b1.HasKey("VoucherId");
+
+                            b1.ToTable("Vouchers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("VoucherId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.PaymentContext.ObjectValues.DiscountValidity", "DiscountValidity", b1 =>
+                        {
+                            b1.Property<Guid>("VoucherId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTime>("EndDateUtc")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("EndDateUtc");
+
+                            b1.Property<bool>("IsUsed")
+                                .HasColumnType("bit")
+                                .HasColumnName("IsUsed");
+
+                            b1.Property<DateTime>("StartDateUtc")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("StartDateUtc");
+
+                            b1.Property<DateTime?>("UsedAtUtc")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("UsedAtUtc");
+
+                            b1.HasKey("VoucherId");
+
+                            b1.ToTable("Vouchers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("VoucherId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.PaymentContext.ObjectValues.VoucherCode", "VoucherCode", b1 =>
+                        {
+                            b1.Property<Guid>("VoucherId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("Amount");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(32)
+                                .HasColumnType("nvarchar(32)")
+                                .HasColumnName("Code");
+
+                            b1.HasKey("VoucherId");
+
+                            b1.HasIndex("Value")
+                                .IsUnique();
+
+                            b1.ToTable("Vouchers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("VoucherId");
+                        });
+
+                    b.Navigation("Description")
+                        .IsRequired();
+
+                    b.Navigation("DiscountValidity")
+                        .IsRequired();
+
+                    b.Navigation("Tracker")
+                        .IsRequired();
+
+                    b.Navigation("VoucherCode")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FocaAi.Domain.ProductContext.Entities.Product", b =>
+                {
                     b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Amount", "Amount", b1 =>
                         {
                             b1.Property<Guid>("ProductId")
@@ -513,6 +1004,35 @@ namespace FocaAi.WebApi.Migrations
                                 .HasMaxLength(200)
                                 .HasColumnType("nvarchar(200)")
                                 .HasColumnName("Title");
+
+                            b1.HasKey("ProductId");
+
+                            b1.ToTable("Products");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProductId");
+                        });
+
+                    b.OwnsOne("FocaAi.Domain.SharedContext.ValueObjects.Tracker", "Tracker", b1 =>
+                        {
+                            b1.Property<Guid>("ProductId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTime>("CreatedAtUtc")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("CreatedAt");
+
+                            b1.Property<DateTime?>("DeletedAtUtc")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("DeletedAt");
+
+                            b1.Property<bool>("IsDeleted")
+                                .HasColumnType("bit")
+                                .HasColumnName("IsDeleted");
+
+                            b1.Property<DateTime>("UpdatedAtUtc")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("UpdatedAt");
 
                             b1.HasKey("ProductId");
 
@@ -966,6 +1486,21 @@ namespace FocaAi.WebApi.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("OrderProducts", b =>
+                {
+                    b.HasOne("FocaAi.Domain.PaymentContext.Entities.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FocaAi.Domain.ProductContext.Entities.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

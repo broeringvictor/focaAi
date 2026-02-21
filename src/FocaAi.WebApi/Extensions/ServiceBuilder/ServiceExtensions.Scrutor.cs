@@ -88,12 +88,24 @@ public static class ServiceCollectionExtensions
         }
         else
         {
-            var regionName = configuration.GetSection("AWS").GetValue<string>("Region");
+            var regionName = configuration["AWS:Region"];
             var region = string.IsNullOrWhiteSpace(regionName)
                 ? RegionEndpoint.USEast1
                 : RegionEndpoint.GetBySystemName(regionName);
 
-            services.AddSingleton<IAmazonSimpleEmailService>(_ => new AmazonSimpleEmailServiceClient(region));
+            var accessKey = configuration["AWS:AccessKey"];
+            var secretKey = configuration["AWS:SecretKey"];
+
+            if (!string.IsNullOrWhiteSpace(accessKey) && !string.IsNullOrWhiteSpace(secretKey))
+            {
+                services.AddSingleton<IAmazonSimpleEmailService>(_ =>
+                    new AmazonSimpleEmailServiceClient(accessKey, secretKey, region));
+            }
+            else
+            {
+                services.AddSingleton<IAmazonSimpleEmailService>(_ => new AmazonSimpleEmailServiceClient(region));
+            }
+
             services.AddTransient<IEmailSender<ExtendIdentityUser>, SesEmailSender>();
             services.AddTransient<IEmailSender, SesEmailSender>();
         }

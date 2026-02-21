@@ -1,11 +1,13 @@
 <Solution>
   <Folder Name="/Solution Items/">
-    <Project Path="tests\FocaAi.Application.Tests\FocaAi.Application.Tests.csproj" Type="Classic C#" />
-    <Project Path="tests\FocaAi.Domain.Tests\FocaAi.Domain.Tests.csproj" Type="Classic C#" />
-    <Project Path="tests\FocaAi.WebApi.IntegrationTests\FocaAi.WebApi.IntegrationTests.csproj" Type="Classic C#" />
+    <Project Path="tests\FocaAi.Application.Tests\FocaAi.Application.Tests.csproj" Type="C#" />
+    <Project Path="tests\FocaAi.Domain.Tests\FocaAi.Domain.Tests.csproj" Type="C#" />
+    <Project Path="tests\FocaAi.WebApi.IntegrationTests\FocaAi.WebApi.IntegrationTests.csproj" Type="C#" />
   </Folder>
-  <Project Path=".\src\FocaAi.Domain\FocaAi.Domain.csproj" Type="Classic C#" />
-  <Project Path=".\src\FocaAi.Infrastructure\FocaAi.Infrastructure.csproj" Type="Classic C#" />
-  <Project Path=".\src\FocaAi.WebApi\FocaAi.WebApi.csproj" Type="Classic C#" />
-  <Project Path="src\FocaAi.Application\FocaAi.Application.csproj" Type="Classic C#" />
+  <Project Path=".\src\FocaAi.Domain\FocaAi.Domain.csproj" Type="C#" />
+  <Project Path=".\src\FocaAi.Infrastructure\FocaAi.Infrastructure.csproj" Type="C#" />
+  <Project Path=".\src\FocaAi.WebApi\FocaAi.WebApi.csproj" Type="C#" />
+  <Project Path="src/FocaAi.WebApp/FocaAi.WebApp.Client/FocaAi.WebApp.Client.csproj" />
+  <Project Path="src/FocaAi.WebApp/FocaAi.WebApp/FocaAi.WebApp.csproj" />
+  <Project Path="src\FocaAi.Application\FocaAi.Application.csproj" Type="C#" />
 </Solution>

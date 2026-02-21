@@ -20,6 +20,12 @@ public sealed class OrderMap : IEntityTypeConfiguration<Order>
             .HasForeignKey(o => o.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(o => o.Voucher)
+            .WithMany()
+            .HasForeignKey("VoucherId")
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.Restrict);
+
 
 
         // ADD: PaymentGateway as owned value object (persist enum code)
@@ -122,40 +128,6 @@ public sealed class OrderMap : IEntityTypeConfiguration<Order>
               .HasColumnName("Status")
               .HasConversion<int>()
               .IsRequired();
-        });
-
-        // Owned: Voucher (nested owns)
-        builder.OwnsOne(o => o.Voucher, vb =>
-        {
-            // VoucherCode (code + amount)
-            vb.OwnsOne(v => v.VoucherCode, vcb =>
-            {
-                vcb.Property(vc => vc.Value)
-                   .HasColumnName("VoucherCode")
-                   .HasMaxLength(200)
-                   .IsRequired(false);
-                vcb.Property(vc => vc.Amount)
-                   .HasColumnName("VoucherAmount")
-                   .HasColumnType("decimal(18,2)")
-                   .IsRequired(false);
-            });
-
-            // DiscountValidity (period + usage)
-            vb.OwnsOne(v => v.DiscountValidity, dvb =>
-            {
-                dvb.Property(d => d.StartDateUtc)
-                   .HasColumnName("VoucherStartAt")
-                   .HasColumnType("datetime2");
-                dvb.Property(d => d.EndDateUtc)
-                   .HasColumnName("VoucherEndAt")
-                   .HasColumnType("datetime2");
-                dvb.Property(d => d.IsUsed)
-                   .HasColumnName("VoucherIsUsed");
-                dvb.Property(d => d.UsedAtUtc)
-                   .HasColumnName("VoucherUsedAt")
-                   .HasColumnType("datetime2")
-                   .IsRequired(false);
-            });
         });
 
         // Optional: hide soft-deleted Orders
