@@ -1,0 +1,94 @@
+@page "/Account/Register"
+
+@using System.ComponentModel.DataAnnotations
+@using FocaAi.WebApp.Services
+
+@inject BackendApiClient BackendApi
+@inject ILogger<Register> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Criar Conta</PageTitle>
+
+<h1>Criar Conta</h1>
+
+<div class="row">
+    <div class="col-lg-6">
+        <StatusMessage Message="@Message"/>
+        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
+            <DataAnnotationsValidator/>
+            <h2>Crie uma nova conta.</h2>
+            <hr/>
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com"/>
+                <label for="Input.Email">Email</label>
+                <ValidationMessage For="() => Input.Email" class="text-danger"/>
+            </div>
+            <div class="form-floating mb-3">
+                <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password"/>
+                <label for="Input.Password">Senha</label>
+                <ValidationMessage For="() => Input.Password" class="text-danger"/>
+            </div>
+            <div class="form-floating mb-3">
+                <InputText type="password" @bind-Value="Input.ConfirmPassword" id="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password"/>
+                <label for="Input.ConfirmPassword">Confirmar Senha</label>
+                <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger"/>
+            </div>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">Criar Conta</button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private string? errorMessage;
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm] private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    private string? Message => errorMessage;
+
+    protected override void OnInitialized()
+    {
+        Input ??= new();
+    }
+
+    public async Task RegisterUser(EditContext editContext)
+    {
+        var result = await BackendApi.RegisterAsync(Input.Email, Input.Password, Input.ConfirmPassword);
+
+        if (!result.Success)
+        {
+            errorMessage = $"Error: {result.ErrorMessage ?? "Nao foi possivel criar a conta."}";
+            return;
+        }
+
+        Logger.LogInformation("User created a new account.");
+        RedirectManager.RedirectToWithStatus(
+            "Account/Login",
+            "Conta criada com sucesso! Verifique seu e-mail para confirmar antes de fazer login.",
+            HttpContext);
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessage = "O e-mail e obrigatorio.")]
+        [EmailAddress(ErrorMessage = "E-mail invalido.")]
+        [Display(Name = "Email")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "A senha e obrigatoria.")]
+        [StringLength(100, ErrorMessage = "A senha deve ter entre {2} e {1} caracteres.", MinimumLength = 8)]
+        [DataType(DataType.Password)]
+        [Display(Name = "Senha")]
+        public string Password { get; set; } = "";
+
+        [DataType(DataType.Password)]
+        [Display(Name = "Confirmar senha")]
+        [Compare("Password", ErrorMessage = "As senhas nao conferem.")]
+        public string ConfirmPassword { get; set; } = "";
+    }
+}

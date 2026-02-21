@@ -1,0 +1,158 @@
+@page "/Account/Login"
+
+@using System.ComponentModel.DataAnnotations
+@using System.IdentityModel.Tokens.Jwt
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using FocaAi.WebApp.Services
+
+@inject BackendApiClient BackendApi
+@inject ILogger<Login> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Entrar</PageTitle>
+
+<h1>Entrar</h1>
+<div class="row">
+    <div class="col-lg-6">
+        <section>
+            <StatusMessage Message="@errorMessage"/>
+            <EditForm EditContext="editContext" method="post" OnSubmit="LoginUser" FormName="login">
+                <DataAnnotationsValidator/>
+                <h2>Entre com sua conta.</h2>
+                <hr/>
+                <ValidationSummary class="text-danger" role="alert"/>
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com"/>
+                    <label for="Input.Email" class="form-label">Email</label>
+                    <ValidationMessage For="() => Input.Email" class="text-danger"/>
+                </div>
+                <div class="form-floating mb-3">
+                    <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password"/>
+                    <label for="Input.Password" class="form-label">Senha</label>
+                    <ValidationMessage For="() => Input.Password" class="text-danger"/>
+                </div>
+                <div class="checkbox mb-3">
+                    <label class="form-label">
+                        <InputCheckbox @bind-Value="Input.RememberMe" class="darker-border-checkbox form-check-input"/>
+                        Lembrar-me
+                    </label>
+                </div>
+                <div>
+                    <button type="submit" class="w-100 btn btn-lg btn-primary">Entrar</button>
+                </div>
+                <div class="mt-3">
+                    <p>
+                        <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Register", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">Criar uma conta</a>
+                    </p>
+                </div>
+            </EditForm>
+        </section>
+    </div>
+</div>
+
+@code {
+    private string? errorMessage;
+    private EditContext editContext = default!;
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm] private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Input ??= new();
+        editContext = new EditContext(Input);
+    }
+
+    public async Task LoginUser()
+    {
+        if (!editContext.Validate())
+        {
+            return;
+        }
+
+        var result = await BackendApi.LoginAsync(Input.Email, Input.Password, Input.RememberMe);
+
+        if (!result.Success)
+        {
+            errorMessage = result.StatusCode switch
+            {
+                403 => "Error: E-mail ainda nao confirmado. Verifique sua caixa de entrada.",
+                429 => "Error: Conta bloqueada temporariamente. Tente novamente mais tarde.",
+                _ => $"Error: {result.ErrorMessage ?? "Login ou senha invalidos."}"
+            };
+            return;
+        }
+
+        if (string.IsNullOrEmpty(result.JwtToken))
+        {
+            errorMessage = "Error: Nao foi possivel obter o token de autenticacao.";
+            return;
+        }
+
+        // Forward JWT cookies to the browser
+        var jwtCookieOptions = new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Strict,
+            Expires = DateTimeOffset.UtcNow.AddMinutes(30)
+        };
+        HttpContext.Response.Cookies.Append("jwtToken", result.JwtToken, jwtCookieOptions);
+
+        if (!string.IsNullOrEmpty(result.JwtRefreshToken))
+        {
+            var refreshCookieOptions = new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTimeOffset.UtcNow.AddDays(10)
+            };
+            HttpContext.Response.Cookies.Append("jwtRefreshToken", result.JwtRefreshToken, refreshCookieOptions);
+        }
+
+        // Extract claims from the JWT and sign in with cookie authentication
+        var handler = new JwtSecurityTokenHandler();
+        var jwt = handler.ReadJwtToken(result.JwtToken);
+
+        var claims = new List<Claim>(jwt.Claims);
+        // Ensure we have a Name claim for display
+        if (!claims.Any(c => c.Type == ClaimTypes.Name))
+        {
+            var nameClaim = jwt.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub);
+            if (nameClaim != null)
+                claims.Add(new Claim(ClaimTypes.Name, nameClaim.Value));
+        }
+
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        var principal = new ClaimsPrincipal(identity);
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            principal,
+            new AuthenticationProperties { IsPersistent = Input.RememberMe });
+
+        Logger.LogInformation("User logged in.");
+        RedirectManager.RedirectTo(ReturnUrl);
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessage = "O e-mail e obrigatorio.")]
+        [EmailAddress(ErrorMessage = "E-mail invalido.")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "A senha e obrigatoria.")]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+
+        [Display(Name = "Lembrar-me")]
+        public bool RememberMe { get; set; }
+    }
+}

@@ -1,0 +1,22 @@
+@page "/"
+
+<PageTitle>Home</PageTitle>
+
+<h1>Hello, world!</h1>
+
+Welcome to your new app.
+
+<hr />
+
+<AuthorizeView>
+    <Authorized>
+        <div class="alert alert-success">
+            <strong>Autenticado</strong> como <em>@context.User.Identity?.Name</em>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <div class="alert alert-warning">
+            <strong>Nao autenticado</strong> — <a href="Account/Login">Faca login</a>
+        </div>
+    </NotAuthorized>
+</AuthorizeView>
